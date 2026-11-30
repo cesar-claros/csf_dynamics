@@ -808,6 +808,7 @@ python -m dynamics.zoo_pool3 --weights random
 python -m dynamics.zoo_pool3 --weights real > dyn_l_check.log 2>&1
 ```
 
+- **The check runs with exact float32 arithmetic.** On recent GPUs torch computes a convolution with a mantissa of 10 bits (TF32) by default. A head that is a 1 by 1 convolution then differs from its linear form by about 1e-4, which is not a defect of the head. The check turns TF32 off for its own pass. The evaluation does not change a setting of torch, and each result file of the third pool records the GPU and the TF32 settings of its pass.
 - **The weight files of OpenMMLab are pickle files.** The loader reads them with the loader of torch that accepts tensors only, after the check of the hash in the file name. If a file needs the full pickle loader, the model fails with a message that says so. `--full-pickle` (in this command and in the evaluation) accepts the full loader for the files of `download.openmmlab.com`.
 
 **3. The pilot: four models** (two timm models with different head forms, and one model of each other library). Each model runs twice: with full precision (`$DYN_ROOT/zoo_pool3_full`, the outcome) and with mixed precision (`$DYN_ROOT/zoo_pool3_mixed`). A model with a result file is skipped, so a command can restart:

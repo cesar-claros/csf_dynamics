@@ -605,6 +605,13 @@ def tab_section(frozen: dict, spec: dict, pool: Pool, fit: tuple, found: dict,
     return title, text + f"\n\n**Planned comparison P: {label_p(both)}.**"
 
 
+def passes_of(root: Path, folder: str, names: list[str]) -> str:
+    """The GPU and the TF32 settings that the result files of a folder record."""
+    return "; ".join(sorted({json.dumps(json.loads(
+        (Path(root) / folder / f"{name}.json").read_text()).get("arithmetic"),
+        sort_keys=True) for name in names}))
+
+
 def gates_report(frozen: dict, listed: pd.DataFrame, root: Path) -> str:
     """The gates and the times of the result files that are present, for each
     precision. It reads nothing on the questions of the plan.
@@ -656,6 +663,8 @@ def gates_report(frozen: dict, listed: pd.DataFrame, root: Path) -> str:
             + ("\n\nEvery model passes gates W and S and the head check."
                if left.empty else
                f"\n\nModels that fail a gate ({len(left)}):\n\n" + block(left))
+            + "\n\nGPU and TF32 settings of the passes: "
+            + passes_of(root, folder, present) + "."
             + f"\n\nGate M: {gap:.2e} (limit {az.METRIC_LIMIT:.0e}). Time: "
             f"{facts.loc[present, 'seconds'].mean() / 60:.1f} minutes for a model "
             f"on average, {facts.loc[present, 'seconds'].sum() / 3600:.2f} hours "
@@ -1048,6 +1057,10 @@ def test_report(frozen: dict, listed: pd.DataFrame, root: Path,
            f"\n\nModels that leave ({len(pool.left)}):\n\n" + block(pool.left))
         + f"\n\n**Count gate:** {pool.lineage.nunique()} lineages stay (at least "
         f"{MIN_LINEAGES} for an outcome letter)."
+        + "\n\n**Full precision** is float32 with no mixed precision. The run keeps "
+        "the default of torch for convolutions on the GPU, which is a mantissa of "
+        "10 bits (TF32) on recent GPUs (decision of 2026-11-30). GPU and TF32 "
+        f"settings of the passes: {passes_of(root, FULL, list(facts.index))}."
         + f"\n\nTime of an evaluation with full precision: "
         f"{facts['seconds'].mean() / 60:.1f} minutes on average, "
         f"{facts['seconds'].sum() / 3600:.1f} hours in total."))]

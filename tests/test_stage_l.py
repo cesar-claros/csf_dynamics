@@ -143,6 +143,22 @@ def test_other_forms_of_a_head():
     assert torch.equal(first.weights, second.weights)
     assert torch.equal(first.heads[1].weight, second.heads[1].weight)
     assert first.weights.std() > 0
+    # The check runs with exact float32 arithmetic, and the settings come back.
+    before = (torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32)
+    with heads.exact():
+        assert not torch.backends.cudnn.allow_tf32
+        assert not torch.backends.cuda.matmul.allow_tf32
+    assert (torch.backends.cudnn.allow_tf32,
+            torch.backends.cuda.matmul.allow_tf32) == before
+    torch.backends.cudnn.allow_tf32 = True
+    try:
+        with pytest.raises(RuntimeError), heads.exact():
+            raise RuntimeError("stop")
+        assert torch.backends.cudnn.allow_tf32
+    finally:
+        torch.backends.cudnn.allow_tf32 = before[0]
+    assert heads.arithmetic(torch.device("cpu")) == {
+        "gpu": "cpu", "tf32_convolution": before[0], "tf32_matmul": before[1]}
     # A second read of one pass is refused, and the hooks leave with the block.
     with heads.Capture(linear) as capture:
         linear(torch.zeros(2, 4))
@@ -475,6 +491,7 @@ def test_evaluation_of_a_third_pool_model_on_tiny_images(tiny_data, tmp_path,
         "blend", "shuffle", "shuffle16", "ampswap", "textures", "places", "id_errors"}
     assert out["tasks"] == list(al.ACCEPTED_TASKS) == list(zoo.ACCEPTED_TASKS)
     assert out["library"] == "timm" and out["head"] == ENTRY["head"]
+    assert out["arithmetic"]["gpu"] == "cpu" and "tf32_convolution" in out["arithmetic"]
     assert out["checks"]["head_gap"] < 1e-4 and out["amp"] is False
     assert out["checks"]["argmax_agreement"] == 1.0
     assert out["errors"] == {} and not any(out["nonfinite"].values())
@@ -672,6 +689,8 @@ def test_the_test_of_the_frozen_choices_on_fabricated_models(tmp_path, monkeypat
     assert "There are five planned comparisons" in text
     assert "No model leaves." in text and "**Gate M passes:**" in text
     assert "**Count gate:** 14 lineages stay" in text
+    assert "**Full precision** is float32 with no mixed precision" in text
+    assert "settings of the passes: null." in text
     assert "## The outcome on the far sets, with full precision" in text
     for label in ("**Outcome: ", "**Planned comparison T: T", "**Planned comparison D: D",
                   "**Planned comparison L: L", "no correction for that",
@@ -720,6 +739,7 @@ def test_the_test_of_the_frozen_choices_on_fabricated_models(tmp_path, monkeypat
     assert f"## Folder `{al.FULL}`" in text and f"## Folder `{al.MIXED}`" in text
     assert "Every model passes gates W and S" in text and "gate W" in text
     assert "## The two precisions" in text and "28 models have both files" in text
+    assert "GPU and TF32 settings of the passes: null." in text
     assert "Outcome" not in text and "regret" not in text.replace("no regret", "")
     # The second learner: the tables, the path gate, and the planned comparison.
     text = run("export-tab", "--allow-other-files")

@@ -254,6 +254,8 @@ def main() -> None:
     wanted = listed if args.models == ["all"] else [
         entry for entry in listed if entry["id"] in args.models]
     device = torch.device(args.device)
+    print(f"[pool3] device: {heads.arithmetic(device)}. The head check runs with "
+          "exact float32 arithmetic (no TF32).", flush=True)
     failures = []
     for entry in wanted:
         began = time.time()

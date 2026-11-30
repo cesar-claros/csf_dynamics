@@ -466,7 +466,7 @@ def evaluate_model(entry: dict, imagenet: Path, textures: Path | None,
 
         out.update(library=entry["library"], tasks=list(ACCEPTED_TASKS),
                    head=entry["head"], head_coefficients=heads.as_head(
-                       head).coefficients,
+                       head).coefficients, arithmetic=heads.arithmetic(device),
                    **{name: importlib.import_module(name).__version__
                       for name in zoo_pool3.NEEDS[entry["library"]]})
     target.parent.mkdir(parents=True, exist_ok=True)

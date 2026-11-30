@@ -18,6 +18,8 @@ Protocol: ../documentation/third_pool_frozen_rule_amendment_2026-11-27.md
 """
 from __future__ import annotations
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Self
 
@@ -171,6 +173,32 @@ class Capture:
         return torch.cat(parts, dim=1) if len(parts) > 1 else parts[0]
 
 
+@contextmanager
+def exact() -> Iterator[None]:
+    """Float32 arithmetic with no TF32 inside the block.
+
+    On recent GPUs torch lets cuDNN compute a convolution with a 10-bit mantissa
+    (TF32), which is its default. A head that is a 1 by 1 convolution then differs
+    from its linear form by about 1e-4 of the largest output, and a matrix
+    product does not (its TF32 is off by default). The head check tests the form
+    of the head, so it runs with exact float32 arithmetic.
+    """
+    flags = (torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32)
+    torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        yield
+    finally:
+        torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = flags
+
+
+def arithmetic(device: torch.device) -> dict:
+    """The GPU and the TF32 settings of a pass, for the record of a result file."""
+    return {"gpu": (torch.cuda.get_device_name(device) if device.type == "cuda"
+                    else device.type),
+            "tf32_convolution": bool(torch.backends.cudnn.allow_tf32),
+            "tf32_matmul": bool(torch.backends.cuda.matmul.allow_tf32)}
+
+
 def randomize(model: nn.Module, spec: dict, seed: int = 0) -> None:
     """Random values for the layers of a head and for its parameter, so that a
     check with a network that has no trained weights is not a check of zeros."""
@@ -193,7 +221,8 @@ def problem(model: nn.Module, spec: dict, size: int, n_classes: int = 1000,
     """Why the head check fails for a network, or an empty text if it passes.
 
     The linear form of the head on its captured input must give the output of
-    the network (largest difference relative to the largest output).
+    the network (largest difference relative to the largest output). The pass
+    runs with exact float32 arithmetic (`exact`).
     """
     try:
         head = from_spec(model, spec)
@@ -203,7 +232,7 @@ def problem(model: nn.Module, spec: dict, size: int, n_classes: int = 1000,
     images = torch.randn(batch, 3, size, size, generator=generator)
     device = next(model.parameters()).device
     try:
-        with torch.no_grad(), Capture(head) as capture:
+        with torch.no_grad(), exact(), Capture(head) as capture:
             output = model.eval()(images.to(device))
             feature = capture.take().double().cpu()
     except ValueError as error:
