@@ -748,6 +748,18 @@ cd "$DYN_ROOT" && tar czf dyn_standin_pilot.tgz standin_pilot
 uv run python -m dynamics.analyze_k --results-root dyn_results
 ```
 
+**4. Three checks of the outcome.** The plan is `../documentation/tabpfn_rule_lead_checks_2026-11-29.md`. The checks are the seeds of TabPFN, a control with the statistics in a random order, and the three other targets of amendment A17 on the new lineages. Write the tables of the other targets first (`dynamics/outputs/rule_tables_targets.npz`, with their own path gate and content hash):
+
+```bash
+uv run python -m dynamics.analyze_tabrule export-targets --results-root dyn_results
+```
+
+The fits of the seeds and of the other targets run on the HPC (see the README of `csf_dynamics_tabpfn`). The control needs no fit. Then read the three checks. `--predictions` takes every file that belongs to the first tables, and `--target-predictions` the file of the other targets. The report goes to `dynamics/outputs/tabrule_checks_report.md`:
+
+```bash
+uv run python -m dynamics.analyze_tabrule checks --results-root dyn_results --predictions dynamics/outputs/rule_predictions.npz dynamics/outputs/rule_predictions_2.npz dynamics/outputs/rule_predictions_seeds.npz --target-predictions dynamics/outputs/rule_predictions_targets.npz
+```
+
 ### Stage H: 100 classes
 
 Stage H repeats the selection tests with a 100-class subset of ImageNet-1k. The plan is `../documentation/imagenet100_selection_protocol_2026-11-14.md`.

@@ -13,7 +13,16 @@ learner into choices and compares them with the choices of the ridge rule.
 The learner itself is not here. The fit runs in the repository of the probe
 (`csf_dynamics_tabpfn`, `dynamics/fit_tables.py`), which reads only the tables.
 
-Protocol: ../documentation/tabpfn_rule_check_2026-11-27.md
+Three checks of the outcome use two more steps: `export-targets` writes the tables
+of the other targets of amendment A17, and `checks` reads the seeds, the control
+with the statistics in a random order, and the other targets.
+
+    python -m dynamics.analyze_tabrule export-targets --results-root dyn_results
+    python -m dynamics.analyze_tabrule checks --results-root dyn_results \
+        --predictions FILES --target-predictions FILES
+
+Protocols: ../documentation/tabpfn_rule_check_2026-11-27.md and
+../documentation/tabpfn_rule_lead_checks_2026-11-29.md
 """
 from __future__ import annotations
 
@@ -45,6 +54,14 @@ RIDGE, FIXED = "ridge_rule", "fixed_score"
 PRIMARY_LEARNER, PRIMARY_BED = "tabpfn_v3.5", "P"
 #: The ridge regression through the tables. It must repeat the stored choices.
 CHECK_LEARNER = "ridge"
+#: The checks of the lead: the reported learner, the seeds, and the other targets.
+SECOND_LEARNER = "tabpfn_v2.5"
+SEEDS = (0, 1, 2, 3, 4)
+STABLE_SEEDS = 4
+DRAWS = 500
+CONTROL_LIMIT = 12
+TARGET_TABLES = HERE / "outputs" / "rule_tables_targets.npz"
+TARGET_BEDS = {"near": "Pn", "textures": "Pt", "imagenet_o": "Po"}
 
 
 @dataclass
@@ -109,12 +126,13 @@ def picks_of(predictions: np.ndarray, csfs: list[str]) -> list[str]:
     return [csfs[int(row.argmax())] for row in predictions]
 
 
-def a16_tables(root: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Inputs, far targets, and the list of the 100 models of amendment A16."""
+def a16_tables(root: Path, sets: tuple[str, ...] = ai.GROUPS[ai.PRIMARY]
+               ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Inputs, targets on `sets`, and the list of the 100 models of amendment A16."""
     tables, listed, _, _ = aj.fit_tables(root)
     csfs = list(ALL_CSFS)
     metrics = ai.inputs_of(tables, csfs).loc[listed.index]
-    scores = ai.targets_of(tables, ai.GROUPS[ai.PRIMARY], csfs).loc[listed.index]
+    scores = ai.targets_of(tables, sets, csfs).loc[listed.index]
     return metrics, scores, listed
 
 
@@ -226,6 +244,26 @@ def all_beds(root: Path) -> list[Bed]:
     return [frozen, bed_a16(root), inside, bed_a15(root)]
 
 
+def target_beds(root: Path) -> list[Bed]:
+    """Bed P on the other targets of amendment A17, each with its frozen rule."""
+    frozen = aj.load()
+    beds = []
+    for target, name in TARGET_BEDS.items():
+        group = frozen["groups"][target]
+        metrics, scores, chosen, picks = timm_tables(root, group)
+        new = (chosen["group"] == "N").to_numpy()
+        fit_metrics, fit_scores, fit_listed = a16_tables(root, tuple(group["sets"]))
+        bed = Bed(name, f"A17: the frozen rule on the new lineages, target {target}",
+                  "lineage", list(scores.columns), scores[new],
+                  chosen.loc[new, "lineage"],
+                  pd.DataFrame({RIDGE: picks.loc[new, aj.RULE],
+                                FIXED: picks.loc[new, aj.ONE]}))
+        bed.folds.append(fold_of("frozen", group["rule"], fit_metrics, fit_scores,
+                                 ai.balanced(fit_listed["lineage"]), metrics[new]))
+        beds.append(bed)
+    return beds
+
+
 def arrays_of(beds: list[Bed]) -> dict[str, np.ndarray]:
     """The arrays of the tables file, with the names of the folds in `manifest`."""
     arrays: dict[str, np.ndarray] = {}
@@ -264,9 +302,9 @@ def path_gate(bed: Bed) -> tuple[int, int]:
     return wrong, total
 
 
-def export(root: Path, out: Path) -> str:
+def export(root: Path, out: Path, beds: list[Bed] | None = None) -> str:
     """Write the tables, and return the text of the path gate."""
-    beds = all_beds(root)
+    beds = all_beds(root) if beds is None else beds
     lines, failed = [], False
     for bed in beds:
         wrong, total = path_gate(bed)
@@ -417,11 +455,233 @@ def report(root: Path, paths: list[Path]) -> str:
             + "".join(f"\n## {title}\n\n{body}\n" for title, body in sections))
 
 
+def seed_name(learner: str, seed: int) -> str:
+    """The name of a learner at a seed in the predictions: seed 0 has no suffix."""
+    return learner if seed == 0 else f"{learner}@{seed}"
+
+
+def tables_of(bed: Bed, predictions: dict[str, np.ndarray], learner: str
+              ) -> list[np.ndarray] | None:
+    """The predictions of a learner for every fit of a bed, or None if one is missing."""
+    found = [predictions.get(f"{learner}.{bed.name}.{number:03d}")
+             for number in range(len(bed.folds))]
+    if any(table is None or not np.isfinite(table).all() for table in found):
+        return None
+    return found  # type: ignore[return-value]
+
+
+def choices_of(bed: Bed, tables: list[np.ndarray]) -> list[str]:
+    """The choice for each test model of a bed, in the order of its scores."""
+    chosen = pd.Series(index=bed.scores.index, dtype=object)
+    for fold, table in zip(bed.folds, tables, strict=True):
+        chosen.loc[fold.test_ids] = picks_of(table, bed.csfs)
+    return list(chosen)
+
+
+def seeds_section(beds: list[Bed], predictions: dict[str, np.ndarray]
+                  ) -> tuple[str, str]:
+    """Check 1: the regret of each seed on each bed, and the verdict on bed P."""
+    rows, verdict = [], "not decided: a seed of the primary learner is missing"
+    for bed in beds:
+        for learner in (PRIMARY_LEARNER, SECOND_LEARNER):
+            found = {seed: tables_of(bed, predictions, seed_name(learner, seed))
+                     for seed in SEEDS}
+            if any(tables is None for tables in found.values()):
+                continue
+            picks = {f"s{seed}": choices_of(bed, tables)  # type: ignore[arg-type]
+                     for seed, tables in found.items()}
+            mean = [np.mean([found[seed][number] for seed in SEEDS], axis=0)  # type: ignore[index]
+                    for number in range(len(bed.folds))]
+            picks["mean"] = choices_of(bed, mean)
+            units = regret_units(bed, picks | {RIDGE: list(bed.stored[RIDGE])})
+            seeds = [f"s{seed}" for seed in SEEDS]
+            holding = int(sum(an.holds(units, name) for name in seeds))
+            regrets = units[seeds].mean()
+            same = np.mean([len({picks[name][i] for name in seeds}) == 1
+                            for i in range(len(bed.scores))])
+            rows.append({
+                "bed": bed.name, "learner": learner, "ridge": units[RIDGE].mean(),
+                **{name: regrets[name] for name in seeds},
+                "mean_of_seeds": regrets.mean(), "seeds_that_hold": holding,
+                "mean_prediction": units["mean"].mean(), "same_choice": float(same)})
+            if bed.name == PRIMARY_BED and learner == PRIMARY_LEARNER:
+                stable = holding >= STABLE_SEEDS and regrets.mean() <= az.HOLD
+                verdict = (f"{'stable' if stable else 'fragile'}: the rule holds for "
+                           f"{holding} of {len(SEEDS)} seeds, and the mean regret "
+                           f"over the seeds is {regrets.mean():.2f}")
+    text = ("Mean regret over the units for each seed. `mean_prediction` is the "
+            "choice from the mean prediction of the seeds. `same_choice` is the "
+            "share of models with one choice in all seeds.\n\n"
+            + (block(pd.DataFrame(rows), 2) if rows else "No learner has every "
+               "seed.") + f"\n\n**Check 1 on bed {PRIMARY_BED} for "
+            f"{PRIMARY_LEARNER}: {verdict}.**")
+    return text, verdict
+
+
+def random_order(bed: Bed, table: np.ndarray, draws: int = DRAWS, seed: int = 0
+                 ) -> np.ndarray:
+    """Mean regret over the units when each model gets the prediction of another.
+
+    The bed must have one fit, so that every test model is a row of `table`.
+    """
+    rng = np.random.default_rng(seed)
+    out = []
+    for _ in range(draws):
+        mixed = picks_of(table[rng.permutation(len(table))], bed.csfs)
+        out.append(float(regret_units(bed, {"mixed": mixed})["mixed"].mean()))
+    return np.array(out)
+
+
+def control_section(bed: Bed, predictions: dict[str, np.ndarray]) -> tuple[str, str]:
+    """Check 2: the statistics in a random order, on the bed of the lead."""
+    fold = bed.folds[0]
+    learners = {RIDGE: ridge_predictions(fold)}
+    for name in (PRIMARY_LEARNER, SECOND_LEARNER, "forest"):
+        found = tables_of(bed, predictions, name)
+        if found is not None:
+            learners[name] = found[0]
+    rows, verdict = [], "not decided: the primary learner has no predictions"
+    for name, table in learners.items():
+        real = float(regret_units(bed, {"x": picks_of(table, bed.csfs)})["x"].mean())
+        null = random_order(bed, table)
+        reach = int((null <= real + 1e-12).sum())
+        rows.append({"choice": name, "real": real, "random_order": null.mean(),
+                     "p05": np.quantile(null, 0.05), "p95": np.quantile(null, 0.95),
+                     "draws_that_reach": reach, "draws": len(null)})
+        if name == PRIMARY_LEARNER:
+            verdict = (f"{'passes' if reach <= CONTROL_LIMIT else 'FAILS'}: {reach} "
+                       f"of {len(null)} draws reach the real regret (limit "
+                       f"{CONTROL_LIMIT})")
+    text = ("Each model gets the choice from the statistics of another model of "
+            f"the bed, {DRAWS} times. `ridge_rule` is computed from the tables, as a "
+            "check against amendment A17 (8.41, 0 of 500).\n\n"
+            + block(pd.DataFrame(rows), 2)
+            + f"\n\n**Check 2 for {PRIMARY_LEARNER}: {verdict}.**")
+    return text, verdict
+
+
+def targets_section(beds: list[Bed], predictions: dict[str, np.ndarray]
+                    ) -> tuple[str, list[str], list[str]]:
+    """Check 3: the other targets. Returns the targets against the lead and the
+    targets where the fixed score is below the rule of the primary learner."""
+    rows, against, limits, lines = [], [], [], []
+    for bed in beds:
+        picks: dict[str, list] = {RIDGE: list(bed.stored[RIDGE]),
+                                  FIXED: list(bed.stored[FIXED])}
+        for name in (PRIMARY_LEARNER, SECOND_LEARNER, "forest", CHECK_LEARNER):
+            found = tables_of(bed, predictions, name)
+            if found is not None:
+                picks[name] = choices_of(bed, found)
+        units = regret_units(bed, picks)
+        for name in picks:
+            row = {"bed": bed.name, "choice": name, "regret": units[name].mean(),
+                   "above_1": int((units[name] > az.HOLD).sum()),
+                   "holds": an.holds(units, name)}
+            if name not in (RIDGE, FIXED):
+                for other, label in ((RIDGE, "minus_ridge"), (FIXED, "minus_fixed")):
+                    reading = an.adds(units, name, other)
+                    row[label] = (f"{reading['difference']:.2f} "
+                                  f"({reading['low']:.2f} to {reading['high']:.2f})")
+            rows.append(row)
+        if PRIMARY_LEARNER not in picks:
+            lines.append(f"- **{bed.title}:** no predictions of {PRIMARY_LEARNER}.")
+            continue
+        ridge = against_ridge(units, PRIMARY_LEARNER)
+        fixed = an.adds(units, PRIMARY_LEARNER, FIXED)
+        place = ("it is below the fixed score" if fixed["supported"] else
+                 "the fixed score is below it" if fixed["low"] > 0 else
+                 "it is not shown different from the fixed score")
+        if ridge.startswith("the ridge rule is below"):
+            against.append(bed.name)
+        if fixed["low"] > 0:
+            limits.append(bed.name)
+        lines.append(
+            f"- **{bed.title}:** {PRIMARY_LEARNER} "
+            f"{'holds' if an.holds(units, PRIMARY_LEARNER) else 'does not hold'} "
+            f"({units[PRIMARY_LEARNER].mean():.2f}). Against the ridge rule: "
+            f"{ridge}. Against the fixed score: {place}.")
+    text = ("Regret in points of the correct-only AUROC of each target, means over "
+            "the lineages, with paired differences and their 95% intervals:\n\n"
+            + block(pd.DataFrame(rows).fillna(""), 2) + "\n\n" + "\n".join(lines)
+            + f"\n\n**Check 3.** Targets against the lead (the ridge rule is "
+            f"below {PRIMARY_LEARNER}): {', '.join(against) or 'none'}. Targets "
+            f"that are a limit (the fixed score is below it): "
+            f"{', '.join(limits) or 'none'}.")
+    return text, against, limits
+
+
+def described(root: Path, bed: Bed, predictions: dict[str, np.ndarray]) -> str:
+    """Reported with no verdict: the regret by inputs outside the fit range, and by
+    type, over the models of the bed of the lead."""
+    frozen = aj.load()
+    metrics, _, chosen, _ = timm_tables(root, frozen["groups"][aj.PRIMARY])
+    metrics, chosen = metrics.loc[bed.scores.index], chosen.loc[bed.scores.index]
+    picks: dict[str, list] = {RIDGE: list(bed.stored[RIDGE])}
+    for name in (PRIMARY_LEARNER, SECOND_LEARNER):
+        found = tables_of(bed, predictions, name)
+        if found is not None:
+            picks[name] = choices_of(bed, found)
+    single = pd.DataFrame({name: analyze_h.regret_of(bed.scores, chosen_by)
+                           for name, chosen_by in picks.items()})
+    outside = aj.outside(frozen, metrics)
+    band = pd.cut(outside, [-1, 0, 5, 1000], labels=["none", "1 to 5", "more than 5"])
+    by_band = single.groupby(band, observed=True).mean().assign(
+        models=band.value_counts())
+    kind = chosen["arch_type"]
+    by_kind = single.groupby(kind).mean().assign(models=kind.value_counts())
+    return ("Mean regret over the models, by the number of the 69 inputs outside "
+            "the range of the fit:\n\n"
+            + block(by_band.reset_index(names="inputs_outside"), 2)
+            + "\n\nBy type of the architecture:\n\n"
+            + block(by_kind.reset_index(names="type"), 2))
+
+
+def checks(root: Path, paths: list[Path], target_paths: list[Path]) -> str:
+    """The three checks of the lead, and the decision of their plan."""
+    beds = all_beds(root)
+    predictions, _ = read_predictions(paths, str(arrays_of(beds)["content_sha256"]))
+    lead = next(bed for bed in beds if bed.name == PRIMARY_BED)
+    first, stable = seeds_section(beds, predictions)
+    second, control = control_section(lead, predictions)
+    sections = [("Check 1: seeds", first),
+                ("Check 2: statistics in a random order", second)]
+    against: list[str] | None = None
+    if target_paths:
+        others = target_beds(root)
+        for bed in others:
+            if path_gate(bed)[0]:
+                raise SystemExit(f"the path gate fails on bed {bed.name}")
+        found, _ = read_predictions(target_paths,
+                                    str(arrays_of(others)["content_sha256"]))
+        third, against, _ = targets_section(others, found)
+        sections.append(("Check 3: the other targets", third))
+    sections.append(("Reported with no verdict", described(root, lead, predictions)))
+    if stable.startswith("not decided") or control.startswith("not decided") or (
+            against is None):
+        overall = "Not decided: a check has no complete predictions."
+    elif stable.startswith("fragile") or control.startswith("FAILS"):
+        overall = "**The lead is withdrawn.** By the plan, no prospective test."
+    elif against:
+        overall = ("**The lead stands for the far sets only.** A target is against "
+                   f"it: {', '.join(against)}.")
+    else:
+        overall = ("**The lead stands.** By the plan, the next step is the draft of "
+                   "a prospective test.")
+    return ("# Three checks of the lead: TabPFN as the selection rule\n\nThe rules "
+            "of the checks were fixed before these predictions. Every bed was read "
+            "before.\n\n## Decision\n\n" + overall + "\n"
+            + "".join(f"\n## {title}\n\n{body}\n" for title, body in sections))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("step", choices=("export", "report"))
+    parser.add_argument("step", choices=("export", "report", "export-targets",
+                                         "checks"))
     parser.add_argument("--results-root", required=True)
     parser.add_argument("--tables", default=str(TABLES))
+    parser.add_argument("--target-tables", default=str(TARGET_TABLES))
+    parser.add_argument("--target-predictions", nargs="+", default=[],
+                        help="files of the fit step for the tables of the targets")
     parser.add_argument("--predictions", nargs="+",
                         help="the file of the fit step, or several of them")
     parser.add_argument("--out")
@@ -430,11 +690,20 @@ def main() -> None:
     if args.step == "export":
         text = export(root, Path(args.tables))
         out = Path(args.out) if args.out else HERE / "outputs" / "rule_tables.md"
-    else:
-        if not args.predictions:
-            parser.error("report needs --predictions")
+    elif args.step == "export-targets":
+        text = export(root, Path(args.target_tables), target_beds(root))
+        out = (Path(args.out) if args.out
+               else HERE / "outputs" / "rule_tables_targets.md")
+    elif not args.predictions:
+        parser.error(f"{args.step} needs --predictions")
+    elif args.step == "report":
         text = report(root, [Path(path) for path in args.predictions])
         out = Path(args.out) if args.out else HERE / "outputs" / "tabrule_report.md"
+    else:
+        text = checks(root, [Path(path) for path in args.predictions],
+                      [Path(path) for path in args.target_predictions])
+        out = (Path(args.out) if args.out
+               else HERE / "outputs" / "tabrule_checks_report.md")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
     print(text)

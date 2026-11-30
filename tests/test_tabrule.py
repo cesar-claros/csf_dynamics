@@ -41,18 +41,20 @@ def test_ridge_from_the_tables_is_the_rule():
         tr.fold_of("bad", plain, metrics, scores, np.ones(len(metrics)), bad)
 
 
-def bed(seed: int = 0) -> tr.Bed:
-    """A bed with two fits, four units, and scores where `one` is always best."""
+def bed(seed: int = 0, folds: int = 2, name: str = "P") -> tr.Bed:
+    """A bed with four units, and scores where `one` is always best."""
     metrics, scores = made(seed, rows=24)
     scores["one"] = 90.0
     rule = rules.fit_ridge_rule(metrics, scores, list(metrics.columns))
     units = pd.Series([f"u{i % 4}" for i in range(24)], index=scores.index)
     stored = pd.DataFrame({tr.RIDGE: ["two"] * 24, tr.FIXED: ["three"] * 24},
                           index=scores.index)
-    out = tr.Bed("P", "a made bed", "lineage", CSFS, scores, units, stored)
-    for name, rows in (("first", slice(0, 12)), ("second", slice(12, 24))):
-        out.folds.append(tr.fold_of(name, rule, metrics, scores, np.ones(24),
-                                    metrics.iloc[rows]))
+    out = tr.Bed(name, "a made bed", "lineage", CSFS, scores, units, stored)
+    size = 24 // folds
+    for number in range(folds):
+        out.folds.append(tr.fold_of(
+            f"fit{number}", rule, metrics, scores, np.ones(24),
+            metrics.iloc[number * size:(number + 1) * size]))
     return out
 
 
@@ -107,6 +109,59 @@ def test_predictions_of_several_files_join_and_other_tables_are_refused(tmp_path
                                    "tabpfn_v2.5.P.000", "tabpfn_v3.5.P.000"]
     with pytest.raises(SystemExit, match="other tables"):
         tr.read_predictions([first, other], "abc")
+
+
+def test_seeds_are_stable_fragile_or_not_decided():
+    made_bed = bed()
+    def every(seed_columns: dict[int, int]) -> dict[str, np.ndarray]:
+        return {f"{tr.seed_name(tr.PRIMARY_LEARNER, seed)}.P.{number:03d}":
+                always(column) for seed, column in seed_columns.items()
+                for number in range(2)}
+    text, verdict = tr.seeds_section([made_bed], every(dict.fromkeys(tr.SEEDS, 0)))
+    assert verdict.startswith("stable: the rule holds for 5 of 5 seeds")
+    assert "same_choice" in text and "mean_prediction" in text
+    # One seed picks a score that is far from the best: four seeds hold, but the
+    # mean regret over the seeds is above 1 point.
+    one_off = dict.fromkeys(tr.SEEDS, 0) | {3: 1}
+    verdict = tr.seeds_section([made_bed], every(one_off))[1]
+    assert verdict.startswith("fragile: the rule holds for 4 of 5 seeds")
+    missing = {seed: 0 for seed in tr.SEEDS if seed != 4}
+    assert tr.seeds_section([made_bed], every(missing))[1].startswith("not decided")
+    assert tr.seed_name("tabpfn_v3.5", 0) == "tabpfn_v3.5"
+    assert tr.seed_name("tabpfn_v3.5", 2) == "tabpfn_v3.5@2"
+
+
+def test_the_random_order_control_passes_only_for_a_choice_that_reads_the_model():
+    made_bed = bed(folds=1)
+    odd = np.arange(24) % 2 == 1
+    made_bed.scores.loc[made_bed.scores.index[odd], "two"] = 95.0
+    reads = np.where(odd[:, None], always(1, 24), always(0, 24))
+    null = tr.random_order(made_bed, reads, draws=50)
+    assert null.min() > 0 and len(null) == 50
+    text, verdict = tr.control_section(made_bed,
+                                       {f"{tr.PRIMARY_LEARNER}.P.000": reads})
+    assert verdict.startswith("passes: 0 of 500 draws") and "ridge_rule" in text
+    fixed = {f"{tr.PRIMARY_LEARNER}.P.000": always(0, 24)}
+    assert tr.control_section(made_bed, fixed)[1].startswith("FAILS: 500 of 500")
+    assert tr.control_section(made_bed, {})[1].startswith("not decided")
+
+
+def test_other_targets_are_against_the_lead_or_a_limit():
+    made_bed = bed(folds=1, name="Pt")
+    made_bed.scores["three"] = 89.5      # the fixed score is close to the best
+    made_bed.scores["two"] = 80.0 + np.arange(24) * 0.01   # the ridge choice
+    key = f"{tr.PRIMARY_LEARNER}.Pt.000"
+    low = np.zeros((24, 3))
+    low[:, 1] = 1.0                       # the same choice as the ridge rule
+    text, against, limits = tr.targets_section([made_bed], {key: low})
+    assert against == [] and limits == ["Pt"], "the fixed score is below it"
+    text, against, limits = tr.targets_section([made_bed], {key: always(0, 24)})
+    assert against == [] and limits == [] and "holds (0.00)" in text
+    made_bed.scores["one"] = 70.0         # now the ridge choice is better than `one`
+    made_bed.scores["three"] = 60.0
+    text, against, limits = tr.targets_section([made_bed], {key: always(0, 24)})
+    assert against == ["Pt"] and limits == []
+    assert tr.targets_section([made_bed], {})[1:] == ([], [])
 
 
 def test_the_four_letters():
