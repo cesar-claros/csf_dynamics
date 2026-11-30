@@ -92,6 +92,23 @@ def test_a_bed_reads_each_learner_and_leaves_out_an_incomplete_one():
     assert tr.bed_section(made_bed, predictions, ["tabpfn_v3.5"])[2] == []
 
 
+def test_predictions_of_several_files_join_and_other_tables_are_refused(tmp_path):
+    first, second, other = (tmp_path / name for name in ("a.npz", "b.npz", "c.npz"))
+    np.savez_compressed(first, content_sha256=np.array("abc"), learners=np.array(
+        ["tabpfn_v3.5", "tabpfn_v2.5", "forest"]), **{"tabpfn_v3.5.P.000": always(0),
+                                                      "tabpfn_v2.5.P.000": always(1)})
+    np.savez_compressed(second, content_sha256=np.array("abc"), learners=np.array(
+        ["forest", "ridge"]), **{"forest.P.000": always(2), "ridge.P.000": always(0)})
+    np.savez_compressed(other, content_sha256=np.array("xyz"),
+                        learners=np.array(["ridge"]), **{"ridge.P.000": always(0)})
+    predictions, learners = tr.read_predictions([first, second], "abc")
+    assert learners == ["tabpfn_v3.5", "tabpfn_v2.5", "forest", "ridge"]
+    assert sorted(predictions) == ["forest.P.000", "ridge.P.000",
+                                   "tabpfn_v2.5.P.000", "tabpfn_v3.5.P.000"]
+    with pytest.raises(SystemExit, match="other tables"):
+        tr.read_predictions([first, other], "abc")
+
+
 def test_the_four_letters():
     base = np.array([1.5, 2.5, 1.8, 2.2, 1.6, 2.4, 2.0, 1.9])
     units = pd.DataFrame({
@@ -102,3 +119,6 @@ def test_the_four_letters():
     assert tr.letter(units, "better").startswith("B")
     assert tr.letter(units, "worse").startswith("W")
     assert tr.letter(units, "same").startswith("S")
+    assert tr.against_ridge(units, "holds") == "it is below the ridge rule"
+    assert tr.against_ridge(units, "worse") == "the ridge rule is below it"
+    assert tr.against_ridge(units, "same").startswith("it is not shown different")

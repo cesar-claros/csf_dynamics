@@ -303,6 +303,16 @@ def letter(units: pd.DataFrame, learner: str) -> str:
     return "S, it is not shown different from the ridge rule"
 
 
+def against_ridge(units: pd.DataFrame, learner: str) -> str:
+    """The reading of a secondary bed: below the ridge rule, above it, or neither."""
+    reading = an.adds(units, learner, RIDGE)
+    if reading["supported"]:
+        return "it is below the ridge rule"
+    if reading["low"] > 0:
+        return "the ridge rule is below it"
+    return "it is not shown different from the ridge rule"
+
+
 def bed_section(bed: Bed, predictions: dict[str, np.ndarray], learners: list[str]
                 ) -> tuple[str, pd.DataFrame, list[str]]:
     """The table of one bed, its unit regrets, and the learners with all fits."""
@@ -336,17 +346,33 @@ def bed_section(bed: Bed, predictions: dict[str, np.ndarray], learners: list[str
     return block(pd.DataFrame(rows), 2), units, done
 
 
-def report(root: Path, path: Path) -> str:
+def read_predictions(paths: list[Path], wanted: str
+                     ) -> tuple[dict[str, np.ndarray], list[str]]:
+    """The predictions of one or more files of the fit step, and their learners.
+
+    Raises:
+        SystemExit: If a file comes from other tables.
+    """
+    predictions: dict[str, np.ndarray] = {}
+    learners: list[str] = []
+    for path in paths:
+        saved = np.load(path, allow_pickle=False)
+        if str(saved["content_sha256"]) != wanted:
+            raise SystemExit(f"{Path(path).name} comes from other tables: the "
+                             "content hash differs from the one of the stored "
+                             "results")
+        predictions |= {key: saved[key] for key in saved.files
+                        if key not in ("content_sha256", "learners")}
+        learners += [str(name) for name in saved["learners"]
+                     if str(name) not in learners]
+    return predictions, learners
+
+
+def report(root: Path, paths: list[Path]) -> str:
     """The read of the predictions of another learner."""
     beds = all_beds(root)
-    wanted = str(arrays_of(beds)["content_sha256"])
-    saved = np.load(path, allow_pickle=False)
-    if str(saved["content_sha256"]) != wanted:
-        raise SystemExit("the predictions come from other tables: the content hash "
-                         "differs from the one of the stored results")
-    predictions = {key: saved[key] for key in saved.files
-                   if key not in ("content_sha256", "learners")}
-    learners = [str(name) for name in saved["learners"]]
+    predictions, learners = read_predictions(
+        paths, str(arrays_of(beds)["content_sha256"]))
     sections, verdict, against = [], "", []
     for bed in beds:
         if path_gate(bed)[0]:
@@ -369,8 +395,10 @@ def report(root: Path, path: Path) -> str:
                 verdict = found
                 text += f"\n\n**Letter of {PRIMARY_LEARNER}: {found}.**"
             else:
-                text += f"\n\n{PRIMARY_LEARNER} against the ridge rule: {found}."
-                if found.startswith("W"):
+                found = against_ridge(units, PRIMARY_LEARNER)
+                text += (f"\n\n{PRIMARY_LEARNER} against the ridge rule: {found}. "
+                         f"It {'holds' if an.holds(units, PRIMARY_LEARNER) else 'does not hold'}.")
+                if found.startswith("the ridge rule is below"):
                     against.append(bed.name)
         sections.append((f"Bed {bed.name}: {bed.title}", text))
     if not verdict:
@@ -394,7 +422,8 @@ def main() -> None:
     parser.add_argument("step", choices=("export", "report"))
     parser.add_argument("--results-root", required=True)
     parser.add_argument("--tables", default=str(TABLES))
-    parser.add_argument("--predictions", help="the file of the fit step")
+    parser.add_argument("--predictions", nargs="+",
+                        help="the file of the fit step, or several of them")
     parser.add_argument("--out")
     args = parser.parse_args()
     root = Path(args.results_root)
@@ -404,7 +433,7 @@ def main() -> None:
     else:
         if not args.predictions:
             parser.error("report needs --predictions")
-        text = report(root, Path(args.predictions))
+        text = report(root, [Path(path) for path in args.predictions])
         out = Path(args.out) if args.out else HERE / "outputs" / "tabrule_report.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(text)
