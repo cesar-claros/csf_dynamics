@@ -1,0 +1,2140 @@
+{
+ "amendment": "A18",
+ "versions": {
+  "timm": "1.0.31",
+  "transformers": "5.24.1",
+  "mmpretrain": "1.2.0",
+  "mmengine": "0.10.7",
+  "mmcv": "2.2.0"
+ },
+ "results_file": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+ "results_sha256": "30972bf7c7ab451bbd4480ec6116b13d0a84441c57bbc946896fd312264acfcd",
+ "seed": 18,
+ "per_lineage": 2,
+ "pilot": [
+  "cspnext_s.rsb_a1_in1k",
+  "crossvit_base_240.in1k",
+  "cvt-13",
+  "conformer-small-p32_8xb128_in1k"
+ ],
+ "models": [
+  {
+   "id": "crossvit_base_240.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "crossvit_base_240.in1k",
+   "architecture": "crossvit_base_240",
+   "family": "crossvit",
+   "lineage": "crossvit",
+   "acc1": 82.212,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    240
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 240,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.0",
+     "head.1"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1152,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 105.03,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.14899",
+   "recipe_evidence": "Family-level. Paper Table 9 (main results): label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25, 300 epochs, built on DeiT. The Figure 1 caption says the models were trained on ImageNet1K from scratch. The recipe table lists no teacher; the paper has no explicit sentence on distillation."
+  },
+  {
+   "id": "crossvit_15_240.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "crossvit_15_240.in1k",
+   "architecture": "crossvit_15_240",
+   "family": "crossvit",
+   "lineage": "crossvit",
+   "acc1": 81.522,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    240
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 240,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.0",
+     "head.1"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 576,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 27.53,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.14899",
+   "recipe_evidence": "Family-level. Paper Table 9 (main results): label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25, 300 epochs, built on DeiT. The Figure 1 caption says the models were trained on ImageNet1K from scratch. The recipe table lists no teacher; the paper has no explicit sentence on distillation."
+  },
+  {
+   "id": "cspnext_s.rsb_a1_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "cspnext_s.rsb_a1_in1k",
+   "architecture": "cspnext_s",
+   "family": "cspnext",
+   "lineage": "cspnext",
+   "acc1": 74.41,
+   "acc1_source": "https://huggingface.co/munehiro-k/cspnext_s.rsb_a1_in1k",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.949,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 512,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 4.89,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/open-mmlab/mmdetection/blob/main/configs/rtmdet/classification/cspnext-s_8xb256-rsb-a1-600e_in1k.py",
+   "recipe_evidence": "Weight-specific. The OpenMMLab config for CSPNeXt-s uses a label-smoothing loss (0.1), Mixup (alpha 0.2), CutMix (alpha 1.0), RandAugment, repeated augmentation, Lamb, and 600 epochs on ImageNet-1k. It defines a plain classifier with no teacher and no pretrained initialization."
+  },
+  {
+   "id": "cspnext_m.rsb_a1_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "cspnext_m.rsb_a1_in1k",
+   "architecture": "cspnext_m",
+   "family": "cspnext",
+   "lineage": "cspnext",
+   "acc1": 79.27,
+   "acc1_source": "https://huggingface.co/munehiro-k/cspnext_m.rsb_a1_in1k",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.949,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 13.05,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/open-mmlab/mmdetection/blob/main/configs/rtmdet/classification/cspnext-s_8xb256-rsb-a1-600e_in1k.py",
+   "recipe_evidence": "Weight-specific. The config of this weight (cspnext-m_8xb256-rsb-a1-600e_in1k.py, the name in the checkpoint file) inherits the cited CSPNeXt-s config and changes only depth and width: label-smoothing loss 0.1, Mixup alpha 0.2, CutMix alpha 1.0, 600 epochs on ImageNet-1k, no teacher, no pretrained initialization."
+  },
+  {
+   "id": "dla46x_c.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "dla46x_c.in1k",
+   "architecture": "dla46x_c",
+   "family": "dla",
+   "lineage": "dla",
+   "acc1": 66.008,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 256,
+   "head_layers": [
+    "Conv2d"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 1.07,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "no",
+   "recipe_fields": {
+    "label_smoothing": "no",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/ucbdrive/dla/blob/master/classify.py",
+   "recipe_evidence": "Family-level. The official training script uses plain cross-entropy, random resized crops, 120 epochs, and no pretrained start by default; it has no mixup, cutmix, or teacher code. Paper Section 5.1: SGD on the ImageNet 2012 training set with scale, aspect-ratio, and colour augmentation (colour removed for the compact models)."
+  },
+  {
+   "id": "dla60.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "dla60.in1k",
+   "architecture": "dla60",
+   "family": "dla",
+   "lineage": "dla",
+   "acc1": 77.036,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Conv2d"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 22.04,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "no",
+   "recipe_fields": {
+    "label_smoothing": "no",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/ucbdrive/dla/blob/master/classify.py",
+   "recipe_evidence": "Family-level. The official training script uses plain cross-entropy, random resized crops, 120 epochs, and no pretrained start by default; it has no mixup, cutmix, or teacher code. Paper Section 5.1: SGD on the ImageNet 2012 training set with scale, aspect-ratio, and colour augmentation."
+  },
+  {
+   "id": "dpn68.mx_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "dpn68.mx_in1k",
+   "architecture": "dpn68",
+   "family": "dpn",
+   "lineage": "dpn",
+   "acc1": 76.304,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.48627450980392156,
+    0.4588235294117647,
+    0.40784313725490196
+   ],
+   "std": [
+    0.23482446870963955,
+    0.23482446870963955,
+    0.23482446870963955
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 832,
+   "head_layers": [
+    "Conv2d"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 12.61,
+   "order": 3,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "no",
+   "recipe_fields": {
+    "label_smoothing": "no",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "recipe_evidence": "Weight-specific. At this timm commit dpn68.mx_in1k pointed to dpn68-66bebafa7.pth, with no 'extra' in the name. The original repository lists dpn68 among the networks trained from random initialization on the official ImageNet-1k. Original README: mirror, crop, aspect-ratio, and colour augmentation only, no other advanced augmentation."
+  },
+  {
+   "id": "dpn98.mx_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "dpn98.mx_in1k",
+   "architecture": "dpn98",
+   "family": "dpn",
+   "lineage": "dpn",
+   "acc1": 79.664,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.48627450980392156,
+    0.4588235294117647,
+    0.40784313725490196
+   ],
+   "std": [
+    0.23482446870963955,
+    0.23482446870963955,
+    0.23482446870963955
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2688,
+   "head_layers": [
+    "Conv2d"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 61.57,
+   "order": 4,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "no",
+   "recipe_fields": {
+    "label_smoothing": "no",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "recipe_evidence": "Weight-specific. At this timm commit dpn98.mx_in1k pointed to dpn98-5b90dec4d.pth, with no 'extra' in the name. The original repository lists dpn98 among the networks trained from random initialization on the official ImageNet-1k and offers no 5k-pretrained DPN-98. Original README: mirror, crop, aspect-ratio, and colour augmentation only."
+  },
+  {
+   "id": "efficientvim_m3.e450_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "efficientvim_m3.e450_in1k",
+   "architecture": "efficientvim_m3",
+   "family": "efficientvim",
+   "lineage": "efficientvim",
+   "acc1": 77.9,
+   "acc1_source": "https://github.com/mlvlab/EfficientViM",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "heads.0",
+     "heads.1",
+     "heads.2",
+     "heads.3"
+    ],
+    "combine": "softmax",
+    "parameter": "weights"
+   },
+   "feature_dim": 1568,
+   "head_layers": [
+    "Linear",
+    "Linear",
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 16.6,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/mlvlab/EfficientViM/blob/main/classification/utils/config.py",
+   "recipe_evidence": "Family-level. Code defaults: label smoothing 0.1, mixup 0.8, cutmix 1.0, distillation type none, empty pretrained path; train.sh passes no distillation flag. The README lists the e300 and e450 checkpoints in the table without distillation and the _dist checkpoints in a separate table. Paper appendix: all models trained from scratch."
+  },
+  {
+   "id": "efficientvim_m2.e450_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "efficientvim_m2.e450_in1k",
+   "architecture": "efficientvim_m2",
+   "family": "efficientvim",
+   "lineage": "efficientvim",
+   "acc1": 75.8,
+   "acc1_source": "https://github.com/mlvlab/EfficientViM",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "heads.0",
+     "heads.1",
+     "heads.2",
+     "heads.3"
+    ],
+    "combine": "softmax",
+    "parameter": "weights"
+   },
+   "feature_dim": 1408,
+   "head_layers": [
+    "Linear",
+    "Linear",
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 13.9,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/mlvlab/EfficientViM/blob/main/classification/utils/config.py",
+   "recipe_evidence": "Family-level. Code defaults: label smoothing 0.1, mixup 0.8, cutmix 1.0, distillation type none, empty pretrained path; train.sh passes no distillation flag. The README lists the e300 and e450 checkpoints in the table without distillation and the _dist checkpoints in a separate table. Paper appendix: all models trained from scratch."
+  },
+  {
+   "id": "fasternet_t0.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "fasternet_t0.in1k",
+   "architecture": "fasternet_t0",
+   "family": "fasternet",
+   "lineage": "fasternet",
+   "acc1": 71.732,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1280,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 3.91,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/JierunChen/FasterNet/blob/master/cfg/fasternet_t0.yaml",
+   "recipe_evidence": "Weight-specific. The official config for T0 sets label smoothing 0.1, mixup 0.05, cutmix 1.0, distillation_type none (a teacher name is present but unused), pretrained False, 300 epochs, and test_crop_ratio 0.9. timm's source comment maps this weight to the official T0 release checkpoint."
+  },
+  {
+   "id": "fasternet_t2.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "fasternet_t2.in1k",
+   "architecture": "fasternet_t2",
+   "family": "fasternet",
+   "lineage": "fasternet",
+   "acc1": 78.738,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1280,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 14.98,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/JierunChen/FasterNet/blob/master/cfg/fasternet_t2.yaml",
+   "recipe_evidence": "Weight-specific. The official config for T2 sets label smoothing 0.1, mixup 0.1, cutmix 1.0, RandAugment, distillation_type none (a teacher name is present but unused), pretrained False, 300 epochs, and test_crop_ratio 0.9. timm's source comment maps this weight to the official T2 release checkpoint."
+  },
+  {
+   "id": "iformer_t.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "iformer_t.in1k",
+   "architecture": "iformer_t",
+   "family": "iformer",
+   "lineage": "iformer",
+   "acc1": 74.1,
+   "acc1_source": "https://github.com/ChuanyangZheng/iFormer",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.head.l"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 256,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 2.89,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "the layer SHMA of the last stages is self-attention between positions with one head; its class name is not a mark of the code test",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2501.15369",
+   "recipe_evidence": "Family-level. Paper Table 9: label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, 300 epochs; a RegNetY-16GF teacher is used only for the separately reported distilled models. timm maps this weight to iFormer_t.pth, the plain checkpoint; the official T config sets no distillation and no pretrained start."
+  },
+  {
+   "id": "iformer_m.in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "iformer_m.in1k",
+   "architecture": "iformer_m",
+   "family": "iformer",
+   "lineage": "iformer",
+   "acc1": 80.4,
+   "acc1_source": "https://github.com/ChuanyangZheng/iFormer",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.head.l"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 384,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 8.91,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "the layer SHMA of the last stages is self-attention between positions with one head; its class name is not a mark of the code test",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2501.15369",
+   "recipe_evidence": "Family-level. Paper Table 9: label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, 300 epochs; a RegNetY-16GF teacher is used only for the separately reported distilled models. timm maps this weight to iFormer_m.pth, the plain checkpoint (not iFormer_m_distill.pth); the official M config sets no distillation and no pretrained start."
+  },
+  {
+   "id": "cpubone_s0.r224_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "cpubone_s0.r224_in1k",
+   "architecture": "cpubone_s0",
+   "family": "cpubone",
+   "lineage": "lowformer",
+   "acc1": 75.892,
+   "acc1_source": "https://huggingface.co/timm/cpubone_s0.r224_in1k",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.classifier.linear"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1600,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 8.73,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/altair199797/CPUBone/blob/main/configs/cls/imagenet/default.yml",
+   "recipe_evidence": "Family-level. The default config that every CPUBone run loads sets label smoothing 0.1, mixup and cutmix (alpha 0.1 each), BCE loss, and MESA off. cpubone_s0.yaml overrides only batch size, learning rate, and test crop. The training script builds the model with pretrained=False and contains no teacher."
+  },
+  {
+   "id": "cpubone_b1_dwnorm.timm_r256_in1k",
+   "library": "timm",
+   "source": "T",
+   "model": "cpubone_b1_dwnorm.timm_r256_in1k",
+   "architecture": "cpubone_b1_dwnorm",
+   "family": "cpubone",
+   "lineage": "lowformer",
+   "acc1": 79.352,
+   "acc1_source": "https://huggingface.co/timm/cpubone_b1_dwnorm.timm_r256_in1k",
+   "crop_size": [
+    256
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 256,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "weight configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.classifier.linear"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1600,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 12.43,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/cpubone_b1_dwnorm.timm_r256_in1k",
+   "recipe_evidence": "Weight-specific. The card says this checkpoint was trained on ImageNet-1k in timm at 256x256 and lists ImageNet-1k as the only dataset. No loss, augmentation, teacher, or initialization is documented in the card, the timm source, or the timm pull requests. The extra_data value rests on the card sentence and the in1k tag only."
+  },
+  {
+   "id": "cvt-13",
+   "library": "transformers",
+   "source": "X1",
+   "model": "microsoft/cvt-13",
+   "revision": "84e365a5f6a5ca987486abb25f3d8e5265cdc44d",
+   "weight_format": "safetensors",
+   "class": "CvtForImageClassification",
+   "config_class": "CvtConfig",
+   "config": {
+    "architectures": [
+     "CvtForImageClassification"
+    ],
+    "attention_drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cls_token": [
+     false,
+     false,
+     true
+    ],
+    "depth": [
+     1,
+     2,
+     10
+    ],
+    "drop_path_rate": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "embed_dim": [
+     64,
+     192,
+     384
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "kernel_qkv": [
+     3,
+     3,
+     3
+    ],
+    "layer_norm_eps": 1e-12,
+    "mlp_ratio": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "model_type": "cvt",
+    "num_channels": 3,
+    "num_heads": [
+     1,
+     3,
+     6
+    ],
+    "num_stages": 3,
+    "padding_kv": [
+     1,
+     1,
+     1
+    ],
+    "padding_q": [
+     1,
+     1,
+     1
+    ],
+    "patch_padding": [
+     2,
+     1,
+     1
+    ],
+    "patch_sizes": [
+     7,
+     3,
+     3
+    ],
+    "patch_stride": [
+     4,
+     2,
+     2
+    ],
+    "pos_embed": [
+     false,
+     false,
+     false
+    ],
+    "qkv_bias": [
+     true,
+     true,
+     true
+    ],
+    "qkv_projection_method": [
+     "dw_bn",
+     "dw_bn",
+     "dw_bn"
+    ],
+    "stride_kv": [
+     2,
+     2,
+     2
+    ],
+    "stride_q": [
+     1,
+     1,
+     1
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.18.0.dev0",
+    "num_labels": 1000
+   },
+   "keyword": "pixel_values",
+   "architecture": "cvt-13",
+   "family": "cvt",
+   "lineage": "cvt",
+   "acc1": 81.6,
+   "acc1_source": "https://github.com/microsoft/CvT/blob/main/README.md",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      256,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "image processor of the repository"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 384,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 20.0,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/microsoft/CvT/blob/main/experiments/imagenet/cvt/cvt-13-224x224.yaml",
+   "recipe_evidence": "Weight-specific. The official config file of this model sets label smoothing 0.1, mixup 0.8, CutMix 1.0 (key MIXCUT), RandAugment, and random erasing, for 300 epochs on the ImageNet folder with no pretrained path. The README lists the weight under models pre-trained on ImageNet-1k. No teacher appears in the code or the paper."
+  },
+  {
+   "id": "cvt-21-384",
+   "library": "transformers",
+   "source": "X1",
+   "model": "microsoft/cvt-21-384",
+   "revision": "0611e33636abce0999297c48a825c70818343db7",
+   "weight_format": "bin",
+   "class": "CvtForImageClassification",
+   "config_class": "CvtConfig",
+   "config": {
+    "architectures": [
+     "CvtForImageClassification"
+    ],
+    "attention_drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cls_token": [
+     false,
+     false,
+     true
+    ],
+    "depth": [
+     1,
+     4,
+     16
+    ],
+    "drop_path_rate": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "embed_dim": [
+     64,
+     192,
+     384
+    ],
+    "image_size": 384,
+    "initializer_range": 0.02,
+    "kernel_qkv": [
+     3,
+     3,
+     3
+    ],
+    "layer_norm_eps": 1e-12,
+    "mlp_ratio": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "model_type": "cvt",
+    "num_channels": 3,
+    "num_heads": [
+     1,
+     3,
+     6
+    ],
+    "num_stages": 3,
+    "padding_kv": [
+     1,
+     1,
+     1
+    ],
+    "padding_q": [
+     1,
+     1,
+     1
+    ],
+    "patch_padding": [
+     2,
+     1,
+     1
+    ],
+    "patch_sizes": [
+     7,
+     3,
+     3
+    ],
+    "patch_stride": [
+     4,
+     2,
+     2
+    ],
+    "pos_embed": [
+     false,
+     false,
+     false
+    ],
+    "qkv_bias": [
+     true,
+     true,
+     true
+    ],
+    "qkv_projection_method": [
+     "dw_bn",
+     "dw_bn",
+     "dw_bn"
+    ],
+    "stride_kv": [
+     2,
+     2,
+     2
+    ],
+    "stride_q": [
+     1,
+     1,
+     1
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.18.0.dev0",
+    "num_labels": 1000
+   },
+   "keyword": "pixel_values",
+   "architecture": "cvt-21",
+   "family": "cvt",
+   "lineage": "cvt",
+   "acc1": 83.3,
+   "acc1_source": "https://github.com/microsoft/CvT/blob/main/README.md",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize",
+      [
+       384,
+       384
+      ],
+      "bicubic"
+     ]
+    ],
+    "basis": "image processor of the repository"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 384,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 31.62,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.15808",
+   "recipe_evidence": "Weight-specific. Paper Section 4.1 and the up-arrow rows of Table 3 describe this weight as pre-trained at 224 and fine-tuned at 384 on ImageNet-1k. The 224 config file sets label smoothing 0.1, mixup 0.8, CutMix 1.0; the 384 config file has the same values. The README lists it under ImageNet-1k models. No teacher appears."
+  },
+  {
+   "id": "vision-perceiver-learned",
+   "library": "transformers",
+   "source": "X1",
+   "model": "deepmind/vision-perceiver-learned",
+   "revision": "6e8c9eee0f07cb195fa7c06cf5da8553dc45c7ad",
+   "weight_format": "bin",
+   "class": "PerceiverForImageClassificationLearned",
+   "config_class": "PerceiverConfig",
+   "config": {
+    "architectures": [
+     "PerceiverForImageClassificationLearned"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "audio_samples_per_frame": 1920,
+    "cross_attention_shape_for_attention": "kv",
+    "cross_attention_widening_factor": 1,
+    "d_latents": 1024,
+    "d_model": 512,
+    "hidden_act": "gelu",
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-12,
+    "max_position_embeddings": 2048,
+    "model_type": "perceiver",
+    "num_blocks": 8,
+    "num_cross_attention_heads": 1,
+    "num_frames": 16,
+    "num_latents": 512,
+    "num_self_attends_per_block": 6,
+    "num_self_attention_heads": 8,
+    "output_shape": [
+     1,
+     16,
+     224,
+     224
+    ],
+    "qk_channels": null,
+    "samples_per_patch": 16,
+    "self_attention_widening_factor": 1,
+    "torch_dtype": "float32",
+    "train_size": [
+     368,
+     496
+    ],
+    "transformers_version": "4.12.0.dev0",
+    "use_query_residual": true,
+    "v_channels": null,
+    "vocab_size": 262,
+    "num_labels": 1000
+   },
+   "keyword": "inputs",
+   "architecture": "perceiver-learned",
+   "family": "perceiver",
+   "lineage": "perceiver",
+   "acc1": 72.7,
+   "acc1_source": "https://arxiv.org/abs/2107.14795",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "crop_share",
+      0.875
+     ],
+     [
+      "resize",
+      [
+       224,
+       224
+      ],
+      "bicubic"
+     ]
+    ],
+    "basis": "image processor of the repository"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.perceiver.decoder.decoder.final_layer"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 62.26,
+   "order": 0,
+   "batch_size": 32,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2107.14795",
+   "recipe_evidence": "Family-level. Paper Appendix A.1 states CutMix, MixUp, and RandAugment for all ImageNet experiments, and Table 7 marks this model (72.7) as not pretrained. Label smoothing 0.1 comes from the official training script, which the README gives as the settings of the Fourier model only; the paper does not mention label smoothing. No teacher appears."
+  },
+  {
+   "id": "vision-perceiver-fourier",
+   "library": "transformers",
+   "source": "X1",
+   "model": "deepmind/vision-perceiver-fourier",
+   "revision": "e7928723d2aa76ec633c3e6701e5a2b67280037e",
+   "weight_format": "bin",
+   "class": "PerceiverForImageClassificationFourier",
+   "config_class": "PerceiverConfig",
+   "config": {
+    "architectures": [
+     "PerceiverForImageClassificationFourier"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "audio_samples_per_frame": 1920,
+    "cross_attention_shape_for_attention": "kv",
+    "cross_attention_widening_factor": 1,
+    "d_latents": 1024,
+    "d_model": 261,
+    "hidden_act": "gelu",
+    "image_size": 56,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-12,
+    "max_position_embeddings": 2048,
+    "model_type": "perceiver",
+    "num_blocks": 8,
+    "num_cross_attention_heads": 1,
+    "num_frames": 16,
+    "num_latents": 512,
+    "num_self_attends_per_block": 6,
+    "num_self_attention_heads": 8,
+    "output_shape": [
+     1,
+     16,
+     224,
+     224
+    ],
+    "qk_channels": null,
+    "samples_per_patch": 16,
+    "self_attention_widening_factor": 1,
+    "torch_dtype": "float32",
+    "train_size": [
+     368,
+     496
+    ],
+    "transformers_version": "4.12.0.dev0",
+    "use_query_residual": true,
+    "v_channels": null,
+    "vocab_size": 262,
+    "num_labels": 1000
+   },
+   "keyword": "inputs",
+   "architecture": "perceiver-fourier",
+   "family": "perceiver",
+   "lineage": "perceiver",
+   "acc1": 79.0,
+   "acc1_source": "https://arxiv.org/abs/2107.14795",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "crop_share",
+      0.875
+     ],
+     [
+      "resize",
+      [
+       224,
+       224
+      ],
+      "bicubic"
+     ]
+    ],
+    "basis": "image processor of the repository"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.perceiver.decoder.decoder.final_layer"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 48.44,
+   "order": 1,
+   "batch_size": 32,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/google-deepmind/deepmind-research/blob/master/perceiver/train/experiment.py",
+   "recipe_evidence": "Weight-specific. The official training script, which the README gives as the settings of the 2D Fourier model, sets label_smoothing 0.1, cutmix True, mixup_alpha 0.2, RandAugment, 110 epochs, on tfds imagenet2012 (1,281,167 training images). Paper Table 7 marks the 79.0 model as not pretrained. No teacher appears in the paper or the code."
+  },
+  {
+   "id": "conformer-small-p32_8xb128_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "conformer-small-p32_8xb128_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/conformer/conformer-small-p32_8xb128_in1k_20211206-947a0816.pth",
+   "architecture": "conformer-small-p32",
+   "family": "conformer",
+   "lineage": "conformer",
+   "acc1": 81.96,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      256,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.22399999999999998,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.head.conv_cls_head",
+     "net.head.trans_cls_head"
+    ],
+    "combine": "sum"
+   },
+   "feature_dim": 1408,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 38.85,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/open-mmlab/mmpretrain/blob/v1.2.0/configs/_base_/models/conformer/small-p32.py",
+   "recipe_evidence": "Weight-specific. The mmpretrain config of this model sets LabelSmoothLoss 0.1, Mixup 0.8 and CutMix 1.0, the ImageNet-1k train split, 300 epochs, no checkpoint to load and no teacher. The config of mmcls v0.19.0, the release that added the weight, has the same values."
+  },
+  {
+   "id": "conformer-small-p16_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "conformer-small-p16_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/conformer/conformer-small-p16_3rdparty_8xb128_in1k_20211206-3065dcf5.pth",
+   "architecture": "conformer-small-p16",
+   "family": "conformer",
+   "lineage": "conformer",
+   "acc1": 83.32,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      256,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.22399999999999998,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.head.conv_cls_head",
+     "net.head.trans_cls_head"
+    ],
+    "combine": "sum"
+   },
+   "feature_dim": 1408,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 37.67,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/pengzhiliang/Conformer/blob/main/main.py",
+   "recipe_evidence": "Weight-specific. The official README trains Conformer-S with main.py and no augmentation flags; the script defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0 on ImageNet-1k for 300 epochs, with no teacher or distillation option and no fine-tuning checkpoint. The paper states ImageNet-1k training with the DeiT augmentations."
+  },
+  {
+   "id": "hornet-small-gf_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "hornet-small-gf_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/hornet/hornet-small-gf_3rdparty_in1k_20220915-649ca492.pth",
+   "architecture": "hornet-small-gf",
+   "family": "hornet",
+   "lineage": "hornet",
+   "acc1": 83.98,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      256,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.22399999999999998,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 50.4,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/raoyongming/HorNet/blob/master/TRAINING.md",
+   "recipe_evidence": "Weight-specific. TRAINING.md gives the ImageNet-1K command for HorNet-S (GF) with no mixup, cutmix or smoothing flag, so the main.py defaults apply (mixup 0.8, cutmix 1.0, label smoothing 0.1); no fine-tuning checkpoint and no teacher option. The paper trains HorNet-T/S/B on ImageNet-1K for 300 epochs with the ConvNeXt settings."
+  },
+  {
+   "id": "hornet-base_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "hornet-base_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/hornet/hornet-base_3rdparty_in1k_20220915-a06176bb.pth",
+   "architecture": "hornet-base",
+   "family": "hornet",
+   "lineage": "hornet",
+   "acc1": 84.24,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      256,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.22399999999999998,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 87.26,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/raoyongming/HorNet/blob/master/TRAINING.md",
+   "recipe_evidence": "Weight-specific. TRAINING.md gives the ImageNet-1K command for HorNet-B (7x7) with no mixup, cutmix or smoothing flag, so the main.py defaults apply (mixup 0.8, cutmix 1.0, label smoothing 0.1); no fine-tuning checkpoint and no teacher option. The paper trains HorNet-T/S/B on ImageNet-1K for 300 epochs with the ConvNeXt settings."
+  },
+  {
+   "id": "replknet-31b_3rdparty_in1k-384px",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "replknet-31b_3rdparty_in1k-384px",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/replknet/replknet-31B_3rdparty_in1k-384px_20221118-03a170ce.pth",
+   "architecture": "replknet-31b",
+   "family": "replknet",
+   "lineage": "replknet",
+   "acc1": 84.84,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize",
+      [
+       384,
+       384
+      ],
+      "bicubic"
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.22399999999999998,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 79.86,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/DingXiaoH/RepLKNet-pytorch/blob/main/README.md",
+   "recipe_evidence": "Weight-specific. The official README fine-tunes the 224 px ImageNet-1K RepLKNet-31B at 384 px for 30 epochs with mixup 0 and cutmix 0; label smoothing stays at the main.py default 0.1. The 224 px stage (300 epochs) used label smoothing 0.1, mixup 0.8 and cutmix 1.0. No teacher option; ImageNet-1K only."
+  },
+  {
+   "id": "repmlp-base_3rdparty_8xb64_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "repmlp-base_3rdparty_8xb64_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/repmlp/repmlp-base_3rdparty_8xb64_in1k_20220330-1cb1f11b.pth",
+   "architecture": "repmlp-base",
+   "family": "repmlp",
+   "lineage": "repmlp",
+   "acc1": 80.41,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize",
+      [
+       256,
+       256
+      ],
+      "bilinear"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.22399999999999998,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 68.24,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2112.11081",
+   "recipe_evidence": "Family-level. Paper section 5.1 says that all RepMLPNets are trained on ImageNet with identical settings: 100 epochs, label smoothing 0.1, mixup 0.4, CutMix 1.0 and RandAugment, and it contrasts this with methods that need distillation or more data. The official script has no teacher option, and its default label smoothing is 0.1."
+  },
+  {
+   "id": "van-base_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "van-base_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/van/van-base_8xb128_in1k_20220501-6a4cc31b.pth",
+   "architecture": "van-base",
+   "family": "van",
+   "lineage": "van",
+   "acc1": 82.8,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      248,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 512,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 26.58,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "the layer with the class name SpatialAttention is a convolution with a large kernel; the network has no attention between positions",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/Visual-Attention-Network/VAN-Classification/blob/main/train.py",
+   "recipe_evidence": "Family-level. The official train.py defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0, and the README training command changes none of them; the script has no teacher option. Paper section 4.1.1 lists the same augmentations for 300 epochs on ImageNet-1K; ImageNet-22K pretraining concerns only B4 to B6."
+  },
+  {
+   "id": "van-tiny_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "van-tiny_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/van/van-tiny_8xb128_in1k_20220501-385941af.pth",
+   "architecture": "van-tiny",
+   "family": "van",
+   "lineage": "van",
+   "acc1": 75.41,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      248,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 256,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 4.11,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "the layer with the class name SpatialAttention is a convolution with a large kernel; the network has no attention between positions",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/Visual-Attention-Network/VAN-Classification/blob/main/train.py",
+   "recipe_evidence": "Family-level. The official train.py defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0, and the README training command changes none of them; the script has no teacher option. Paper section 4.1.1 lists the same augmentations for 300 epochs on ImageNet-1K; ImageNet-22K pretraining concerns only B4 to B6."
+  },
+  {
+   "id": "vig-small_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "vig-small_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/vig/vig-small_3rdparty_in1k_20230117-5338bf3b.pth",
+   "architecture": "vig-small",
+   "family": "vig",
+   "lineage": "vig",
+   "acc1": 80.61,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      248,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc2"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 22.75,
+   "order": 0,
+   "arch_type": "other",
+   "arch_type_note": "the blocks are graph convolutions over the nearest patches in the feature space; the convolutions with a kernel above 1 are in the stem and in the downsampling only",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/huawei-noah/Efficient-AI-Backbones/blob/master/vig_pytorch/readme.md",
+   "recipe_evidence": "Family-level. The official readme trains vig_s_224_gelu on ImageNet for 300 epochs with mixup 0.8 and cutmix 1.0; label smoothing 0.1 is the train.py default, and the script has no teacher option. Paper Table 3 lists the same values for all ViG and Pyramid ViG sizes on ImageNet ILSVRC 2012."
+  },
+  {
+   "id": "pvig-base_3rdparty_in1k",
+   "library": "mmpretrain",
+   "source": "X2",
+   "model": "pvig-base_3rdparty_in1k",
+   "weights": "https://download.openmmlab.com/mmclassification/v0/vig/pvig-base_3rdparty_in1k_20230117-dbab3c85.pth",
+   "architecture": "pvig-base",
+   "family": "pvig",
+   "lineage": "vig",
+   "acc1": 83.59,
+   "acc1_source": "the model index of mmpretrain 1.2.0",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "steps",
+    "steps": [
+     [
+      "resize_short",
+      235,
+      "bicubic"
+     ],
+     [
+      "center_crop",
+      224
+     ]
+    ],
+    "basis": "test pipeline of the packaged configuration"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "net.head.fc2"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 95.21,
+   "order": 1,
+   "arch_type": "other",
+   "arch_type_note": "the blocks are graph convolutions over the nearest patches in the feature space; the convolutions with a kernel above 1 are in the stem and in the downsampling only",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/huawei-noah/Efficient-AI-Backbones/blob/master/vig_pytorch/readme.md",
+   "recipe_evidence": "Family-level. The official readme trains Pyramid ViG (command for pvig_s_224_gelu) on ImageNet for 300 epochs with mixup 0.8 and cutmix 1.0; label smoothing 0.1 is the train.py default; no teacher option. Paper Table 3 gives the same values for the sizes Ti, S, M and B on ImageNet ILSVRC 2012."
+  }
+ ],
+ "removed": [
+  {
+   "id": "dpn107.mx_in1k",
+   "source": "T",
+   "lineage": "dpn",
+   "reason": "the documentation shows extra data (https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py)"
+  },
+  {
+   "id": "dpn92.mx_in1k",
+   "source": "T",
+   "lineage": "dpn",
+   "reason": "the documentation shows extra data (https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py)"
+  },
+  {
+   "id": "dpn68b.mx_in1k",
+   "source": "T",
+   "lineage": "dpn",
+   "reason": "the documentation shows extra data (https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py)"
+  }
+ ],
+ "not_taken": {
+  "mit": "the documentation gives no evaluation preprocessing and no accuracy that is measured for the released weights (the paper table has other expansion ratios than the released networks of sizes b0 to b4, and the image processor of the repositories is the one for segmentation); the first author also states that the training setting is the one of PVT v2, a lineage of the fit, and the encoder has the block of PVT v2 with a small change, so the family is a relative of that lineage"
+ }
+}

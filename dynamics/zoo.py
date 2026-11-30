@@ -12,7 +12,12 @@ and the feature is the input of the last linear layer of the network. With
 `--list a17` the models are the timm weights of `dynamics/frozen/a17_models.json`
 (amendment A17): timm downloads the weights, the preprocessing is the one of the
 published accuracy of timm (the test size of the weight), and the result files go
-to <out-root>/zoo_timm. The 23
+to <out-root>/zoo_timm. With `--list a18` the models are the third pool of
+`dynamics/frozen/a18_models.json` (amendment A18, part 2), from three libraries
+(`dynamics.zoo_pool3`). Each model of that list runs twice: with full precision
+(<out-root>/zoo_pool3_full, the outcome) and with mixed precision
+(<out-root>/zoo_pool3_mixed), and the two stand-in tasks that the pilot accepted
+are computed too. The 23
 scores are fitted on the fixed training subset and scored on the validation
 images, on two stand-in sets made from a fixed subset of the validation images
 (class blends and shuffled patches), and on the OOD sets. One result file is
@@ -20,7 +25,9 @@ written for each model, <out-root>/zoo/<id>.json. A model with a result file is
 skipped, so the command can restart. The log has one line for the features of
 each set and one line for each score, with the seconds.
 
-Protocol: ../documentation/imagenet1k_public_models_protocol_2026-11-24.md
+Protocols: ../documentation/imagenet1k_public_models_protocol_2026-11-24.md,
+../documentation/imagenet1k_second_library_amendment_2026-11-26.md, and
+../documentation/third_pool_frozen_rule_amendment_2026-11-27.md
 """
 from __future__ import annotations
 
@@ -36,7 +43,7 @@ from PIL import Image
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset, Subset
 
-from dynamics import zoo_list, zoo_timm_list
+from dynamics import heads, standin, zoo_list, zoo_pool3, zoo_pool3_list, zoo_timm_list
 from dynamics.config import (
     DEFAULT_PRECISION,
     EXTRA_LIMIT,
@@ -62,14 +69,21 @@ RESULTS = "zoo"
 #: Per list name: the loader of the list, the models of its pilot, and the folder
 #: of its result files.
 LISTS = {"a16": (zoo_list.load, lambda: list(PILOT), RESULTS),
-         "a17": (zoo_timm_list.load, zoo_timm_list.pilot, "zoo_timm")}
+         "a17": (zoo_timm_list.load, zoo_timm_list.pilot, "zoo_timm"),
+         "a18": (zoo_pool3_list.load, zoo_pool3_list.pilot, "zoo_pool3")}
+#: The list that runs each model in two precisions, with one folder for each, and
+#: the stand-in tasks of the pilot that it computes for the direct choices.
+TWO_PRECISIONS = "a18"
+FOLDER_SUFFIX = {True: "_mixed", False: "_full"}
+ACCEPTED_TASKS = ("shuffle16", "ampswap")
 #: Validation images of each class in the two stand-in sets, and their seed.
 STANDIN_PER_CLASS = 10
 STANDIN_SEED = 16
 #: Counts of a protocol run.
 N_CLASSES, TRAIN_IMAGES, VAL_IMAGES = 1000, 100_000, 50_000
 #: Set names that the evaluation makes itself.
-RESERVED = ("train", "val", "blend", "shuffle", "textures", "id_errors")
+RESERVED = ("train", "val", "blend", "shuffle", "textures", "id_errors",
+            *ACCEPTED_TASKS)
 
 
 def last_linear(model: torch.nn.Module) -> torch.nn.Linear:
@@ -85,26 +99,28 @@ def last_linear(model: torch.nn.Module) -> torch.nn.Linear:
     return layers[-1]
 
 
-def head_of(model: torch.nn.Module) -> torch.nn.Linear:
+def head_of(model: torch.nn.Module, entry: dict | None = None
+            ) -> torch.nn.Linear | heads.Head:
     """The head of a network: the classifier that a timm network names, if it is
     one linear layer, else the last linear layer. A torchvision network names no
-    classifier, so its head is its last linear layer.
+    classifier, so its head is its last linear layer. An entry of the third pool
+    names its head (`dynamics.heads`).
 
     Raises:
         ValueError: If the network has no linear layer.
     """
+    if entry is not None and "head" in entry:
+        return heads.from_spec(model, entry["head"])
     getter = getattr(model, "get_classifier", None)
     head = getter() if callable(getter) else None
     return head if isinstance(head, torch.nn.Linear) else last_linear(model)
 
 
-def head_parameters(head: torch.nn.Linear) -> tuple[torch.Tensor, torch.Tensor]:
+def head_parameters(head: torch.nn.Linear | heads.Head
+                    ) -> tuple[torch.Tensor, torch.Tensor]:
     """The weights and the bias of a head in float32. A head with no bias (the
     last layer of MaxViT) has a bias of 0."""
-    weight = head.weight.detach().float().cpu()
-    bias = (torch.zeros(head.out_features) if head.bias is None
-            else head.bias.detach().float().cpu())
-    return weight, bias
+    return heads.as_head(head).parameters()
 
 
 def load_timm(entry: dict) -> tuple[torch.nn.Module, object]:
@@ -136,6 +152,8 @@ def load_timm(entry: dict) -> tuple[torch.nn.Module, object]:
 def load_model(entry: dict) -> tuple[torch.nn.Module, object]:
     """The network of one entry with its weights, and the preprocessing of the
     weights."""
+    if "preprocessing" in entry:        # an entry of the third pool
+        return zoo_pool3.load(entry, entry.get("full_pickle", False))
     if entry.get("library") == "timm":
         return load_timm(entry)
     from torchvision import models
@@ -216,35 +234,25 @@ def batch_size_of(crop: int, base: int = 256) -> int:
     return max(16, int(base * (224 / crop) ** 2))
 
 
-def extract(model: torch.nn.Module, head: torch.nn.Linear, dataset: Dataset,
-            device: torch.device, batch_size: int = 256, workers: int = 8,
-            amp: bool = True) -> dict[str, torch.Tensor]:
+def extract(model: torch.nn.Module, head: torch.nn.Linear | heads.Head,
+            dataset: Dataset, device: torch.device, batch_size: int = 256,
+            workers: int = 8, amp: bool = True) -> dict[str, torch.Tensor]:
     """The input of the head, the output of the network, and the labels.
 
     Raises:
         ValueError: If the input of the head is not one vector for each image.
     """
-    captured: list[torch.Tensor] = []
-    handle = head.register_forward_pre_hook(
-        lambda module, inputs: captured.append(inputs[0].detach()))
     loader = DataLoader(dataset, batch_size=batch_size, shuffle=False,
                         num_workers=workers)
     parts: dict[str, list[torch.Tensor]] = {"feature": [], "output": [], "labels": []}
-    try:
-        with torch.no_grad():
-            for images, labels in loader:
-                with torch.autocast(device_type=device.type,
-                                    enabled=amp and device.type == "cuda"):
-                    output = model(images.to(device))
-                feature = captured.pop()
-                if feature.ndim != 2 or captured:
-                    raise ValueError("the head does not take one vector for each "
-                                     "image, once for each batch")
-                parts["feature"].append(feature.float().cpu())
-                parts["output"].append(output.float().cpu())
-                parts["labels"].append(torch.as_tensor(labels).long())
-    finally:
-        handle.remove()
+    with torch.no_grad(), heads.Capture(head) as capture:
+        for images, labels in loader:
+            with torch.autocast(device_type=device.type,
+                                enabled=amp and device.type == "cuda"):
+                output = model(images.to(device))
+            parts["feature"].append(capture.take().float().cpu())
+            parts["output"].append(output.float().cpu())
+            parts["labels"].append(torch.as_tensor(labels).long())
     return {name: torch.cat(values) for name, values in parts.items()}
 
 
@@ -349,8 +357,16 @@ def evaluate(features: dict[str, dict], w: torch.Tensor, b: torch.Tensor,
 
 def datasets(transform, imagenet: Path, textures: Path | None,
              extra: list[tuple[str, Path]], extra_limit: int | None = EXTRA_LIMIT,
-             limit: int | None = None) -> dict[str, Dataset]:
+             limit: int | None = None, tasks: tuple[str, ...] = (),
+             normalization: tuple[torch.Tensor, torch.Tensor] | None = None
+             ) -> dict[str, Dataset]:
     """Every set of the evaluation, with the preprocessing of one weight.
+
+    Args:
+        tasks: Stand-in tasks of `dynamics.standin`, made as in the pilot of
+            amendment A18: 5 of the 10 stand-in images of each class.
+        normalization: The mean and the standard deviation of the weight, each
+            (3, 1, 1), for the tasks.
 
     Raises:
         ValueError: If an extra set has a reserved or repeated name.
@@ -367,6 +383,12 @@ def datasets(transform, imagenet: Path, textures: Path | None,
         "blend": BlendSet(subset, blend_partners(np.asarray(val_labels)[kept])),
         "shuffle": ShuffleAny(subset, patch_permutations(len(kept))),
     }
+    if tasks:
+        small = standin.subset_of(kept, np.asarray(val_labels))
+        partners = standin.partners_of(np.asarray(val_labels)[small])
+        for task in tasks:
+            sets[task] = standin.TaskSet(Subset(val, small.tolist()), task, partners,
+                                         *normalization)
     unlabelled: dict[str, list[Path]] = {}
     if textures is not None:
         unlabelled["textures"] = thin(list_images(textures), limit)
@@ -400,13 +422,18 @@ def evaluate_model(entry: dict, imagenet: Path, textures: Path | None,
     began = time.time()
     model, transform = load_model(entry)
     model = model.to(device).eval()
-    head = head_of(model)
-    sets = datasets(transform, imagenet, textures, extra, extra_limit, limit)
+    head = head_of(model, entry)
+    third = "preprocessing" in entry
+    sets = datasets(transform, imagenet, textures, extra, extra_limit, limit,
+                    ACCEPTED_TASKS if third else (),
+                    tuple(torch.tensor(entry[name], dtype=torch.float32).view(3, 1, 1)
+                          for name in ("mean", "std")) if third else None)
     n_classes = len(class_folders(Path(imagenet) / "train"))
     if head.out_features != n_classes:
         raise ValueError(f"the head has {head.out_features} outputs and the ID data "
                          f"have {n_classes} classes")
-    size = batch_size or batch_size_of(entry["crop_size"][0])
+    size = batch_size or entry.get("batch_size") or batch_size_of(
+        entry["crop_size"][0])
     print(f"[zoo] {entry['id']}: {len(sets)} sets, "
           f"{sum(len(dataset) for dataset in sets.values())} images, batch {size}",
           flush=True)
@@ -430,10 +457,18 @@ def evaluate_model(entry: dict, imagenet: Path, textures: Path | None,
                limit=limit, torchvision=torchvision.__version__,
                seconds_extract=round(extracted - began, 1),
                seconds=round(time.time() - began, 1))
-    if entry.get("library") == "timm":
+    if entry.get("library") == "timm" and not third:
         import timm
 
         out.update(library="timm", timm=timm.__version__)
+    if third:
+        import importlib
+
+        out.update(library=entry["library"], tasks=list(ACCEPTED_TASKS),
+                   head=entry["head"], head_coefficients=heads.as_head(
+                       head).coefficients,
+                   **{name: importlib.import_module(name).__version__
+                      for name in zoo_pool3.NEEDS[entry["library"]]})
     target.parent.mkdir(parents=True, exist_ok=True)
     temporary = target.with_suffix(".tmp")
     temporary.write_text(json.dumps(out))
@@ -467,7 +502,8 @@ def main() -> None:
                         help="`pilot`, `all`, or ids of the frozen list")
     parser.add_argument("--list", choices=sorted(LISTS), default="a16",
                         help="a16: the torchvision weights (default); a17: the "
-                             "timm weights of amendment A17")
+                             "timm weights of amendment A17; a18: the third pool "
+                             "of amendment A18, in two precisions")
     parser.add_argument("--imagenet-dir", required=True,
                         help="folder of dynamics.extract_imagenet, with train/ and "
                              "val/")
@@ -480,6 +516,13 @@ def main() -> None:
                         default=DEFAULT_PRECISION)
     parser.add_argument("--no-amp", action="store_true",
                         help="extract the features without mixed precision")
+    parser.add_argument("--precisions", choices=("both", "full", "mixed"),
+                        default="both",
+                        help="--list a18 only: full precision, then mixed "
+                             "precision (default), or one of them")
+    parser.add_argument("--full-pickle", action="store_true",
+                        help="--list a18 only: read the weight files of OpenMMLab "
+                             "with the full pickle loader")
     parser.add_argument("--batch-size", type=int,
                         help="default: from the input size of the model")
     parser.add_argument("--workers", type=int, default=8)
@@ -513,17 +556,28 @@ def main() -> None:
     print(f"[zoo] {len(entries)} models on {device}"
           + (" (SMOKE SETTINGS, not a protocol run)" if args.limit else ""),
           flush=True)
+    # Per run: mixed precision or not, and the folder of the result files.
+    runs = [(not args.no_amp, results)]
+    if args.list == TWO_PRECISIONS:
+        if args.no_amp:
+            parser.error("--list a18 takes --precisions, not --no-amp")
+        runs = [(amp, results + FOLDER_SUFFIX[amp]) for amp in (False, True)
+                if args.precisions in ("both", "mixed" if amp else "full")]
+        if args.full_pickle:
+            entries = [{**entry, "full_pickle": True} for entry in entries]
     failures = []
     for entry in entries:
-        try:
-            evaluate_model(entry, imagenet,
-                           Path(args.textures_dir) if args.textures_dir else None,
-                           extra, Path(args.out_root), device, args.workers,
-                           args.precision, not args.no_amp, args.extra_limit,
-                           args.limit, args.batch_size, results)
-        except Exception:  # noqa: BLE001 - continue with the next model
-            failures.append(entry["id"])
-            print(f"[zoo] {entry['id']} FAILED\n{traceback.format_exc()}", flush=True)
+        for amp, folder in runs:
+            try:
+                evaluate_model(
+                    entry, imagenet,
+                    Path(args.textures_dir) if args.textures_dir else None, extra,
+                    Path(args.out_root), device, args.workers, args.precision, amp,
+                    args.extra_limit, args.limit, args.batch_size, folder)
+            except Exception:  # noqa: BLE001 - continue with the next model
+                failures.append(f"{entry['id']} ({folder})")
+                print(f"[zoo] {entry['id']} FAILED in {folder}\n"
+                      f"{traceback.format_exc()}", flush=True)
     print("[zoo] failures: " + (", ".join(failures) if failures else "none"),
           flush=True)
     if failures:

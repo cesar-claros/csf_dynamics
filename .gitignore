@@ -5,6 +5,7 @@ __pycache__/
 # Local environment and tool caches
 .venv/
 .venv_timm/
+.venv_pool3/
 .env
 .pytest_cache/
 .mypy_cache/

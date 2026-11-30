@@ -47,6 +47,10 @@ The protocol, with the gates and the decision rule, is in `../documentation/imag
 | `dynamics/standin.py`, `dynamics/standin_list.py` | Amendment A18, part 1: 15 candidate stand-in tasks made from ID validation images (finer patch grids, phase scrambling, pasted rectangles, and others), and the frozen list of the 40 models of the pilot. |
 | `dynamics/zoo_pilot.py` | Amendment A18, part 1: evaluates the existing and the candidate stand-in tasks on the 40 models. No OOD set is run (HPC). |
 | `dynamics/analyze_k.py` | Amendment A18, part 1: the readings of the pilot, which need no fit, and the fixed rule that accepts at most two new tasks (local). |
+| `dynamics/heads.py` | Amendment A18, part 2: a classifier that is equal to one linear layer (a 1 by 1 convolution on a pooled feature, or the weighted sum of several linear layers), with the head check. |
+| `dynamics/zoo_pool3.py` | Amendment A18, part 2: one loader for each library of the third pool (timm, Hugging Face `transformers`, OpenMMLab `mmpretrain`), the preprocessing of each weight, and the check of the list with random or real weights. |
+| `dynamics/zoo_pool3_list.py`, `dynamics/zoo_pool3_tags.py`, `dynamics/zoo_pool3_facts.json` | Amendment A18, part 2: make the frozen list of the third pool, with the documentation facts of each weight (local, once, in an environment with the three libraries). |
+| `dynamics/analyze_l.py` | Amendment A18, part 2: freezes the choices that are fitted on the 215 models of amendments A16 and A17 and the file of a second learner (TabPFN-3.5), reads the gates of a pilot, writes the tables for the fit of the second learner, and tests every frozen choice on the third pool with no new fit (local). |
 | `dynamics/analyze_s.py` | Amendment A15: fits and freezes a rule on runs of several ID sets and a choice from the recipe alone, and tests them on new class sets with the class set as the unit (local). |
 | `dynamics/analyze_tabrule.py` | Learner swap for the selection rule: writes the tables of every fit of four earlier reads for another learner, and reads the predictions of that learner against the ridge rule (local). The learner runs in `csf_dynamics_tabpfn`. |
 | `dynamics/build_class_sets.py` | Amendment A14: draws the four new ID class sets (local, once) and builds their folders from the 100-class folder, with gate D (HPC). |
@@ -91,6 +95,8 @@ wget https://s3.amazonaws.com/fast-ai-imageclas/imagewoof2-160.tgz && tar xzf im
 ## HPC runs
 
 Run these from the repository folder inside the x9 container (`x9_imagenet.sif`: Python 3.12, torch 2.6.0+cu124, torchvision 0.21.0+cu124; definition in `Systematic_OOD/container/x9/`). The runs do not need `fd_shifts` or its `.env` file.
+
+Amendment A18, part 2 needs two more libraries. The image `csf_dynamics_env.sif` (definition in `../container/`) is the x9 image with the same package versions plus these libraries. See the section of that amendment.
 
 The paper's CSF classes import `torch-pca` and `torchmetrics`. An image built from the x9 definition on or after 2026-11-10 has both. An older x9 image lacks them. For an older image, install them once into a folder outside the container and add that folder to `PYTHONPATH`. `--no-deps` keeps pip away from the container's torch:
 
@@ -758,6 +764,102 @@ The fits of the seeds and of the other targets run on the HPC (see the README of
 
 ```bash
 uv run python -m dynamics.analyze_tabrule checks --results-root dyn_results --predictions dynamics/outputs/rule_predictions.npz dynamics/outputs/rule_predictions_2.npz dynamics/outputs/rule_predictions_seeds.npz --target-predictions dynamics/outputs/rule_predictions_targets.npz
+```
+
+### Amendment A18, part 2: a frozen rule on a third pool of new lineages (three libraries, no training)
+
+The plan is `../documentation/third_pool_frozen_rule_amendment_2026-11-27.md`. The choices are frozen in `dynamics/frozen/stage_l_rules.json` (a fit on the 215 models that stayed in amendments A16 and A17). The models are the 30 entries of `dynamics/frozen/a18_models.json`: timm families that amendment A17 did not use, and families of Hugging Face `transformers` and of OpenMMLab `mmpretrain`. A second learner (TabPFN-3.5 in the place of the ridge regression) is frozen in `dynamics/frozen/stage_l_tabrule.json` for one planned comparison. Nothing is trained and nothing is fitted for the outcome.
+
+**1. The libraries.** The x9 container has timm 1.0.31 and no `transformers` and no OpenMMLab package. There are two ways to get them.
+
+- **A new image (recommended).** `../container/` has the definition of the image `csf_dynamics_env.sif`: the x9 image plus the 30 missing packages. `constraints.txt` in that folder fixes the version of every package, so the 84 packages of the x9 image keep the versions that evaluated the models of amendments A16 and A17. The build stops if an installed package differs from the list. Build it as the header of `../container/Dockerfile` says, and check it inside the container. Do not put an overlay folder (`$DYN_ENV`, `$POOL3_ENV`) in `PYTHONPATH` with this image:
+
+```bash
+python /usr/local/share/csf_dynamics/check_image.py
+```
+
+- **Or the x9 image with an overlay folder.** Install the missing packages into a folder on a shared disk. `--no-deps` keeps pip away from the packages of the container, and `requirements-pool3.txt` has each missing package with its version. Add the folder to `PYTHONPATH` in every new shell:
+
+```bash
+export POOL3_ENV=/path/to/a/shared/disk/pool3_env
+```
+
+```bash
+python -m pip install --no-deps --only-binary=:all: --target "$POOL3_ENV" -r requirements-pool3.txt
+```
+
+```bash
+export PYTHONPATH="$POOL3_ENV:$PYTHONPATH"
+```
+
+With each way, check the versions. The line must be `5.24.1 1.2.0 0.10.7 2.2.0 1.0.31 2.6.0+cu124 2.5.4`:
+
+```bash
+python -c "import transformers, mmpretrain, mmengine, mmcv, timm, torch, numpy; print(transformers.__version__, mmpretrain.__version__, mmengine.__version__, mmcv.__version__, timm.__version__, torch.__version__, numpy.__version__)"
+```
+
+**2. The check of the list, with no data.** For each model, the head on its captured input must give the output of the network on a batch of noise images. The first command builds each network with random weights and downloads nothing. The second command downloads the weights (about 5 GB): timm and `transformers` use the folder of `HF_HOME`, and OpenMMLab uses the folder of `TORCH_HOME`. It gives no result on the questions of the plan:
+
+```bash
+python -m dynamics.zoo_pool3 --weights random
+```
+
+```bash
+python -m dynamics.zoo_pool3 --weights real > dyn_l_check.log 2>&1
+```
+
+- **The weight files of OpenMMLab are pickle files.** The loader reads them with the loader of torch that accepts tensors only, after the check of the hash in the file name. If a file needs the full pickle loader, the model fails with a message that says so. `--full-pickle` (in this command and in the evaluation) accepts the full loader for the files of `download.openmmlab.com`.
+
+**3. The pilot: four models** (two timm models with different head forms, and one model of each other library). Each model runs twice: with full precision (`$DYN_ROOT/zoo_pool3_full`, the outcome) and with mixed precision (`$DYN_ROOT/zoo_pool3_mixed`). A model with a result file is skipped, so a command can restart:
+
+```bash
+nohup python -m dynamics.zoo --list a18 --models pilot --imagenet-dir $IMAGENET1K_DIR --textures-dir $TEXTURES_DIR --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --out-root $DYN_ROOT > dyn_l_pilot.log 2>&1 &
+```
+
+The pilot gives gates and times only. Read them local, after the copy of the result files to `dyn_results`. This step makes no choice and reads no regret:
+
+```bash
+uv run python -m dynamics.analyze_l gates --results-root dyn_results
+```
+
+**4. All models.** The models of the pilot are not repeated. `--precisions full` or `--precisions mixed` runs one precision only:
+
+```bash
+nohup python -m dynamics.zoo --list a18 --models all --imagenet-dir $IMAGENET1K_DIR --textures-dir $TEXTURES_DIR --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --out-root $DYN_ROOT > dyn_l.log 2>&1 &
+```
+
+```bash
+cd "$DYN_ROOT" && tar czf dyn_zoo_pool3.tgz zoo_pool3_full zoo_pool3_mixed
+```
+
+**5. The second learner, before the analysis.** After `tar xzf dyn_zoo_pool3.tgz -C dyn_results`. The result files of amendments A16 and A17 must be in `dyn_results/zoo` and `dyn_results/zoo_timm`. The first command writes the tables of the one fit to `dynamics/outputs/rule_tables_pool3.npz`: the 215 fit rows with the frozen hash, and the inputs of the models of the pool. It reads no target:
+
+```bash
+uv run python -m dynamics.analyze_l export-tab --results-root dyn_results
+```
+
+Copy the tables to the HPC, and fit there with the TabPFN image and the repository `csf_dynamics_tabpfn` (commit `4283470`), as for the learner swap:
+
+```bash
+nohup python -m dynamics.fit_tables --tables rule_tables_pool3.npz --out rule_predictions_pool3.npz --learners tabpfn_v3.5 tabpfn_v2.5 forest ridge --seeds 0 1 2 3 4 > dyn_fit_pool3.log 2>&1 &
+```
+
+**6. The analysis, local,** with the predictions in `dynamics/outputs`. The analysis stops with no predictions, so that the choices of the second learner exist before a target is read:
+
+```bash
+uv run python -m dynamics.analyze_l test --results-root dyn_results --tab-predictions dynamics/outputs/rule_predictions_pool3.npz
+```
+
+The analysis stops if a model of the list has no result file with full precision. If the evaluation of a model failed, add `--allow-missing` (in `export-tab` and in `test`): the model then counts as a model that leaves.
+
+**The list and the frozen choices are made once, local.** The list needs an environment with the three libraries (the versions of `dynamics.zoo_pool3.VERSIONS`) and the results file of timm 1.0.31. The second command writes the choices and the file of the second learner. Both commands refuse to write a file that exists:
+
+```bash
+python -m dynamics.zoo_pool3_list freeze --results-file dyn_results/timm_meta/results-imagenet-v1.0.31.csv
+```
+
+```bash
+uv run python -m dynamics.analyze_l freeze --results-root dyn_results
 ```
 
 ### Stage H: 100 classes

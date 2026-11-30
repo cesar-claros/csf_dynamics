@@ -1,0 +1,40 @@
+# Amendment A18, part 2: the libraries of the third pool that the x9 container
+# lacks, with the versions of the frozen list (found against the package list of
+# the image, image_packages.txt). Install them next to the container, without
+# their dependencies, so that pip does not touch a package of the container:
+#   python -m pip install --no-deps --only-binary=:all: --target "$POOL3_ENV" -r requirements-pool3.txt
+# Every dependency that is not in this file is in the image.
+#
+# Hugging Face transformers
+transformers==5.24.1
+tokenizers==0.23.3
+regex==2026.11.30
+typer==0.29.3
+annotated-doc==0.0.7
+shellingham==1.5.4
+pydantic==2.14.4
+pydantic_core==2.50.5
+annotated-types==0.8.0
+typing-inspection==0.4.5
+rich==15.0.0
+markdown-it-py==4.3.0
+mdurl==0.1.2
+# OpenMMLab
+mmpretrain==1.2.0
+mmengine==0.10.7
+mmcv-lite==2.2.0
+# opencv without the display libraries, which the container does not have
+opencv-python-headless==5.1.0.95
+addict==2.4.0
+yapf==0.43.0
+platformdirs==4.14.9
+termcolor==3.3.0
+einops==0.8.2
+mat4py==0.6.0
+modelindex==0.0.2
+model-index==0.1.11
+Markdown==3.11.4
+ordered-set==4.1.0
+importlib_metadata==10.2.0
+zipp==4.1.2
+lazy-importer==0.1.0

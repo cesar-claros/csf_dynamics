@@ -1,0 +1,2135 @@
+{
+ "about": "Amendment A18, part 2: what the documentation of each weight that the draw looked at says about its training recipe and its published accuracy. Read on 2026-11-30, before any model of the list was evaluated. The evidence is a summary in our words. `hub` holds, for each repository of the Hugging Face hub, the commit of the main branch, the configuration of the network without the class names, and the configuration of the image processor, as read on the hub.",
+ "weights": {
+  "conformer-small-p16_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/pengzhiliang/Conformer/blob/main/main.py",
+   "evidence": "Weight-specific. The official README trains Conformer-S with main.py and no augmentation flags; the script defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0 on ImageNet-1k for 300 epochs, with no teacher or distillation option and no fine-tuning checkpoint. The paper states ImageNet-1k training with the DeiT augmentations.",
+   "published_top1": 83.32,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 83.4. The Drive link equals the Conformer-S link of the official README. The paper names mixup, cutmix, erasing, RandAugment and stochastic depth; label smoothing comes from the script default. No source explains the gap between 83.32 and 83.4. Converted from: https://drive.google.com/file/d/1mpOlbLaVxOfEwV4-ha78j_1Ebqzj2B83/view?usp=sharing."
+  },
+  "conformer-small-p32_8xb128_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/open-mmlab/mmpretrain/blob/v1.2.0/configs/_base_/models/conformer/small-p32.py",
+   "evidence": "Weight-specific. The mmpretrain config of this model sets LabelSmoothLoss 0.1, Mixup 0.8 and CutMix 1.0, the ImageNet-1k train split, 300 epochs, no checkpoint to load and no teacher. The config of mmcls v0.19.0, the release that added the weight, has the same values.",
+   "published_top1": 81.96,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 81.9. PROVENANCE NOT SETTLED. The metafile has no 'Converted From' field and the file name has no '3rdparty', so the v1.2.0 README (generated from the metafile) lists it as not converted. The hand-written READMEs of mmcls v0.19.0 to v1.0.0rc5 mark Conformer-small-p32 with the asterisk 'converted from the official repo'. PR 494 that added it was opened by the first author of the paper and does not state the origin; the official repository publishes no S/32 checkpoint. The five recipe fields do not depend on this: the mmpretrain config and the official main.py defaults (label smoothing 0.1, mixup 0.8, cutmix 1.0, ImageNet-1k, no teacher) agree. official_top1 is the paper value for Conformer-S/32."
+  },
+  "conformer-tiny-p16_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/pengzhiliang/Conformer/blob/main/main.py",
+   "evidence": "Family-level. The official main.py defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0 on ImageNet-1k, with no teacher option; the README gives the training command for Conformer-S only, and the paper describes one setting (DeiT augmentations, 300 epochs, ImageNet-1k) for all Conformer sizes.",
+   "published_top1": 81.31,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 81.3. The Drive link equals the Conformer-Ti link of the official README. The official value has one decimal, so the difference is rounding only. Converted from: https://drive.google.com/file/d/19SxGhKcWOR5oQSxNUWUM2MGYiaWMrF1z/view?usp=sharing."
+  },
+  "cpubone_b1_bfrobust.r224_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/altair199797/CPUBone/blob/main/configs/cls/imagenet/default.yml",
+   "evidence": "Family-level. The default config that every CPUBone run loads sets label smoothing 0.1, mixup and cutmix (alpha 0.1 each), BCE loss, and MESA off. cpubone_b1_bftraining.yaml adds full_norm and bf16_retrain and overrides none of these. The script builds the model with pretrained=False and contains no teacher. Paper: trained from scratch.",
+   "published_top1": 78.928,
+   "published_top1_source": "https://huggingface.co/timm/cpubone_b1_bfrobust.r224_in1k",
+   "eval": "224x224, crop_pct 0.95, bicubic, FP32 (model card table)",
+   "note": "bfrobust = the retrained B1 of the paper authors (named cpubone_b1_bftraining in the official repository): batch norm on the expansion, depthwise, and projection convolutions of the MBConv block, retrained in bfloat16 so that bf16 and fp16 inference keep the accuracy. Official README: 78.95 fp32, 78.90 bf16, 78.91 fp16. The original B1 (paper: 78.7) collapses under bf16 (0.35 in the precision table of the repository) and is not in timm. The name part marks no distillation and no other data. Tag r224_in1k = authors' checkpoint at 224. The card also gives 79.462 at 256. The timm results file has no row."
+  },
+  "cpubone_b1_dwnorm.timm_r256_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "distillation": "unknown",
+   "extra_data": "no",
+   "source": "https://huggingface.co/timm/cpubone_b1_dwnorm.timm_r256_in1k",
+   "evidence": "Weight-specific. The card says this checkpoint was trained on ImageNet-1k in timm at 256x256 and lists ImageNet-1k as the only dataset. No loss, augmentation, teacher, or initialization is documented in the card, the timm source, or the timm pull requests. The extra_data value rests on the card sentence and the in1k tag only.",
+   "published_top1": 79.352,
+   "published_top1_source": "https://huggingface.co/timm/cpubone_b1_dwnorm.timm_r256_in1k",
+   "eval": "256x256 (default input of this weight), crop_pct 0.95, bicubic, FP32 (model card table); the same table gives 78.280 at 224 and 80.002 at 288",
+   "note": "dwnorm = architecture variant: in the local MBConv branch the depthwise and projection convolutions are normalized and the expansion convolution is not (timm local_mbconv_norm='depth_proj'). Tag timm_r256_in1k = trained with the timm training code at 256 resolution on ImageNet-1k by the timm maintainer, not a checkpoint of the paper authors (timm PR 2733: two weights he had left running). No name part marks distillation or other data, but the training hyperparameters are not published, so the recipe facts are unknown. The timm results file has no row."
+  },
+  "cpubone_s0.r224_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/altair199797/CPUBone/blob/main/configs/cls/imagenet/default.yml",
+   "evidence": "Family-level. The default config that every CPUBone run loads sets label smoothing 0.1, mixup and cutmix (alpha 0.1 each), BCE loss, and MESA off. cpubone_s0.yaml overrides only batch size, learning rate, and test crop. The training script builds the model with pretrained=False and contains no teacher.",
+   "published_top1": 75.892,
+   "published_top1_source": "https://huggingface.co/timm/cpubone_s0.r224_in1k",
+   "eval": "224x224, crop_pct 0.95, bicubic, FP32 (model card table)",
+   "note": "Tag r224_in1k = checkpoint of the paper authors, 224 input, ImageNet-1k. The official README lists 75.89 for CPUBone-S0 ('Tiny Backbones' table); S0 is not in the paper (only B0 to B3). The card also gives 76.532 at 256 and 76.636 at 288. The timm results file has no row."
+  },
+  "crossvit_15_240.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2103.14899",
+   "evidence": "Family-level. Paper Table 9 (main results): label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25, 300 epochs, built on DeiT. The Figure 1 caption says the models were trained on ImageNet1K from scratch. The recipe table lists no teacher; the paper has no explicit sentence on distillation.",
+   "published_top1": 81.522,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "240x240, crop_pct 0.875, bicubic (timm results file)",
+   "note": "The value comes from the timm results file; the card gives no accuracy. Paper: 81.5 for CrossViT-15 (stated protocol: shorter side 256, centre crop 224; timm names carry the real input size 240). The official repository github.com/IBM/CrossViT returned 404 on 2026-11-30, so the recipe is from the paper only. Distillation 'no' = no teacher in the recipe table, not an explicit denial."
+  },
+  "crossvit_18_240.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2103.14899",
+   "evidence": "Family-level. Paper Table 9 (main results): label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25, 300 epochs, built on DeiT; repeated augmentation (3) for CrossViT-18 only. The Figure 1 caption says the models were trained on ImageNet1K from scratch. The recipe table lists no teacher; no explicit sentence on distillation.",
+   "published_top1": 82.39,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "240x240, crop_pct 0.875, bicubic (timm results file)",
+   "note": "The value comes from the timm results file; the card gives no accuracy. Paper: 82.5 for CrossViT-18 (stated protocol: shorter side 256, centre crop 224; timm names carry the real input size 240). The official repository github.com/IBM/CrossViT returned 404 on 2026-11-30, so the recipe is from the paper only. Distillation 'no' = no teacher in the recipe table, not an explicit denial."
+  },
+  "crossvit_base_240.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2103.14899",
+   "evidence": "Family-level. Paper Table 9 (main results): label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25, 300 epochs, built on DeiT. The Figure 1 caption says the models were trained on ImageNet1K from scratch. The recipe table lists no teacher; the paper has no explicit sentence on distillation.",
+   "published_top1": 82.212,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "240x240, crop_pct 0.875, bicubic (timm results file)",
+   "note": "The value comes from the timm results file; the card gives no accuracy. Paper: 82.2 for CrossViT-B (stated protocol: shorter side 256, centre crop 224; timm names carry the real input size 240). The official repository github.com/IBM/CrossViT returned 404 on 2026-11-30, so the recipe is from the paper only. Distillation 'no' = no teacher in the recipe table, not an explicit denial."
+  },
+  "cspnext_m.rsb_a1_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/open-mmlab/mmdetection/blob/main/configs/rtmdet/classification/cspnext-s_8xb256-rsb-a1-600e_in1k.py",
+   "evidence": "Weight-specific. The config of this weight (cspnext-m_8xb256-rsb-a1-600e_in1k.py, the name in the checkpoint file) inherits the cited CSPNeXt-s config and changes only depth and width: label-smoothing loss 0.1, Mixup alpha 0.2, CutMix alpha 1.0, 600 epochs on ImageNet-1k, no teacher, no pretrained initialization.",
+   "published_top1": 79.27,
+   "published_top1_source": "https://huggingface.co/munehiro-k/cspnext_m.rsb_a1_in1k",
+   "eval": "224x224; resize shorter edge to 236 (bicubic), centre crop 224 (crop_pct 0.949); value reported by OpenMMLab, not re-evaluated for the timm conversion",
+   "note": "The card table repeats the OpenMMLab README value (configs/rtmdet/classification). Source checkpoint: cspnext-m_8xb256-rsb-a1-600e_in1k-ecb3bbd9.pth. The loss is label-smoothing cross-entropy, not the BCE of the original RSB A1 recipe. The timm results file has no row."
+  },
+  "cspnext_s.rsb_a1_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/open-mmlab/mmdetection/blob/main/configs/rtmdet/classification/cspnext-s_8xb256-rsb-a1-600e_in1k.py",
+   "evidence": "Weight-specific. The OpenMMLab config for CSPNeXt-s uses a label-smoothing loss (0.1), Mixup (alpha 0.2), CutMix (alpha 1.0), RandAugment, repeated augmentation, Lamb, and 600 epochs on ImageNet-1k. It defines a plain classifier with no teacher and no pretrained initialization.",
+   "published_top1": 74.41,
+   "published_top1_source": "https://huggingface.co/munehiro-k/cspnext_s.rsb_a1_in1k",
+   "eval": "224x224; resize shorter edge to 236 (bicubic), centre crop 224 (crop_pct 0.949); value reported by OpenMMLab, not re-evaluated for the timm conversion",
+   "note": "The card table repeats the OpenMMLab README value (configs/rtmdet/classification). The source checkpoint is named cspnext-s_imagenet_600e-ea671761.pth (no 'rsb-a1' in the file name); the README lists it in the same table as the rsb-a1 checkpoints. The loss is label-smoothing cross-entropy, not the BCE of the original RSB A1 recipe. The timm results file has no row."
+  },
+  "cspnext_x.rsb_a1_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/open-mmlab/mmdetection/blob/main/configs/rtmdet/classification/cspnext-s_8xb256-rsb-a1-600e_in1k.py",
+   "evidence": "Weight-specific. The config of this weight (cspnext-x_8xb256-rsb-a1-600e_in1k.py, the name in the checkpoint file) inherits the cited CSPNeXt-s config and changes only depth and width: label-smoothing loss 0.1, Mixup alpha 0.2, CutMix alpha 1.0, 600 epochs on ImageNet-1k, no teacher, no pretrained initialization.",
+   "published_top1": 82.1,
+   "published_top1_source": "https://huggingface.co/munehiro-k/cspnext_x.rsb_a1_in1k",
+   "eval": "224x224; resize shorter edge to 236 (bicubic), centre crop 224 (crop_pct 0.949); value reported by OpenMMLab, not re-evaluated for the timm conversion",
+   "note": "The card table repeats the OpenMMLab README value (configs/rtmdet/classification). Source checkpoint: cspnext-x_8xb256-rsb-a1-600e_in1k-b3f78edd.pth. The loss is label-smoothing cross-entropy, not the BCE of the original RSB A1 recipe. The timm results file has no row."
+  },
+  "cvt-13": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/microsoft/CvT/blob/main/experiments/imagenet/cvt/cvt-13-224x224.yaml",
+   "evidence": "Weight-specific. The official config file of this model sets label smoothing 0.1, mixup 0.8, CutMix 1.0 (key MIXCUT), RandAugment, and random erasing, for 300 epochs on the ImageNet folder with no pretrained path. The README lists the weight under models pre-trained on ImageNet-1k. No teacher appears in the code or the paper.",
+   "published_top1": 81.6,
+   "published_top1_source": "https://github.com/microsoft/CvT/blob/main/README.md",
+   "eval": "224x224. Resize the shorter side to 256 (int(224/0.875)) with bicubic interpolation, center crop 224x224, normalize with the ImageNet mean and std. The README table states only the resolution 224x224; the crop rule comes from the official test settings in experiments/imagenet/cvt/cvt-13-224x224.yaml (TEST.IMAGE_SIZE [224, 224], TEST.INTERPOLATION 3, TEST.CENTER_CROP default True) and lib/dataset/transformas/build.py.",
+   "note": "ImageNet-1k only, from a random start (INIT trunc_norm in the config file; MODEL.PRETRAINED is empty by default in lib/config/default.py). Paper arXiv 2103.15808, Section 4.1, paragraph 'Training': AdamW, 300 epochs, 224x224, augmentation and regularization as in reference [30] (DeiT). Table 3, ImageNet-1k block: CvT-13 81.6 top-1. README: table 'Models pre-trained on ImageNet-1k'. Documented: README table 'Models pre-trained on ImageNet-1k' gives 81.6 at 224x224; paper Table 3 (ImageNet-1k block) gives the same value. The hub preprocessor_config.json (legacy ConvNextFeatureExtractor, size 224, crop_pct 0.875, resample 3 = bicubic) describes the same pipeline: in transformers 5.24.1 the ConvNext image processor resizes the shortest edge to int(224/0.875)=256 and center crops 224 (my reading of src/transformers/models/convnext/image_processing_convnext.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight (the hub card gives none)."
+  },
+  "cvt-13-384": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2103.15808",
+   "evidence": "Weight-specific. Paper Section 4.1 and the up-arrow rows of Table 3 describe this weight as pre-trained at 224 and fine-tuned at 384 on ImageNet-1k. The 224 config file sets label smoothing 0.1, mixup 0.8, CutMix 1.0; the 384 config file has the same values. The README lists it under ImageNet-1k models. No teacher appears.",
+   "published_top1": 83.0,
+   "published_top1_source": "https://github.com/microsoft/CvT/blob/main/README.md",
+   "eval": "384x384. Direct resize to 384x384 with bicubic interpolation and no center crop (TEST.CENTER_CROP False), normalize with the ImageNet mean and std. The README table states only the resolution 384x384; the rule comes from the official test settings in experiments/imagenet/cvt/cvt-13-384x384.yaml (TEST.IMAGE_SIZE [384, 384], TEST.INTERPOLATION 3, TEST.CENTER_CROP False) and lib/dataset/transformas/build.py.",
+   "note": "Answer: fine-tuned from the 224x224 ImageNet-1k model, by the paper; ImageNet-1k only in both stages. Paper arXiv 2103.15808, Section 4.1, paragraph 'Fine-tuning': the models are pre-trained at 224x224 and fine-tuned at 384x384 with SGD (momentum 0.9), total batch size 512, 20,000 steps on ImageNet-1k (strategy of reference [30], DeiT). Table 3, ImageNet-1k block (rows without the 22k subscript): 'CvT-13 up-arrow 384' 83.0 top-1. README of microsoft/CvT: the weight is in the table 'Models pre-trained on ImageNet-1k' (384x384), apart from the ImageNet-22k table. Limits: (1) the paper states the fine-tuning as a general rule plus the up-arrow notation; no sentence names this weight, and the fine-tuning augmentation is not stated. (2) The repository file experiments/imagenet/cvt/cvt-13-384x384.yaml describes a 300-epoch AdamW run at 384x384 with no pretrained path, which reads as direct training at 384; but cvt-w24-384x384.yaml has the same form although CvT-W24 is pre-trained on ImageNet-22k, so these files are not a record of how the released 384 weights were made. The options FINETUNE.* exist in lib/config/default.py (batch size 512, as in the paper), but no fine-tuning config file is published. The 224 stage config is experiments/imagenet/cvt/cvt-13-224x224.yaml. Documented: README table 'Models pre-trained on ImageNet-1k' gives 83.0 at 384x384; paper Table 3 (ImageNet-1k block, row 'CvT-13 up-arrow 384') gives the same value. The hub preprocessor_config.json (legacy ConvNextFeatureExtractor, size 384, crop_pct 0.875, resample 3 = bicubic) describes the same pipeline: in transformers 5.24.1 the ConvNext image processor resizes directly to 384x384 with no crop when the size is 384 or more, and crop_pct has no effect (my reading of src/transformers/models/convnext/image_processing_convnext.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight (the hub card gives none)."
+  },
+  "cvt-21": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/microsoft/CvT/blob/main/experiments/imagenet/cvt/cvt-21-224x224.yaml",
+   "evidence": "Weight-specific. The official config file of this model sets label smoothing 0.1, mixup 0.8, CutMix 1.0 (key MIXCUT), RandAugment, and random erasing, for 300 epochs on the ImageNet folder with no pretrained path. The README lists the weight under models pre-trained on ImageNet-1k. No teacher appears in the code or the paper.",
+   "published_top1": 82.5,
+   "published_top1_source": "https://github.com/microsoft/CvT/blob/main/README.md",
+   "eval": "224x224. Resize the shorter side to 256 (int(224/0.875)) with bicubic interpolation, center crop 224x224, normalize with the ImageNet mean and std. The README table states only the resolution 224x224; the crop rule comes from the official test settings in experiments/imagenet/cvt/cvt-21-224x224.yaml (TEST.IMAGE_SIZE [224, 224], TEST.INTERPOLATION 3, TEST.CENTER_CROP default True) and lib/dataset/transformas/build.py.",
+   "note": "ImageNet-1k only, from a random start (INIT trunc_norm in the config file; MODEL.PRETRAINED is empty by default in lib/config/default.py). Paper arXiv 2103.15808, Section 4.1, paragraph 'Training': AdamW, 300 epochs, 224x224, augmentation and regularization as in reference [30] (DeiT). Table 3, ImageNet-1k block: CvT-21 82.5 top-1. README: table 'Models pre-trained on ImageNet-1k'. Documented: README table 'Models pre-trained on ImageNet-1k' gives 82.5 at 224x224; paper Table 3 (ImageNet-1k block) gives the same value. The hub preprocessor_config.json (legacy ConvNextFeatureExtractor, size 224, crop_pct 0.875, resample 3 = bicubic) describes the same pipeline: in transformers 5.24.1 the ConvNext image processor resizes the shortest edge to int(224/0.875)=256 and center crops 224 (my reading of src/transformers/models/convnext/image_processing_convnext.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight (the hub card gives none)."
+  },
+  "cvt-21-384": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2103.15808",
+   "evidence": "Weight-specific. Paper Section 4.1 and the up-arrow rows of Table 3 describe this weight as pre-trained at 224 and fine-tuned at 384 on ImageNet-1k. The 224 config file sets label smoothing 0.1, mixup 0.8, CutMix 1.0; the 384 config file has the same values. The README lists it under ImageNet-1k models. No teacher appears.",
+   "published_top1": 83.3,
+   "published_top1_source": "https://github.com/microsoft/CvT/blob/main/README.md",
+   "eval": "384x384. Direct resize to 384x384 with bicubic interpolation and no center crop (TEST.CENTER_CROP False), normalize with the ImageNet mean and std. The README table states only the resolution 384x384; the rule comes from the official test settings in experiments/imagenet/cvt/cvt-21-384x384.yaml (TEST.IMAGE_SIZE [384, 384], TEST.INTERPOLATION 3, TEST.CENTER_CROP False) and lib/dataset/transformas/build.py.",
+   "note": "Answer: fine-tuned from the 224x224 ImageNet-1k model, by the paper; ImageNet-1k only in both stages. Paper arXiv 2103.15808, Section 4.1, paragraph 'Fine-tuning': the models are pre-trained at 224x224 and fine-tuned at 384x384 with SGD (momentum 0.9), total batch size 512, 20,000 steps on ImageNet-1k (strategy of reference [30], DeiT). Table 3, ImageNet-1k block (rows without the 22k subscript): 'CvT-21 up-arrow 384' 83.3 top-1. README of microsoft/CvT: the weight is in the table 'Models pre-trained on ImageNet-1k' (384x384), apart from the ImageNet-22k table. Limits: (1) the paper states the fine-tuning as a general rule plus the up-arrow notation; no sentence names this weight, and the fine-tuning augmentation is not stated. (2) The repository file experiments/imagenet/cvt/cvt-21-384x384.yaml describes a 300-epoch AdamW run at 384x384 with no pretrained path, which reads as direct training at 384; but cvt-w24-384x384.yaml has the same form although CvT-W24 is pre-trained on ImageNet-22k, so these files are not a record of how the released 384 weights were made. The options FINETUNE.* exist in lib/config/default.py (batch size 512, as in the paper), but no fine-tuning config file is published. The 224 stage config is experiments/imagenet/cvt/cvt-21-224x224.yaml. Documented: README table 'Models pre-trained on ImageNet-1k' gives 83.3 at 384x384; paper Table 3 (ImageNet-1k block, row 'CvT-21 up-arrow 384') gives the same value. The hub preprocessor_config.json (legacy ConvNextFeatureExtractor, size 384, crop_pct 0.875, resample 3 = bicubic) describes the same pipeline: in transformers 5.24.1 the ConvNext image processor resizes directly to 384x384 with no crop when the size is 384 or more, and crop_pct has no effect (my reading of src/transformers/models/convnext/image_processing_convnext.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight (the hub card gives none)."
+  },
+  "dla46x_c.in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/ucbdrive/dla/blob/master/classify.py",
+   "evidence": "Family-level. The official training script uses plain cross-entropy, random resized crops, 120 epochs, and no pretrained start by default; it has no mixup, cutmix, or teacher code. Paper Section 5.1: SGD on the ImageNet 2012 training set with scale, aspect-ratio, and colour augmentation (colour removed for the compact models).",
+   "published_top1": 66.008,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bilinear (timm results file)",
+   "note": "The value comes from the timm results file; the card gives no accuracy. Paper Table 2: DLA-X-46-C top-1 error 34.0, that is 66.0 (shorter side 256, centre crop 224)."
+  },
+  "dla60.in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/ucbdrive/dla/blob/master/classify.py",
+   "evidence": "Family-level. The official training script uses plain cross-entropy, random resized crops, 120 epochs, and no pretrained start by default; it has no mixup, cutmix, or teacher code. Paper Section 5.1: SGD on the ImageNet 2012 training set with scale, aspect-ratio, and colour augmentation.",
+   "published_top1": 77.036,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bilinear (timm results file)",
+   "note": "The value comes from the timm results file; the card gives no accuracy. The DLA paper shows DLA-60 only in a figure; the Res2Net paper (Table 1) cites DLA-60 at 23.32 top-1 error, that is 76.68."
+  },
+  "dla60_res2net.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/Res2Net/Res2Net-ImageNet-Training",
+   "evidence": "Family-level. The README says all results in the Res2Net paper were trained with this script and that no tricks such as mixup or warm-up were used. main.py uses label-smoothing cross-entropy (epsilon 0.1), 100 epochs, no teacher, pretrained off by default. The repository ships the ResNet-style model file only, not the DLA variant.",
+   "published_top1": 78.48,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bilinear (timm results file)",
+   "note": "The value comes from the timm results file; the card gives no accuracy. The official Res2Net README and paper Table 1 give Res2Net-DLA-60 top-1 error 21.53, that is 78.47. Label smoothing 'yes' rests on the statement that all paper results used the released script; the script itself is not shown for the DLA variant. Paper: CutMix was used only for the Res2Net v1b models. This weight was trained by the Res2Net authors, not the DLA authors."
+  },
+  "dpn107.mx_in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "yes",
+   "source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "evidence": "Weight-specific. At this timm commit dpn107.mx_in1k pointed to dpn107_extra-1ac7121e2.pth. The README of the PyTorch port says the '-extra' weights were trained on ImageNet-5k and fine-tuned on ImageNet-1k; the original repository says the same for dpn107-extra and offers no other DPN-107. Original README: basic augmentation only.",
+   "published_top1": 80.166,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bicubic (timm results file)",
+   "note": "File name evidence: timm v0.1.1 used the key dpn107_extra, timm v0.6.13 the URL .../pytorch-dpn-pretrained/releases/download/v0.1/dpn107_extra-1ac7121e2.pth, and commit a08e5ae (2023-04-21) mapped that file to dpn107.mx_in1k. github.com/cypw/DPNs (README, run_val.sh): 'extra' = pretrained on ImageNet-5k from scratch, then fine-tuned on ImageNet-1k; DPN-107 5k-pretrained top-1 error 19.75 (80.25) at 224. Port README: 80.172. The timm card and results/model_metadata-in1k.csv call this weight ImageNet-1k only, which conflicts with the file name. The value comes from the timm results file; the card gives no accuracy. Label smoothing 'no' = the released MXNet symbol ends in a plain SoftmaxOutput; the training script itself is not public."
+  },
+  "dpn131.mx_in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "evidence": "Weight-specific. At this timm commit dpn131.mx_in1k pointed to dpn131-71dfe43e0.pth, with no 'extra' in the name. The original repository lists dpn131 among the networks trained from random initialization on the official ImageNet-1k and offers no 5k-pretrained DPN-131. Original README: mirror, crop, aspect-ratio, and colour augmentation only.",
+   "published_top1": 79.836,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bicubic (timm results file)",
+   "note": "File name evidence: timm v0.1.1, v0.6.13, and commit a08e5ae (2023-04-21) all use .../pytorch-dpn-pretrained/releases/download/v0.1/dpn131-71dfe43e0.pth (no 'extra'). github.com/cypw/DPNs run_val.sh: dpn131 = trained from scratch on the official ImageNet-1k; README 'Trained Models' has one DPN-131, dataset ImageNet-1k, with no 5k mark; top-1 error 19.93 (80.07) at 224. Port README: DualPathNet131 79.806, no '*' mark. The value comes from the timm results file; the card gives no accuracy. Label smoothing 'no' = the released MXNet symbol (symbol_dpn-131.py) ends in a plain SoftmaxOutput; the training script itself is not public."
+  },
+  "dpn68.mx_in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "evidence": "Weight-specific. At this timm commit dpn68.mx_in1k pointed to dpn68-66bebafa7.pth, with no 'extra' in the name. The original repository lists dpn68 among the networks trained from random initialization on the official ImageNet-1k. Original README: mirror, crop, aspect-ratio, and colour augmentation only, no other advanced augmentation.",
+   "published_top1": 76.304,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bicubic (timm results file)",
+   "note": "File name evidence: timm v0.1.1, v0.6.13, and commit a08e5ae (2023-04-21) all use .../pytorch-dpn-pretrained/releases/download/v0.1/dpn68-66bebafa7.pth (no 'extra'). github.com/cypw/DPNs run_val.sh: dpn68 = trained from scratch on the official ImageNet-1k; README: DPN-68 top-1 error 23.57 (76.43) at 224. Port README: 76.346. The value comes from the timm results file; the card gives no accuracy. Label smoothing 'no' = the released MXNet symbol ends in a plain SoftmaxOutput; the training script itself is not public."
+  },
+  "dpn68b.mx_in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "yes",
+   "source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "evidence": "Weight-specific. At this timm commit dpn68b.mx_in1k pointed to dpn68b_extra-84854c156.pth. The README of the PyTorch port says the '-extra' weights were trained on ImageNet-5k and fine-tuned on ImageNet-1k; the original repository says the same for dpn68-extra, which uses the dpn-68_b network. Original README: basic augmentation only.",
+   "published_top1": 77.494,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bicubic (timm results file)",
+   "note": "File name evidence: timm v0.1.1 used the key dpn68b_extra with the URL .../pytorch-dpn-pretrained/releases/download/v0.1/dpn68b_extra-84854c156.pth; from 2020 to timm v0.8 the name dpn68b pointed to a timm-trained weight (dpn68b_ra-a31ca160.pth, now dpn68b.ra_in1k); commit a08e5ae (2023-04-21) brought the 'extra' file back as dpn68b.mx_in1k. github.com/cypw/DPNs (README, run_val.sh): 'extra' = pretrained on ImageNet-5k from scratch, then fine-tuned on ImageNet-1k; 5k-pretrained DPN-68 top-1 error 22.45 (77.55). Port README: DPN68b* 77.528. The timm card and results/model_metadata-in1k.csv call this weight ImageNet-1k only, which conflicts with the file name. The value comes from the timm results file; the card gives no accuracy. Label smoothing 'no' = the released MXNet symbol ends in a plain SoftmaxOutput; the training script itself is not public."
+  },
+  "dpn68b.ra_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "unknown",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://huggingface.co/timm/dpn68b.ra_in1k",
+   "evidence": "Weight-specific. The card says the weight was trained on ImageNet-1k in timm with the RandAugment 'RA' recipe, related to recipe B of ResNet Strikes Back, and gives no hyperparameters. Recipe B: label smoothing 0.1, mixup 0.2, no cutmix. timm's train.py at the commit that added the weight: smoothing 0.1 and mixup 0 by default, no cutmix option, no teacher.",
+   "published_top1": 79.342,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "288x288 (test size of this weight), crop_pct 1.0, bicubic (timm results file); the same file gives 78.546 at 224, crop_pct 0.95",
+   "note": "File dpn68b_ra-a31ca160.pth, asset of the timm release v0.1-weights created 2020-07-12 ('trained by me with the code in this repository'); commit 3aebc2f0 of that day: 'train a new DPN 68b model with RA to 79.21'. The exact command line of this run is not published. Mixup is 'unknown' because the documents disagree: recipe B of ResNet Strikes Back (2021, Table 10, written for ResNet-50) has mixup 0.2, while train.py of 2020-07-12 has mixup 0 by default and the RandAugment command lines in the timm documents of that time pass no mixup. Label smoothing 'yes' = 0.1 in recipe B and the default of train.py, family-level. Cutmix 'no' = train.py of that commit has no cutmix option (the change log adds CutMix after 2020-08-05) and recipe B does not use it. Distillation 'no' = that train.py has no teacher code and the card names none. extra_data 'no' rests on the card (ImageNet-1k only), the tag, and the pretrained default False; the words 'from scratch' do not appear. The card gives train size 224 and test size 288 and no accuracy."
+  },
+  "dpn92.mx_in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "yes",
+   "source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "evidence": "Weight-specific. At this timm commit dpn92.mx_in1k pointed to dpn92_extra-b040e4a9b.pth. The README of the PyTorch port says the '-extra' weights were trained on ImageNet-5k and fine-tuned on ImageNet-1k; the original repository says the same for dpn92-extra. An ImageNet-1k-only DPN-92 exists but timm does not use it. Original README: basic augmentation only.",
+   "published_top1": 80.032,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bicubic (timm results file)",
+   "note": "File name evidence: timm v0.1.1 used the key dpn92_extra, timm v0.6.13 the URL .../pytorch-dpn-pretrained/releases/download/v0.1/dpn92_extra-b040e4a9b.pth, and commit a08e5ae (2023-04-21) mapped that file to dpn92.mx_in1k. github.com/cypw/DPNs (README, run_val.sh): 'extra' = pretrained on ImageNet-5k from scratch, then fine-tuned on ImageNet-1k; DPN-92 5k-pretrained top-1 error 19.98 (80.02), ImageNet-1k-only 20.73 (79.27). Port README: DPN92* 80.034 against 79.128 for the 1k-only weight, so the timm accuracy (80.032) also matches the 'extra' weight. The timm card and results/model_metadata-in1k.csv call this weight ImageNet-1k only, which conflicts with the file name. The value comes from the timm results file; the card gives no accuracy. Label smoothing 'no' = the released MXNet symbol ends in a plain SoftmaxOutput; the training script itself is not public."
+  },
+  "dpn98.mx_in1k": {
+   "label_smoothing": "no",
+   "mixup": "no",
+   "cutmix": "no",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/huggingface/pytorch-image-models/blob/a08e5aed1dd2b0599a7884551c9d1aa6f8eeec67/timm/models/dpn.py",
+   "evidence": "Weight-specific. At this timm commit dpn98.mx_in1k pointed to dpn98-5b90dec4d.pth, with no 'extra' in the name. The original repository lists dpn98 among the networks trained from random initialization on the official ImageNet-1k and offers no 5k-pretrained DPN-98. Original README: mirror, crop, aspect-ratio, and colour augmentation only.",
+   "published_top1": 79.664,
+   "published_top1_source": "https://github.com/huggingface/pytorch-image-models/blob/main/results/results-imagenet.csv",
+   "eval": "224x224, crop_pct 0.875, bicubic (timm results file)",
+   "note": "File name evidence: timm v0.1.1, v0.6.13, and commit a08e5ae (2023-04-21) all use .../pytorch-dpn-pretrained/releases/download/v0.1/dpn98-5b90dec4d.pth (no 'extra'). github.com/cypw/DPNs run_val.sh: dpn98 = trained from scratch on the official ImageNet-1k; README 'Trained Models' has one DPN-98, dataset ImageNet-1k, with no 5k mark; top-1 error 20.15 (79.85) at 224. Port README: DualPathNet98 79.666, no '*' mark. The value comes from the timm results file; the card gives no accuracy. Label smoothing 'no' = the released MXNet symbol (symbol_dpn-98.py) ends in a plain SoftmaxOutput; the training script itself is not public."
+  },
+  "efficientvim_m2.e300_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/mlvlab/EfficientViM/blob/main/classification/utils/config.py",
+   "evidence": "Family-level. Code defaults: label smoothing 0.1, mixup 0.8, cutmix 1.0, distillation type none, empty pretrained path; train.sh passes no distillation flag. The README lists the e300 and e450 checkpoints in the table without distillation and the _dist checkpoints in a separate table. Paper appendix: all models trained from scratch.",
+   "published_top1": 75.4,
+   "published_top1_source": "https://github.com/mlvlab/EfficientViM",
+   "eval": "224x224; official code: resize to 256 (bicubic), centre crop 224 (crop fraction 0.875)",
+   "note": "Tag e300 = 300 epochs. Confirmed as the weight without distillation: README row 'EfficientViM-M2, 300 epochs, 75.4, EfficientViM_M2_e300.pth'; the distilled weights (RegNetY-160 teacher, 300 epochs) are separate (in timm: efficientvim_m2_dist.in1k, 76.7). The default recipe uses MESA (the EMA copy of the same model gives soft targets after 25% of the epochs) and EMA 0.9995; this is not a separate teacher. The timm weight is the EMA checkpoint (timm PR 2767, which reports 75.4 by matching logits to the reference). The card gives no accuracy and the timm results file has no row."
+  },
+  "efficientvim_m2.e450_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/mlvlab/EfficientViM/blob/main/classification/utils/config.py",
+   "evidence": "Family-level. Code defaults: label smoothing 0.1, mixup 0.8, cutmix 1.0, distillation type none, empty pretrained path; train.sh passes no distillation flag. The README lists the e300 and e450 checkpoints in the table without distillation and the _dist checkpoints in a separate table. Paper appendix: all models trained from scratch.",
+   "published_top1": 75.8,
+   "published_top1_source": "https://github.com/mlvlab/EfficientViM",
+   "eval": "224x224; official code: resize to 256 (bicubic), centre crop 224 (crop fraction 0.875)",
+   "note": "Tag e450 = 450 epochs. Confirmed as the weight without distillation: README row 'EfficientViM-M2, 450 epochs, 75.8, EfficientViM_M2_e450.pth'; the distilled weights (RegNetY-160 teacher, 300 epochs) are separate (in timm: efficientvim_m2_dist.in1k, 76.7). The default recipe uses MESA (the EMA copy of the same model gives soft targets after 25% of the epochs) and EMA 0.9995; this is not a separate teacher. The timm weight is the EMA checkpoint (timm PR 2767, which reports 75.8 by matching logits to the reference). The card gives no accuracy and the timm results file has no row."
+  },
+  "efficientvim_m3.e450_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/mlvlab/EfficientViM/blob/main/classification/utils/config.py",
+   "evidence": "Family-level. Code defaults: label smoothing 0.1, mixup 0.8, cutmix 1.0, distillation type none, empty pretrained path; train.sh passes no distillation flag. The README lists the e300 and e450 checkpoints in the table without distillation and the _dist checkpoints in a separate table. Paper appendix: all models trained from scratch.",
+   "published_top1": 77.9,
+   "published_top1_source": "https://github.com/mlvlab/EfficientViM",
+   "eval": "224x224; official code: resize to 256 (bicubic), centre crop 224 (crop fraction 0.875)",
+   "note": "Tag e450 = 450 epochs. Confirmed as the weight without distillation: README row 'EfficientViM-M3, 450 epochs, 77.9, EfficientViM_M3_e450.pth'; the distilled weights (RegNetY-160 teacher, 300 epochs) are separate (in timm: efficientvim_m3_dist.in1k, 79.1). The default recipe uses MESA (the EMA copy of the same model gives soft targets after 25% of the epochs) and EMA 0.9995; this is not a separate teacher. The timm weight is the EMA checkpoint (timm PR 2767, which reports 77.9 by matching logits to the reference). The card gives no accuracy and the timm results file has no row."
+  },
+  "fasternet_l.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/JierunChen/FasterNet/blob/master/cfg/fasternet_l.yaml",
+   "evidence": "Weight-specific. The official config for L sets label smoothing 0.1, mixup 0.7, cutmix 1.0, RandAugment, distillation_type none (a teacher name is present but unused), pretrained False, 300 epochs, and test_crop_ratio 0.9. timm's source comment maps this weight to the official L release checkpoint.",
+   "published_top1": 83.5,
+   "published_top1_source": "https://github.com/JierunChen/FasterNet",
+   "eval": "224x224; official code: resize to 248 (224/0.9, bicubic), centre crop 224, that is crop fraction 0.9",
+   "note": "Official README table: 83.5; the release file name carries val_acc1 83.5060 (fasternet_l-epoch.299-val_acc1.83.5060.pth). The timm results file gives 83.516 at 224, crop_pct 1.0, bicubic, which is 0.01 above the official value; the timm config has crop_pct 1.0 and test_crop_pct 0.9. The card gives no accuracy."
+  },
+  "fasternet_t0.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/JierunChen/FasterNet/blob/master/cfg/fasternet_t0.yaml",
+   "evidence": "Weight-specific. The official config for T0 sets label smoothing 0.1, mixup 0.05, cutmix 1.0, distillation_type none (a teacher name is present but unused), pretrained False, 300 epochs, and test_crop_ratio 0.9. timm's source comment maps this weight to the official T0 release checkpoint.",
+   "published_top1": 71.9,
+   "published_top1_source": "https://github.com/JierunChen/FasterNet",
+   "eval": "224x224; official code: resize to 248 (224/0.9, bicubic), centre crop 224, that is crop fraction 0.9",
+   "note": "Official README table: 71.9; the release file name carries val_acc1 71.9180 (fasternet_t0-epoch.281-val_acc1.71.9180.pth). The timm results file gives 71.732 at 224, crop_pct 1.0, bicubic, which is 0.19 below the official value; the timm config has crop_pct 1.0 and test_crop_pct 0.9. The card gives no accuracy."
+  },
+  "fasternet_t2.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/JierunChen/FasterNet/blob/master/cfg/fasternet_t2.yaml",
+   "evidence": "Weight-specific. The official config for T2 sets label smoothing 0.1, mixup 0.1, cutmix 1.0, RandAugment, distillation_type none (a teacher name is present but unused), pretrained False, 300 epochs, and test_crop_ratio 0.9. timm's source comment maps this weight to the official T2 release checkpoint.",
+   "published_top1": 78.9,
+   "published_top1_source": "https://github.com/JierunChen/FasterNet",
+   "eval": "224x224; official code: resize to 248 (224/0.9, bicubic), centre crop 224, that is crop fraction 0.9",
+   "note": "Official README table: 78.9; the release file name carries val_acc1 78.8860 (fasternet_t2-epoch.289-val_acc1.78.8860.pth). The timm results file gives 78.738 at 224, crop_pct 1.0, bicubic, which is 0.15 below the official value; the timm config has crop_pct 1.0 and test_crop_pct 0.9. The card gives no accuracy."
+  },
+  "hornet-base_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/raoyongming/HorNet/blob/master/TRAINING.md",
+   "evidence": "Weight-specific. TRAINING.md gives the ImageNet-1K command for HorNet-B (7x7) with no mixup, cutmix or smoothing flag, so the main.py defaults apply (mixup 0.8, cutmix 1.0, label smoothing 0.1); no fine-tuning checkpoint and no teacher option. The paper trains HorNet-T/S/B on ImageNet-1K for 300 epochs with the ConvNeXt settings.",
+   "published_top1": 84.24,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 84.2. Official name HorNet-B (7x7), arch hornet_base_7x7. The Tsinghua link equals the one of the official README of 2022-09-16 in the table 'ImageNet-1K trained models'; the official README changed its links later. The official value has one decimal, so the difference is rounding only. Converted from: https://cloud.tsinghua.edu.cn/f/5c86cb3d655d4c17a959/?dl=1."
+  },
+  "hornet-small-gf_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/raoyongming/HorNet/blob/master/TRAINING.md",
+   "evidence": "Weight-specific. TRAINING.md gives the ImageNet-1K command for HorNet-S (GF) with no mixup, cutmix or smoothing flag, so the main.py defaults apply (mixup 0.8, cutmix 1.0, label smoothing 0.1); no fine-tuning checkpoint and no teacher option. The paper trains HorNet-T/S/B on ImageNet-1K for 300 epochs with the ConvNeXt settings.",
+   "published_top1": 83.98,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 84.0. Official name HorNet-S (GF), arch hornet_small_gf. The Tsinghua link equals the one of the official README of 2022-09-16 in the table 'ImageNet-1K trained models'; the official README changed its links later (2023-07 and 2025-12). This model uses a stronger RandAugment (magnitude 12). The official value has one decimal, so the difference is rounding only. Converted from: https://cloud.tsinghua.edu.cn/f/8405c984bf084d2ba85a/?dl=1."
+  },
+  "hornet-small_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/raoyongming/HorNet/blob/master/TRAINING.md",
+   "evidence": "Weight-specific. TRAINING.md gives the ImageNet-1K command for HorNet-S (7x7) with no mixup, cutmix or smoothing flag, so the main.py defaults apply (mixup 0.8, cutmix 1.0, label smoothing 0.1); no fine-tuning checkpoint and no teacher option. The paper trains HorNet-T/S/B on ImageNet-1K for 300 epochs with the ConvNeXt settings.",
+   "published_top1": 83.79,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 83.8. Official name HorNet-S (7x7), arch hornet_small_7x7. The Tsinghua link equals the one of the official README of 2022-09-16 in the table 'ImageNet-1K trained models'; the official README changed its links later. The official value has one decimal, so the difference is rounding only. Converted from: https://cloud.tsinghua.edu.cn/f/46422799db2941f7b684/?dl=1."
+  },
+  "iformer_m.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2501.15369",
+   "evidence": "Family-level. Paper Table 9: label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, 300 epochs; a RegNetY-16GF teacher is used only for the separately reported distilled models. timm maps this weight to iFormer_m.pth, the plain checkpoint (not iFormer_m_distill.pth); the official M config sets no distillation and no pretrained start.",
+   "published_top1": 80.4,
+   "published_top1_source": "https://github.com/ChuanyangZheng/iFormer",
+   "eval": "224x224; official code: resize to 256 (bicubic), centre crop 224 (crop_pct 0.875)",
+   "note": "This is the mobile iFormer (ICLR 2025). Official README and paper: 80.4 without distillation (README evaluation example: 80.420), 81.1 with distillation; the distilled weight is a separate timm model (iformer_m_distilled.in1k). timm PR 2757 reports 80.43 for the timm port. The paper does not use the words 'from scratch'; extra_data 'no' rests on the ImageNet-1k-only recipe and the code defaults (empty finetune path). The card gives no accuracy and the timm results file has no row."
+  },
+  "iformer_s.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2501.15369",
+   "evidence": "Family-level. Paper Table 9: label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, 300 epochs; a RegNetY-16GF teacher is used only for the separately reported distilled models. timm maps this weight to iFormer_s.pth, the plain checkpoint; the official S config sets no distillation and no pretrained start.",
+   "published_top1": 78.8,
+   "published_top1_source": "https://github.com/ChuanyangZheng/iFormer",
+   "eval": "224x224; official code: resize to 256 (bicubic), centre crop 224 (crop_pct 0.875)",
+   "note": "This is the mobile iFormer (ICLR 2025). Official README and paper Table 3: 78.8; no distilled iFormer-S checkpoint is in the README table (a distill config file exists in the repository). timm PR 2757 reports 78.77 for the timm port. The paper does not use the words 'from scratch'; extra_data 'no' rests on the ImageNet-1k-only recipe and the code defaults (empty finetune path). The card gives no accuracy and the timm results file has no row."
+  },
+  "iformer_t.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2501.15369",
+   "evidence": "Family-level. Paper Table 9: label smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, 300 epochs; a RegNetY-16GF teacher is used only for the separately reported distilled models. timm maps this weight to iFormer_t.pth, the plain checkpoint; the official T config sets no distillation and no pretrained start.",
+   "published_top1": 74.1,
+   "published_top1_source": "https://github.com/ChuanyangZheng/iFormer",
+   "eval": "224x224; official code: resize to 256 (bicubic), centre crop 224 (crop_pct 0.875)",
+   "note": "This is the mobile iFormer (ICLR 2025). Official README and paper Table 3: 74.1; no distilled iFormer-T checkpoint is in the README table (a distill config file exists in the repository). timm PR 2757 reports 74.05 for the timm port. The paper does not use the words 'from scratch'; extra_data 'no' rests on the ImageNet-1k-only recipe and the code defaults (empty finetune path). The card gives no accuracy and the timm results file has no row."
+  },
+  "lowformer_e1.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/altair199797/LowFormer/blob/main/configs/cls/imagenet/E1.yaml",
+   "evidence": "Weight-specific. The E1 config sets mixup and cutmix (alpha 0.3 each) and RandAugment; it inherits label smoothing 0.1, BCE loss, and MESA off from default.yaml. The training script builds the model with pretrained=False and has no teacher network. The journal paper says all models were trained from scratch.",
+   "published_top1": 78.772,
+   "published_top1_source": "https://huggingface.co/timm/lowformer_e1.in1k",
+   "eval": "224x224, crop_pct 0.95, bicubic, FP32 (model card table)",
+   "note": "Mixed precision: the card says the accuracies are FP32; lowformer_b0 and lowformer_b1 lose about 3.0 and 1.5 points of top-1 under bfloat16 autocast, the other variants stay within 0.25, and FP16 autocast matches FP32. timm PR 2755 for this weight: 78.778 fp32, 78.766 fp16, 78.822 bf16. The official README has no such note. Official README and paper: 78.8. The card also gives 79.366 at 256 and 79.624 at 288. The timm results file has no row."
+  },
+  "lowformer_e3.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/altair199797/LowFormer/blob/main/configs/cls/imagenet/E3.yaml",
+   "evidence": "Weight-specific. The E3 config sets mixup and cutmix (alpha 0.3 each), RandAugment, random erasing, and MESA; it inherits label smoothing 0.1 and BCE loss from default.yaml. The training script builds the model with pretrained=False and has no teacher network. The journal paper says all models were trained from scratch.",
+   "published_top1": 83.044,
+   "published_top1_source": "https://huggingface.co/timm/lowformer_e3.in1k",
+   "eval": "224x224, crop_pct 0.95, bicubic, FP32 (model card table)",
+   "note": "Mixed precision: the card says the accuracies are FP32; lowformer_b0 and lowformer_b1 lose about 3.0 and 1.5 points of top-1 under bfloat16 autocast, the other variants stay within 0.25, and FP16 autocast matches FP32. timm PR 2755 for this weight: 83.060 fp32, 83.042 fp16, 82.922 bf16. The official README has no such note. MESA here = the EMA copy of the same model gives soft targets after 25% of training (ratio 2.0); this is not a separate teacher, so distillation is 'no'. Official README and paper: 83.0. The card also gives 83.166 at 256 and 83.402 at 288. The timm results file has no row."
+  },
+  "mit-b0": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/NVlabs/SegFormer/issues/97",
+   "evidence": "Family-level. The SegFormer paper gives no ImageNet recipe; it says only that the encoder is pre-trained on ImageNet-1K alone. The first author states in the official repository (issues 39, 67, 97) that the setting is the same as PVT v2, whose code defaults are label smoothing 0.1, mixup 0.8, CutMix 1.0, no teacher, 300 epochs from scratch.",
+   "published_top1": 70.5,
+   "published_top1_source": "https://arxiv.org/abs/2105.15203",
+   "eval": "ASSUMED, not documented: 224x224, resize the shorter side to 256 with bicubic interpolation, center crop 224x224, ImageNet mean and std (the PVT v2 / DeiT evaluation that the first author points to). The SegFormer paper and the official repository state no ImageNet evaluation size or preprocessing.",
+   "note": "ImageNet-1k only, by the paper: Section 3.3 says that only ImageNet-1K is used for pre-training (in contrast with SETR, ImageNet-22K); Section 4.1 says that the encoder is pre-trained on ImageNet-1K and the decoder starts at random; Table 7 (appendix) gives the top-1. The README of NVlabs/SegFormer offers the mit_b*.pth files as weights 'pretrained on ImageNet-1K'. The hub weight is the conversion of that file (encoder plus the 1,000-class head), by the conversion script. The paper and the repository give NO recipe (epochs, augmentation, label smoothing, mixup, CutMix) and do not say 'from a random start' in words. The recipe fields rest on an indirect chain: the first author's comments in issues 39 ('similar to DeiT', average pooling in place of a class token), 67 and 97 ('same as PVT v2', with a link to the PVT v2 configs); the PVT v2 paper (arXiv 2106.13797, Section 4.1: label smoothing, mixup, random erasing, 300 epochs from scratch); and the PVT v2 code (classification/main.py defaults: smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25; the teacher options are commented out). The PVT v2 model zoo lists the same top-1 as Table 7 for b0, b1, b3, b4, b5 (b2: 82.0 against 81.6 for MiT-B2). Open points: issue 116 reports a failed reproduction of MiT-B3 with the PVT code (77.3 against 83.1), with no author reply; issue 138 asks for the recipe, with no reply. If a direct source is required, set label_smoothing, mixup, cutmix, and distillation to 'unknown'. The hub card says 'fine-tuned on Imagenet-1k' in one sentence and 'pre-trained-only' in its title; the card was written by the Hugging Face team. Documented: paper arXiv 2105.15203, Table 7 'Mix Transformer Encoder' (appendix): MiT-B0 70.5 top-1; Section 4.1 says that the encoder is pre-trained on ImageNet-1K. The paper states no ImageNet evaluation size or preprocessing. The official repository NVlabs/SegFormer has no classification training or evaluation code (the classification head is commented out in the backbone file) and no statement on ImageNet settings in the README. The first author (xieenze) says in issues 39, 67, and 97 of that repository that the pre-training is similar to DeiT and that the setting is the same as PVT v2. Assumed from there: PVT v2 paper (arXiv 2106.13797, Section 4.1: center crop, 224x224 patch) and whai362/PVT classification/datasets.py (Resize(int(256/224*224)=256, bicubic), CenterCrop(224), ImageNet mean and std). The transformers documentation of SegFormer (older versions, for example v4.40.0) only repeats Table 7 and says that the encoder was first pre-trained on ImageNet-1k; the page at tag v5.24.1 has no ImageNet statement. The hub config.json has image_size 224. The hub preprocessor_config.json is the SEGMENTATION processor (SegformerFeatureExtractor: resize to 512x512, resample 2 = bilinear, no crop, reduce_labels); the conversion script saved it with the comment 'only resize + normalize', and it is not the ImageNet evaluation transform. Classification head: config.json has architectures ['SegformerForImageClassification'] and 1,000 id2label entries; the conversion script (convert_segformer_original_to_pytorch.py, transformers v4.40.0; the file is absent at tag v5.24.1) renames the 'head' keys of the original mit_b0.pth to 'classifier' and loads them with a strict load into SegformerForImageClassification, so the head weights are in the hub file; I did not open the weight file. The script checks no logits for the mit models (it only prints the predicted class), and no top-1 of the converted weight is published. Caveat on the published top-1: paper Table 6 lists feed-forward expansion ratios 8, 8, 4, 4 for B0 to B4 (4, 4, 4, 4 for B5), and the parameter counts of Table 7 equal those of the PVT v2 model zoo (PVT v2 code, classification/pvt_v2.py: mlp_ratios [8, 8, 4, 4] for b0 to b4 and [4, 4, 4, 4] for b5), but the released code (mmseg/models/backbones/mix_transformer.py) and the hub config.json use mlp_ratios [4, 4, 4, 4] for every size. For this size: Table 7 gives 3.7M parameters; the hub pytorch_model.bin has 14380029 bytes, about 3.60M float32 parameters (classification head included). So the hub weight is smaller than the Table 7 count, as expected for ratios 4, 4, 4, 4. It is not documented that the Table 7 top-1 was measured on the released weight; issue 63 of NVlabs/SegFormer reports the mismatch and has no author reply. Treat the published top-1 as not confirmed for the released weight. "
+  },
+  "mit-b1": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/NVlabs/SegFormer/issues/97",
+   "evidence": "Family-level. The SegFormer paper gives no ImageNet recipe; it says only that the encoder is pre-trained on ImageNet-1K alone. The first author states in the official repository (issues 39, 67, 97) that the setting is the same as PVT v2, whose code defaults are label smoothing 0.1, mixup 0.8, CutMix 1.0, no teacher, 300 epochs from scratch.",
+   "published_top1": 78.7,
+   "published_top1_source": "https://arxiv.org/abs/2105.15203",
+   "eval": "ASSUMED, not documented: 224x224, resize the shorter side to 256 with bicubic interpolation, center crop 224x224, ImageNet mean and std (the PVT v2 / DeiT evaluation that the first author points to). The SegFormer paper and the official repository state no ImageNet evaluation size or preprocessing.",
+   "note": "ImageNet-1k only, by the paper: Section 3.3 says that only ImageNet-1K is used for pre-training (in contrast with SETR, ImageNet-22K); Section 4.1 says that the encoder is pre-trained on ImageNet-1K and the decoder starts at random; Table 7 (appendix) gives the top-1. The README of NVlabs/SegFormer offers the mit_b*.pth files as weights 'pretrained on ImageNet-1K'. The hub weight is the conversion of that file (encoder plus the 1,000-class head), by the conversion script. The paper and the repository give NO recipe (epochs, augmentation, label smoothing, mixup, CutMix) and do not say 'from a random start' in words. The recipe fields rest on an indirect chain: the first author's comments in issues 39 ('similar to DeiT', average pooling in place of a class token), 67 and 97 ('same as PVT v2', with a link to the PVT v2 configs); the PVT v2 paper (arXiv 2106.13797, Section 4.1: label smoothing, mixup, random erasing, 300 epochs from scratch); and the PVT v2 code (classification/main.py defaults: smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25; the teacher options are commented out). The PVT v2 model zoo lists the same top-1 as Table 7 for b0, b1, b3, b4, b5 (b2: 82.0 against 81.6 for MiT-B2). Open points: issue 116 reports a failed reproduction of MiT-B3 with the PVT code (77.3 against 83.1), with no author reply; issue 138 asks for the recipe, with no reply. If a direct source is required, set label_smoothing, mixup, cutmix, and distillation to 'unknown'. The hub card says 'fine-tuned on Imagenet-1k' in one sentence and 'pre-trained-only' in its title; the card was written by the Hugging Face team. Documented: paper arXiv 2105.15203, Table 7 'Mix Transformer Encoder' (appendix): MiT-B1 78.7 top-1; Section 4.1 says that the encoder is pre-trained on ImageNet-1K. The paper states no ImageNet evaluation size or preprocessing. The official repository NVlabs/SegFormer has no classification training or evaluation code (the classification head is commented out in the backbone file) and no statement on ImageNet settings in the README. The first author (xieenze) says in issues 39, 67, and 97 of that repository that the pre-training is similar to DeiT and that the setting is the same as PVT v2. Assumed from there: PVT v2 paper (arXiv 2106.13797, Section 4.1: center crop, 224x224 patch) and whai362/PVT classification/datasets.py (Resize(int(256/224*224)=256, bicubic), CenterCrop(224), ImageNet mean and std). The transformers documentation of SegFormer (older versions, for example v4.40.0) only repeats Table 7 and says that the encoder was first pre-trained on ImageNet-1k; the page at tag v5.24.1 has no ImageNet statement. The hub config.json has image_size 224. The hub preprocessor_config.json is the SEGMENTATION processor (SegformerFeatureExtractor: resize to 512x512, resample 2 = bilinear, no crop, reduce_labels); the conversion script saved it with the comment 'only resize + normalize', and it is not the ImageNet evaluation transform. Classification head: config.json has architectures ['SegformerForImageClassification'] and 1,000 id2label entries; the conversion script (convert_segformer_original_to_pytorch.py, transformers v4.40.0; the file is absent at tag v5.24.1) renames the 'head' keys of the original mit_b1.pth to 'classifier' and loads them with a strict load into SegformerForImageClassification, so the head weights are in the hub file; I did not open the weight file. The script checks no logits for the mit models (it only prints the predicted class), and no top-1 of the converted weight is published. Caveat on the published top-1: paper Table 6 lists feed-forward expansion ratios 8, 8, 4, 4 for B0 to B4 (4, 4, 4, 4 for B5), and the parameter counts of Table 7 equal those of the PVT v2 model zoo (PVT v2 code, classification/pvt_v2.py: mlp_ratios [8, 8, 4, 4] for b0 to b4 and [4, 4, 4, 4] for b5), but the released code (mmseg/models/backbones/mix_transformer.py) and the hub config.json use mlp_ratios [4, 4, 4, 4] for every size. For this size: Table 7 gives 14.0M parameters; the hub pytorch_model.bin has 54732285 bytes, about 13.68M float32 parameters (classification head included). So the hub weight is smaller than the Table 7 count, as expected for ratios 4, 4, 4, 4. It is not documented that the Table 7 top-1 was measured on the released weight; issue 63 of NVlabs/SegFormer reports the mismatch and has no author reply. Treat the published top-1 as not confirmed for the released weight. "
+  },
+  "mit-b2": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/NVlabs/SegFormer/issues/97",
+   "evidence": "Family-level. The SegFormer paper gives no ImageNet recipe; it says only that the encoder is pre-trained on ImageNet-1K alone. The first author states in the official repository (issues 39, 67, 97) that the setting is the same as PVT v2, whose code defaults are label smoothing 0.1, mixup 0.8, CutMix 1.0, no teacher, 300 epochs from scratch.",
+   "published_top1": 81.6,
+   "published_top1_source": "https://arxiv.org/abs/2105.15203",
+   "eval": "ASSUMED, not documented: 224x224, resize the shorter side to 256 with bicubic interpolation, center crop 224x224, ImageNet mean and std (the PVT v2 / DeiT evaluation that the first author points to). The SegFormer paper and the official repository state no ImageNet evaluation size or preprocessing.",
+   "note": "ImageNet-1k only, by the paper: Section 3.3 says that only ImageNet-1K is used for pre-training (in contrast with SETR, ImageNet-22K); Section 4.1 says that the encoder is pre-trained on ImageNet-1K and the decoder starts at random; Table 7 (appendix) gives the top-1. The README of NVlabs/SegFormer offers the mit_b*.pth files as weights 'pretrained on ImageNet-1K'. The hub weight is the conversion of that file (encoder plus the 1,000-class head), by the conversion script. The paper and the repository give NO recipe (epochs, augmentation, label smoothing, mixup, CutMix) and do not say 'from a random start' in words. The recipe fields rest on an indirect chain: the first author's comments in issues 39 ('similar to DeiT', average pooling in place of a class token), 67 and 97 ('same as PVT v2', with a link to the PVT v2 configs); the PVT v2 paper (arXiv 2106.13797, Section 4.1: label smoothing, mixup, random erasing, 300 epochs from scratch); and the PVT v2 code (classification/main.py defaults: smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25; the teacher options are commented out). The PVT v2 model zoo lists the same top-1 as Table 7 for b0, b1, b3, b4, b5 (b2: 82.0 against 81.6 for MiT-B2). Open points: issue 116 reports a failed reproduction of MiT-B3 with the PVT code (77.3 against 83.1), with no author reply; issue 138 asks for the recipe, with no reply. If a direct source is required, set label_smoothing, mixup, cutmix, and distillation to 'unknown'. The hub card says 'fine-tuned on Imagenet-1k' in one sentence and 'pre-trained-only' in its title; the card was written by the Hugging Face team. Documented: paper arXiv 2105.15203, Table 7 'Mix Transformer Encoder' (appendix): MiT-B2 81.6 top-1; Section 4.1 says that the encoder is pre-trained on ImageNet-1K. The paper states no ImageNet evaluation size or preprocessing. The official repository NVlabs/SegFormer has no classification training or evaluation code (the classification head is commented out in the backbone file) and no statement on ImageNet settings in the README. The first author (xieenze) says in issues 39, 67, and 97 of that repository that the pre-training is similar to DeiT and that the setting is the same as PVT v2. Assumed from there: PVT v2 paper (arXiv 2106.13797, Section 4.1: center crop, 224x224 patch) and whai362/PVT classification/datasets.py (Resize(int(256/224*224)=256, bicubic), CenterCrop(224), ImageNet mean and std). The transformers documentation of SegFormer (older versions, for example v4.40.0) only repeats Table 7 and says that the encoder was first pre-trained on ImageNet-1k; the page at tag v5.24.1 has no ImageNet statement. The hub config.json has image_size 224. The hub preprocessor_config.json is the SEGMENTATION processor (SegformerFeatureExtractor: resize to 512x512, resample 2 = bilinear, no crop, reduce_labels); the conversion script saved it with the comment 'only resize + normalize', and it is not the ImageNet evaluation transform. Classification head: config.json has architectures ['SegformerForImageClassification'] and 1,000 id2label entries; the conversion script (convert_segformer_original_to_pytorch.py, transformers v4.40.0; the file is absent at tag v5.24.1) renames the 'head' keys of the original mit_b2.pth to 'classifier' and loads them with a strict load into SegformerForImageClassification, so the head weights are in the hub file; I did not open the weight file. The script checks no logits for the mit models (it only prints the predicted class), and no top-1 of the converted weight is published. Caveat on the published top-1: paper Table 6 lists feed-forward expansion ratios 8, 8, 4, 4 for B0 to B4 (4, 4, 4, 4 for B5), and the parameter counts of Table 7 equal those of the PVT v2 model zoo (PVT v2 code, classification/pvt_v2.py: mlp_ratios [8, 8, 4, 4] for b0 to b4 and [4, 4, 4, 4] for b5), but the released code (mmseg/models/backbones/mix_transformer.py) and the hub config.json use mlp_ratios [4, 4, 4, 4] for every size. For this size: Table 7 gives 25.4M parameters; the hub pytorch_model.bin has 98978917 bytes, about 24.74M float32 parameters (classification head included). So the hub weight is smaller than the Table 7 count, as expected for ratios 4, 4, 4, 4. It is not documented that the Table 7 top-1 was measured on the released weight; issue 63 of NVlabs/SegFormer reports the mismatch and has no author reply. Treat the published top-1 as not confirmed for the released weight. "
+  },
+  "mit-b3": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/NVlabs/SegFormer/issues/97",
+   "evidence": "Family-level. The SegFormer paper gives no ImageNet recipe; it says only that the encoder is pre-trained on ImageNet-1K alone. The first author states in the official repository (issues 39, 67, 97) that the setting is the same as PVT v2, whose code defaults are label smoothing 0.1, mixup 0.8, CutMix 1.0, no teacher, 300 epochs from scratch.",
+   "published_top1": 83.1,
+   "published_top1_source": "https://arxiv.org/abs/2105.15203",
+   "eval": "ASSUMED, not documented: 224x224, resize the shorter side to 256 with bicubic interpolation, center crop 224x224, ImageNet mean and std (the PVT v2 / DeiT evaluation that the first author points to). The SegFormer paper and the official repository state no ImageNet evaluation size or preprocessing.",
+   "note": "ImageNet-1k only, by the paper: Section 3.3 says that only ImageNet-1K is used for pre-training (in contrast with SETR, ImageNet-22K); Section 4.1 says that the encoder is pre-trained on ImageNet-1K and the decoder starts at random; Table 7 (appendix) gives the top-1. The README of NVlabs/SegFormer offers the mit_b*.pth files as weights 'pretrained on ImageNet-1K'. The hub weight is the conversion of that file (encoder plus the 1,000-class head), by the conversion script. The paper and the repository give NO recipe (epochs, augmentation, label smoothing, mixup, CutMix) and do not say 'from a random start' in words. The recipe fields rest on an indirect chain: the first author's comments in issues 39 ('similar to DeiT', average pooling in place of a class token), 67 and 97 ('same as PVT v2', with a link to the PVT v2 configs); the PVT v2 paper (arXiv 2106.13797, Section 4.1: label smoothing, mixup, random erasing, 300 epochs from scratch); and the PVT v2 code (classification/main.py defaults: smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25; the teacher options are commented out). The PVT v2 model zoo lists the same top-1 as Table 7 for b0, b1, b3, b4, b5 (b2: 82.0 against 81.6 for MiT-B2). Open points: issue 116 reports a failed reproduction of MiT-B3 with the PVT code (77.3 against 83.1), with no author reply; issue 138 asks for the recipe, with no reply. If a direct source is required, set label_smoothing, mixup, cutmix, and distillation to 'unknown'. The hub card says 'fine-tuned on Imagenet-1k' in one sentence and 'pre-trained-only' in its title; the card was written by the Hugging Face team. Documented: paper arXiv 2105.15203, Table 7 'Mix Transformer Encoder' (appendix): MiT-B3 83.1 top-1; Section 4.1 says that the encoder is pre-trained on ImageNet-1K. The paper states no ImageNet evaluation size or preprocessing. The official repository NVlabs/SegFormer has no classification training or evaluation code (the classification head is commented out in the backbone file) and no statement on ImageNet settings in the README. The first author (xieenze) says in issues 39, 67, and 97 of that repository that the pre-training is similar to DeiT and that the setting is the same as PVT v2. Assumed from there: PVT v2 paper (arXiv 2106.13797, Section 4.1: center crop, 224x224 patch) and whai362/PVT classification/datasets.py (Resize(int(256/224*224)=256, bicubic), CenterCrop(224), ImageNet mean and std). The transformers documentation of SegFormer (older versions, for example v4.40.0) only repeats Table 7 and says that the encoder was first pre-trained on ImageNet-1k; the page at tag v5.24.1 has no ImageNet statement. The hub config.json has image_size 224. The hub preprocessor_config.json is the SEGMENTATION processor (SegformerFeatureExtractor: resize to 512x512, resample 2 = bilinear, no crop, reduce_labels); the conversion script saved it with the comment 'only resize + normalize', and it is not the ImageNet evaluation transform. Classification head: config.json has architectures ['SegformerForImageClassification'] and 1,000 id2label entries; the conversion script (convert_segformer_original_to_pytorch.py, transformers v4.40.0; the file is absent at tag v5.24.1) renames the 'head' keys of the original mit_b3.pth to 'classifier' and loads them with a strict load into SegformerForImageClassification, so the head weights are in the hub file; I did not open the weight file. The script checks no logits for the mit models (it only prints the predicted class), and no top-1 of the converted weight is published. Caveat on the published top-1: paper Table 6 lists feed-forward expansion ratios 8, 8, 4, 4 for B0 to B4 (4, 4, 4, 4 for B5), and the parameter counts of Table 7 equal those of the PVT v2 model zoo (PVT v2 code, classification/pvt_v2.py: mlp_ratios [8, 8, 4, 4] for b0 to b4 and [4, 4, 4, 4] for b5), but the released code (mmseg/models/backbones/mix_transformer.py) and the hub config.json use mlp_ratios [4, 4, 4, 4] for every size. For this size: Table 7 gives 45.2M parameters; the hub pytorch_model.bin has 178586005 bytes, about 44.65M float32 parameters (classification head included). So the hub weight is smaller than the Table 7 count, as expected for ratios 4, 4, 4, 4. It is not documented that the Table 7 top-1 was measured on the released weight; issue 63 of NVlabs/SegFormer reports the mismatch and has no author reply. Treat the published top-1 as not confirmed for the released weight. "
+  },
+  "mit-b4": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/NVlabs/SegFormer/issues/97",
+   "evidence": "Family-level. The SegFormer paper gives no ImageNet recipe; it says only that the encoder is pre-trained on ImageNet-1K alone. The first author states in the official repository (issues 39, 67, 97) that the setting is the same as PVT v2, whose code defaults are label smoothing 0.1, mixup 0.8, CutMix 1.0, no teacher, 300 epochs from scratch.",
+   "published_top1": 83.6,
+   "published_top1_source": "https://arxiv.org/abs/2105.15203",
+   "eval": "ASSUMED, not documented: 224x224, resize the shorter side to 256 with bicubic interpolation, center crop 224x224, ImageNet mean and std (the PVT v2 / DeiT evaluation that the first author points to). The SegFormer paper and the official repository state no ImageNet evaluation size or preprocessing.",
+   "note": "ImageNet-1k only, by the paper: Section 3.3 says that only ImageNet-1K is used for pre-training (in contrast with SETR, ImageNet-22K); Section 4.1 says that the encoder is pre-trained on ImageNet-1K and the decoder starts at random; Table 7 (appendix) gives the top-1. The README of NVlabs/SegFormer offers the mit_b*.pth files as weights 'pretrained on ImageNet-1K'. The hub weight is the conversion of that file (encoder plus the 1,000-class head), by the conversion script. The paper and the repository give NO recipe (epochs, augmentation, label smoothing, mixup, CutMix) and do not say 'from a random start' in words. The recipe fields rest on an indirect chain: the first author's comments in issues 39 ('similar to DeiT', average pooling in place of a class token), 67 and 97 ('same as PVT v2', with a link to the PVT v2 configs); the PVT v2 paper (arXiv 2106.13797, Section 4.1: label smoothing, mixup, random erasing, 300 epochs from scratch); and the PVT v2 code (classification/main.py defaults: smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25; the teacher options are commented out). The PVT v2 model zoo lists the same top-1 as Table 7 for b0, b1, b3, b4, b5 (b2: 82.0 against 81.6 for MiT-B2). Open points: issue 116 reports a failed reproduction of MiT-B3 with the PVT code (77.3 against 83.1), with no author reply; issue 138 asks for the recipe, with no reply. If a direct source is required, set label_smoothing, mixup, cutmix, and distillation to 'unknown'. The hub card says 'fine-tuned on Imagenet-1k' in one sentence and 'pre-trained-only' in its title; the card was written by the Hugging Face team. Documented: paper arXiv 2105.15203, Table 7 'Mix Transformer Encoder' (appendix): MiT-B4 83.6 top-1; Section 4.1 says that the encoder is pre-trained on ImageNet-1K. The paper states no ImageNet evaluation size or preprocessing. The official repository NVlabs/SegFormer has no classification training or evaluation code (the classification head is commented out in the backbone file) and no statement on ImageNet settings in the README. The first author (xieenze) says in issues 39, 67, and 97 of that repository that the pre-training is similar to DeiT and that the setting is the same as PVT v2. Assumed from there: PVT v2 paper (arXiv 2106.13797, Section 4.1: center crop, 224x224 patch) and whai362/PVT classification/datasets.py (Resize(int(256/224*224)=256, bicubic), CenterCrop(224), ImageNet mean and std). The transformers documentation of SegFormer (older versions, for example v4.40.0) only repeats Table 7 and says that the encoder was first pre-trained on ImageNet-1k; the page at tag v5.24.1 has no ImageNet statement. The hub config.json has image_size 224. The hub preprocessor_config.json is the SEGMENTATION processor (SegformerFeatureExtractor: resize to 512x512, resample 2 = bilinear, no crop, reduce_labels); the conversion script saved it with the comment 'only resize + normalize', and it is not the ImageNet evaluation transform. Classification head: config.json has architectures ['SegformerForImageClassification'] and 1,000 id2label entries; the conversion script (convert_segformer_original_to_pytorch.py, transformers v4.40.0; the file is absent at tag v5.24.1) renames the 'head' keys of the original mit_b4.pth to 'classifier' and loads them with a strict load into SegformerForImageClassification, so the head weights are in the hub file; I did not open the weight file. The script checks no logits for the mit models (it only prints the predicted class), and no top-1 of the converted weight is published. Caveat on the published top-1: paper Table 6 lists feed-forward expansion ratios 8, 8, 4, 4 for B0 to B4 (4, 4, 4, 4 for B5), and the parameter counts of Table 7 equal those of the PVT v2 model zoo (PVT v2 code, classification/pvt_v2.py: mlp_ratios [8, 8, 4, 4] for b0 to b4 and [4, 4, 4, 4] for b5), but the released code (mmseg/models/backbones/mix_transformer.py) and the hub config.json use mlp_ratios [4, 4, 4, 4] for every size. For this size: Table 7 gives 62.6M parameters; the hub pytorch_model.bin has 245780441 bytes, about 61.45M float32 parameters (classification head included). So the hub weight is smaller than the Table 7 count, as expected for ratios 4, 4, 4, 4. It is not documented that the Table 7 top-1 was measured on the released weight; issue 63 of NVlabs/SegFormer reports the mismatch and has no author reply. Treat the published top-1 as not confirmed for the released weight. "
+  },
+  "mit-b5": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/NVlabs/SegFormer/issues/97",
+   "evidence": "Family-level. The SegFormer paper gives no ImageNet recipe; it says only that the encoder is pre-trained on ImageNet-1K alone. The first author states in the official repository (issues 39, 67, 97) that the setting is the same as PVT v2, whose code defaults are label smoothing 0.1, mixup 0.8, CutMix 1.0, no teacher, 300 epochs from scratch.",
+   "published_top1": 83.8,
+   "published_top1_source": "https://arxiv.org/abs/2105.15203",
+   "eval": "ASSUMED, not documented: 224x224, resize the shorter side to 256 with bicubic interpolation, center crop 224x224, ImageNet mean and std (the PVT v2 / DeiT evaluation that the first author points to). The SegFormer paper and the official repository state no ImageNet evaluation size or preprocessing.",
+   "note": "ImageNet-1k only, by the paper: Section 3.3 says that only ImageNet-1K is used for pre-training (in contrast with SETR, ImageNet-22K); Section 4.1 says that the encoder is pre-trained on ImageNet-1K and the decoder starts at random; Table 7 (appendix) gives the top-1. The README of NVlabs/SegFormer offers the mit_b*.pth files as weights 'pretrained on ImageNet-1K'. The hub weight is the conversion of that file (encoder plus the 1,000-class head), by the conversion script. The paper and the repository give NO recipe (epochs, augmentation, label smoothing, mixup, CutMix) and do not say 'from a random start' in words. The recipe fields rest on an indirect chain: the first author's comments in issues 39 ('similar to DeiT', average pooling in place of a class token), 67 and 97 ('same as PVT v2', with a link to the PVT v2 configs); the PVT v2 paper (arXiv 2106.13797, Section 4.1: label smoothing, mixup, random erasing, 300 epochs from scratch); and the PVT v2 code (classification/main.py defaults: smoothing 0.1, mixup 0.8, cutmix 1.0, RandAugment, random erasing 0.25; the teacher options are commented out). The PVT v2 model zoo lists the same top-1 as Table 7 for b0, b1, b3, b4, b5 (b2: 82.0 against 81.6 for MiT-B2). Open points: issue 116 reports a failed reproduction of MiT-B3 with the PVT code (77.3 against 83.1), with no author reply; issue 138 asks for the recipe, with no reply. If a direct source is required, set label_smoothing, mixup, cutmix, and distillation to 'unknown'. The hub card says 'fine-tuned on Imagenet-1k' in one sentence and 'pre-trained-only' in its title; the card was written by the Hugging Face team. Documented: paper arXiv 2105.15203, Table 7 'Mix Transformer Encoder' (appendix): MiT-B5 83.8 top-1; Section 4.1 says that the encoder is pre-trained on ImageNet-1K. The paper states no ImageNet evaluation size or preprocessing. The official repository NVlabs/SegFormer has no classification training or evaluation code (the classification head is commented out in the backbone file) and no statement on ImageNet settings in the README. The first author (xieenze) says in issues 39, 67, and 97 of that repository that the pre-training is similar to DeiT and that the setting is the same as PVT v2. Assumed from there: PVT v2 paper (arXiv 2106.13797, Section 4.1: center crop, 224x224 patch) and whai362/PVT classification/datasets.py (Resize(int(256/224*224)=256, bicubic), CenterCrop(224), ImageNet mean and std). The transformers documentation of SegFormer (older versions, for example v4.40.0) only repeats Table 7 and says that the encoder was first pre-trained on ImageNet-1k; the page at tag v5.24.1 has no ImageNet statement. The hub config.json has image_size 224. The hub preprocessor_config.json is the SEGMENTATION processor (SegformerFeatureExtractor: resize to 512x512, resample 2 = bilinear, no crop, reduce_labels); the conversion script saved it with the comment 'only resize + normalize', and it is not the ImageNet evaluation transform. Classification head: config.json has architectures ['SegformerForImageClassification'] and 1,000 id2label entries; the conversion script (convert_segformer_original_to_pytorch.py, transformers v4.40.0; the file is absent at tag v5.24.1) renames the 'head' keys of the original mit_b5.pth to 'classifier' and loads them with a strict load into SegformerForImageClassification, so the head weights are in the hub file; I did not open the weight file. The script checks no logits for the mit models (it only prints the predicted class), and no top-1 of the converted weight is published. Caveat on the published top-1: paper Table 6 lists feed-forward expansion ratios 8, 8, 4, 4 for B0 to B4 (4, 4, 4, 4 for B5), and the parameter counts of Table 7 equal those of the PVT v2 model zoo (PVT v2 code, classification/pvt_v2.py: mlp_ratios [8, 8, 4, 4] for b0 to b4 and [4, 4, 4, 4] for b5), but the released code (mmseg/models/backbones/mix_transformer.py) and the hub config.json use mlp_ratios [4, 4, 4, 4] for every size. For this size: Table 7 gives 82.0M parameters; the hub pytorch_model.bin has 328277459 bytes, about 82.07M float32 parameters (classification head included). For B5 the two agree. "
+  },
+  "pvig-base_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/huawei-noah/Efficient-AI-Backbones/blob/master/vig_pytorch/readme.md",
+   "evidence": "Family-level. The official readme trains Pyramid ViG (command for pvig_s_224_gelu) on ImageNet for 300 epochs with mixup 0.8 and cutmix 1.0; label smoothing 0.1 is the train.py default; no teacher option. Paper Table 3 gives the same values for the sizes Ti, S, M and B on ImageNet ILSVRC 2012.",
+   "published_top1": 83.59,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 83.7. Official name Pyramid ViG-B. The official readme and the paper report 83.7; the release file name says 83.66; mmpretrain measures 83.59. Converted from: https://github.com/huawei-noah/Efficient-AI-Backbones/releases/download/pyramid-vig/pvig_b_83.66.pth.tar."
+  },
+  "pvig-medium_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/huawei-noah/Efficient-AI-Backbones/blob/master/vig_pytorch/readme.md",
+   "evidence": "Family-level. The official readme trains Pyramid ViG (command for pvig_s_224_gelu) on ImageNet for 300 epochs with mixup 0.8 and cutmix 1.0; label smoothing 0.1 is the train.py default; no teacher option. Paper Table 3 gives the same values for the sizes Ti, S, M and B on ImageNet ILSVRC 2012.",
+   "published_top1": 83.12,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 83.1. Official name Pyramid ViG-M. The official value has one decimal, so the difference is rounding only. The same GitHub release also holds pvig_m_im21k_90e.pth (ImageNet-21k); the metafile does not name that file, it names pvig_m_83.1.pth.tar. Converted from: https://github.com/huawei-noah/Efficient-AI-Backbones/releases/download/pyramid-vig/pvig_m_83.1.pth.tar."
+  },
+  "replknet-31b_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/DingXiaoH/RepLKNet-pytorch/blob/main/README.md",
+   "evidence": "Weight-specific. The official README pretrains RepLKNet-31B on ImageNet-1K for 300 epochs with the main.py defaults (label smoothing 0.1, mixup 0.8, cutmix 1.0), no fine-tuning checkpoint and no teacher option. Paper Appendix A gives the same three values for RepLKNet-31B.",
+   "published_top1": 83.48,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 83.5. The Drive id equals the one of the official README (ImageNet-1K models, 224x224). The official value has one decimal, so the difference is rounding only. The official command trains with EMA; no source says if the released file holds the EMA weights. Converted from: https://drive.google.com/u/0/uc?id=1azQUiCxK9feYVkkrPqwVPBtNsTzDrX7S&export=download."
+  },
+  "replknet-31b_3rdparty_in1k-384px": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/DingXiaoH/RepLKNet-pytorch/blob/main/README.md",
+   "evidence": "Weight-specific. The official README fine-tunes the 224 px ImageNet-1K RepLKNet-31B at 384 px for 30 epochs with mixup 0 and cutmix 0; label smoothing stays at the main.py default 0.1. The 224 px stage (300 epochs) used label smoothing 0.1, mixup 0.8 and cutmix 1.0. No teacher option; ImageNet-1K only.",
+   "published_top1": 84.84,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 84.8. FINE-TUNED from the lower-resolution ImageNet-1K weight (RepLKNet-31B 224 px, 300 epochs), not trained directly at 384 px; paper section 4.3 and Appendix A say the same. mixup and cutmix are 'yes' only through the 224 px stage: the final 30-epoch stage ran without both (README flags; paper Appendix A). The mmpretrain README column 'Pretrain: From scratch' for this weight can only mean no extra data. The Drive id equals the one of the official README (ImageNet-1K models, 384x384). Both sources evaluate at 384 px with a resize to 384 x 384 and no crop. Converted from: https://drive.google.com/u/0/uc?id=1vo-P3XB6mRLUeDzmgv90dOu73uCeLfZN&export=download."
+  },
+  "repmlp-base_3rdparty_8xb64_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2112.11081",
+   "evidence": "Family-level. Paper section 5.1 says that all RepMLPNets are trained on ImageNet with identical settings: 100 epochs, label smoothing 0.1, mixup 0.4, CutMix 1.0 and RandAugment, and it contrasts this with methods that need distillation or more data. The official script has no teacher option, and its default label smoothing is 0.1.",
+   "published_top1": 80.41,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 80.1. Official name RepMLPNet-B224. The metafile names the repository, not a checkpoint file. The mmcls weight is dated 2022-03-30. The official README of that period (from the cited commit of 2021-12-25 until June 2022) offered B224 and B256 weights in a Drive folder and said that their accuracies are slightly higher than the paper values; the training script was not public yet. The current README lists a later checkpoint 'reproduced with the training script' at 80.32, which is NOT the converted one. So the recipe of the exact converted file is documented only through the paper (official_top1 is the paper value). The metafile cites the older paper arXiv 2105.01883; the model is the RepMLPNet of arXiv 2112.11081. mmpretrain evaluates with a resize to 256 x 256 and a center crop of 224. Converted from: https://github.com/DingXiaoH/RepMLP."
+  },
+  "repmlp-base_3rdparty_8xb64_in1k-256px": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2112.11081",
+   "evidence": "Family-level. Paper section 5.1: all RepMLPNets use identical ImageNet settings (100 epochs, label smoothing 0.1, mixup 0.4, CutMix 1.0) with no distillation. The official README command to train RepMLPNet-B256 from scratch sets mixup 0.4, cutmix 1.0 and image size 256; the config default for label smoothing is 0.1.",
+   "published_top1": 81.11,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 81.0. TRAINED DIRECTLY at 256 px from a random start, not fine-tuned from a lower-resolution weight: official name RepMLPNet-B256, a network of its own (96.5 M parameters against 68.2 M for B224) that the paper lists with 100 epochs at 256 px and that the README trains from scratch with DATA.IMG_SIZE 256. The metafile names the repository, not a checkpoint file. The converted checkpoint is the early release: the README at the cited commit uses the file RepMLPNet-B256-train-acc8111.pth (81.11, equal to the mmpretrain value). The current README lists a later reproduced checkpoint at 81.03, which is NOT the converted one. official_top1 is the paper value. mmpretrain evaluates with short edge 292 and a center crop of 256. Converted from: https://github.com/DingXiaoH/RepMLP."
+  },
+  "van-base_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/Visual-Attention-Network/VAN-Classification/blob/main/train.py",
+   "evidence": "Family-level. The official train.py defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0, and the README training command changes none of them; the script has no teacher option. Paper section 4.1.1 lists the same augmentations for 300 epochs on ImageNet-1K; ImageNet-22K pretraining concerns only B4 to B6.",
+   "published_top1": 82.8,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official name VAN-B2 (README and paper: 82.8, equal to the mmpretrain value). The Tsinghua link equals the VAN-B2 link of the official README. The paper also reports EMA in training. Evaluation uses mean and std 0.5, see van_eval. Converted from: https://cloud.tsinghua.edu.cn/f/58e7acceaf334ecdba89/?dl=1."
+  },
+  "van-large_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/Visual-Attention-Network/VAN-Classification/blob/main/train.py",
+   "evidence": "Family-level. The official train.py defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0, and the README training command changes only the drop path rate (0.2 for this size); the script has no teacher option. Paper section 4.1.1 lists the same augmentations for 300 epochs on ImageNet-1K; ImageNet-22K pretraining concerns only B4 to B6.",
+   "published_top1": 83.86,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 83.9. Official name VAN-B3. The Tsinghua link equals the VAN-B3 link of the official README. The official value has one decimal, so the difference is rounding only. Evaluation uses mean and std 0.5, see van_eval. Converted from: https://cloud.tsinghua.edu.cn/f/0201745f6920482490a0/?dl=1."
+  },
+  "van-tiny_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/Visual-Attention-Network/VAN-Classification/blob/main/train.py",
+   "evidence": "Family-level. The official train.py defaults are label smoothing 0.1, mixup 0.8 and cutmix 1.0, and the README training command changes none of them; the script has no teacher option. Paper section 4.1.1 lists the same augmentations for 300 epochs on ImageNet-1K; ImageNet-22K pretraining concerns only B4 to B6.",
+   "published_top1": 75.41,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 75.4. Official name VAN-B0. The Tsinghua link equals the VAN-B0 link of the official README. The official value has one decimal, so the difference is rounding only. Evaluation uses mean and std 0.5, see van_eval. Converted from: https://cloud.tsinghua.edu.cn/f/aada2242a16245d6a561/?dl=1."
+  },
+  "vig-small_3rdparty_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/huawei-noah/Efficient-AI-Backbones/blob/master/vig_pytorch/readme.md",
+   "evidence": "Family-level. The official readme trains vig_s_224_gelu on ImageNet for 300 epochs with mixup 0.8 and cutmix 1.0; label smoothing 0.1 is the train.py default, and the script has no teacher option. Paper Table 3 lists the same values for all ViG and Pyramid ViG sizes on ImageNet ILSVRC 2012.",
+   "published_top1": 80.61,
+   "published_top1_source": "the model index of mmpretrain 1.2.0",
+   "eval": null,
+   "note": "Official value: 80.4. Official name ViG-S. The release file is named vig_s_80.6.pth (release of 2022-11-13, empty release notes), while the official readme and the paper report 80.4. No source explains the difference, so the converted file may be another run; its own recipe is documented only through the family readme and the paper. Converted from: https://github.com/huawei-noah/Efficient-AI-Backbones/releases/download/vig/vig_s_80.6.pth."
+  },
+  "vision-perceiver-conv": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2107.14795",
+   "evidence": "Family-level. Paper Appendix A.1 states CutMix, MixUp, and RandAugment for all ImageNet experiments, and Table 7 marks this model (82.1) as not pretrained. Label smoothing 0.1 comes from the official training script, which the README gives as the settings of the Fourier model only; the paper does not mention label smoothing. No teacher appears.",
+   "published_top1": 82.1,
+   "published_top1_source": "https://arxiv.org/abs/2107.14795",
+   "eval": "224x224. The paper states only the 224x224 input resolution (Appendix A.2 and A.3). The official code (perceiver/train/dataset.py, and the notebook colabs/imagenet_classification.ipynb) evaluates with a center crop of 224/256 of the shorter side, a bicubic resize to 224x224, and the ImageNet mean and std; the evaluation split is the 50,000 ImageNet-1k validation images (tfds imagenet2012 'validation').",
+   "note": "Answer: ImageNet-1k only, from a random start, no JFT. Paper arXiv 2107.14795 (ICLR camera-ready text, read in the ar5iv rendering), Appendix A 'Image classification', Table 7: row 'Perceiver IO, config A (conv)' has 'N' in the column 'Pretrained?', 82.1 top-1, 48.6M parameters. Only the two 'config B (pretrained)' rows (84.5 and 86.4 top-1, 212M parameters) have 'Y'; Appendix A.2 'Large-scale pretraining' describes their JFT pretraining and calls the other runs 'from-scratch ImageNet training'. Match of the hub weight with the 'N' row: the hub file pytorch_model.bin has 194.6 MB, about 48.6M float32 parameters, and the hub config.json (num_blocks 8, num_self_attends_per_block 6, self_attention_widening_factor 1) is the weight-shared 8 x 6 architecture of Appendix A.1, not config B (16 layers, no sharing, 4x MLP). The official code trains on tfds imagenet2012 with 1,281,167 training images (perceiver/train/dataset.py). The card text '14 million images, 1,000 classes' is not consistent with these sources (14M is the size of ImageNet-21k / 22k); the card was written by the Hugging Face team. The card and the official README cite 'Appendix H' / 'Section 4.5', the numbering of an earlier arXiv version, which I did not read. Augmentation (Appendix A.1, 'Details of ImageNet training', stated for the ImageNet experiments): RandAugment (4 layers, magnitude 5), CutMix (ratio 0.2), MixUp; 110 epochs, batch size 1024, LAMB, weight decay 0.1, gradient clipping at 10, no dropout. Label smoothing is NOT mentioned in the paper; the official training script perceiver/train/experiment.py sets label_smoothing=0.1 (also randaugment 4 layers / magnitude 5, cutmix=True, mixup_alpha=0.2, n_epochs 110), and the README says that this script holds the settings of the model with 2D Fourier position encodings. For this weight the label smoothing entry is therefore family-level: it is documented for the Fourier model only; set it to 'unknown' if a weight-specific source is required. Documented: paper Table 7 (Appendix A), row 'Perceiver IO, config A (conv)': 82.1 top-1; the hub card repeats this value. The hub preprocessor_config.json (PerceiverFeatureExtractor, crop_size 256, size 224, resample 3 = bicubic) describes the official pipeline: in transformers 5.24.1 the Perceiver image processor center crops to (224/256) x the shorter side and then resizes to 224x224 (my reading of src/transformers/models/perceiver/image_processing_perceiver.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight."
+  },
+  "vision-perceiver-fourier": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://github.com/google-deepmind/deepmind-research/blob/master/perceiver/train/experiment.py",
+   "evidence": "Weight-specific. The official training script, which the README gives as the settings of the 2D Fourier model, sets label_smoothing 0.1, cutmix True, mixup_alpha 0.2, RandAugment, 110 epochs, on tfds imagenet2012 (1,281,167 training images). Paper Table 7 marks the 79.0 model as not pretrained. No teacher appears in the paper or the code.",
+   "published_top1": 79.0,
+   "published_top1_source": "https://arxiv.org/abs/2107.14795",
+   "eval": "224x224. The paper states only the 224x224 input resolution (Appendix A.2 and A.3). The official code (perceiver/train/dataset.py, and the notebook colabs/imagenet_classification.ipynb) evaluates with a center crop of 224/256 of the shorter side, a bicubic resize to 224x224, and the ImageNet mean and std; the evaluation split is the 50,000 ImageNet-1k validation images (tfds imagenet2012 'validation').",
+   "note": "Answer: ImageNet-1k only, from a random start, no JFT. Paper arXiv 2107.14795 (ICLR camera-ready text, read in the ar5iv rendering), Appendix A 'Image classification', Table 7: row 'Perceiver IO, config A' has 'N' in the column 'Pretrained?', 79.0 top-1, 48.4M parameters. Only the two 'config B (pretrained)' rows (84.5 and 86.4 top-1, 212M parameters) have 'Y'; Appendix A.2 'Large-scale pretraining' describes their JFT pretraining and calls the other runs 'from-scratch ImageNet training'. Match of the hub weight with the 'N' row: the hub file pytorch_model.bin has 193.8 MB, about 48.4M float32 parameters, and the hub config.json (num_blocks 8, num_self_attends_per_block 6, self_attention_widening_factor 1) is the weight-shared 8 x 6 architecture of Appendix A.1, not config B (16 layers, no sharing, 4x MLP). The official code trains on tfds imagenet2012 with 1,281,167 training images (perceiver/train/dataset.py). The card text '14 million images, 1,000 classes' is not consistent with these sources (14M is the size of ImageNet-21k / 22k); the card was written by the Hugging Face team. The card and the official README cite 'Appendix H' / 'Section 4.5', the numbering of an earlier arXiv version, which I did not read. Augmentation (Appendix A.1, 'Details of ImageNet training', stated for the ImageNet experiments): RandAugment (4 layers, magnitude 5), CutMix (ratio 0.2), MixUp; 110 epochs, batch size 1024, LAMB, weight decay 0.1, gradient clipping at 10, no dropout. Label smoothing is NOT mentioned in the paper; the official training script perceiver/train/experiment.py sets label_smoothing=0.1 (also randaugment 4 layers / magnitude 5, cutmix=True, mixup_alpha=0.2, n_epochs 110), and the README says that this script holds the settings of the model with 2D Fourier position encodings. Documented: paper Table 7 (Appendix A), row 'Perceiver IO, config A': 79.0 top-1; the hub card repeats this value. The hub preprocessor_config.json (PerceiverFeatureExtractor, crop_size 256, size 224, resample 3 = bicubic) describes the official pipeline: in transformers 5.24.1 the Perceiver image processor center crops to (224/256) x the shorter side and then resizes to 224x224 (my reading of src/transformers/models/perceiver/image_processing_perceiver.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight."
+  },
+  "vision-perceiver-learned": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "distillation": "no",
+   "extra_data": "no",
+   "source": "https://arxiv.org/abs/2107.14795",
+   "evidence": "Family-level. Paper Appendix A.1 states CutMix, MixUp, and RandAugment for all ImageNet experiments, and Table 7 marks this model (72.7) as not pretrained. Label smoothing 0.1 comes from the official training script, which the README gives as the settings of the Fourier model only; the paper does not mention label smoothing. No teacher appears.",
+   "published_top1": 72.7,
+   "published_top1_source": "https://arxiv.org/abs/2107.14795",
+   "eval": "224x224. The paper states only the 224x224 input resolution (Appendix A.2 and A.3). The official code (perceiver/train/dataset.py, and the notebook colabs/imagenet_classification.ipynb) evaluates with a center crop of 224/256 of the shorter side, a bicubic resize to 224x224, and the ImageNet mean and std; the evaluation split is the 50,000 ImageNet-1k validation images (tfds imagenet2012 'validation').",
+   "note": "Answer: ImageNet-1k only, from a random start, no JFT. Paper arXiv 2107.14795 (ICLR camera-ready text, read in the ar5iv rendering), Appendix A 'Image classification', Table 7: row 'Perceiver IO, config A (learned pos)' has 'N' in the column 'Pretrained?', 72.7 top-1, 62.3M parameters. Only the two 'config B (pretrained)' rows (84.5 and 86.4 top-1, 212M parameters) have 'Y'; Appendix A.2 'Large-scale pretraining' describes their JFT pretraining and calls the other runs 'from-scratch ImageNet training'. Match of the hub weight with the 'N' row: the hub file pytorch_model.bin has 249.1 MB, about 62.3M float32 parameters, and the hub config.json (num_blocks 8, num_self_attends_per_block 6, self_attention_widening_factor 1) is the weight-shared 8 x 6 architecture of Appendix A.1, not config B (16 layers, no sharing, 4x MLP). The official code trains on tfds imagenet2012 with 1,281,167 training images (perceiver/train/dataset.py). The card text '14 million images, 1,000 classes' is not consistent with these sources (14M is the size of ImageNet-21k / 22k); the card was written by the Hugging Face team. The card and the official README cite 'Appendix H' / 'Section 4.5', the numbering of an earlier arXiv version, which I did not read. Augmentation (Appendix A.1, 'Details of ImageNet training', stated for the ImageNet experiments): RandAugment (4 layers, magnitude 5), CutMix (ratio 0.2), MixUp; 110 epochs, batch size 1024, LAMB, weight decay 0.1, gradient clipping at 10, no dropout. Label smoothing is NOT mentioned in the paper; the official training script perceiver/train/experiment.py sets label_smoothing=0.1 (also randaugment 4 layers / magnitude 5, cutmix=True, mixup_alpha=0.2, n_epochs 110), and the README says that this script holds the settings of the model with 2D Fourier position encodings. For this weight the label smoothing entry is therefore family-level: it is documented for the Fourier model only; set it to 'unknown' if a weight-specific source is required. Documented: paper Table 7 (Appendix A), row 'Perceiver IO, config A (learned pos)': 72.7 top-1; the hub card repeats this value. The hub preprocessor_config.json (PerceiverFeatureExtractor, crop_size 256, size 224, resample 3 = bicubic) describes the official pipeline: in transformers 5.24.1 the Perceiver image processor center crops to (224/256) x the shorter side and then resizes to 224x224 (my reading of src/transformers/models/perceiver/image_processing_perceiver.py at tag v5.24.1; not run). Not documented: a top-1 measured on the converted hub weight."
+  }
+ },
+ "hub": {
+  "deepmind/vision-perceiver-conv": {
+   "revision": "795b5eea5867940bd8fa46105029874afce6f037",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin"
+   ],
+   "config": {
+    "architectures": [
+     "PerceiverForImageClassificationConvProcessing"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "audio_samples_per_frame": 1920,
+    "cross_attention_shape_for_attention": "kv",
+    "cross_attention_widening_factor": 1,
+    "d_latents": 1024,
+    "d_model": 322,
+    "hidden_act": "gelu",
+    "image_size": 56,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-12,
+    "max_position_embeddings": 2048,
+    "model_type": "perceiver",
+    "num_blocks": 8,
+    "num_cross_attention_heads": 1,
+    "num_frames": 16,
+    "num_latents": 512,
+    "num_self_attends_per_block": 6,
+    "num_self_attention_heads": 8,
+    "output_shape": [
+     1,
+     16,
+     224,
+     224
+    ],
+    "qk_channels": null,
+    "samples_per_patch": 16,
+    "self_attention_widening_factor": 1,
+    "torch_dtype": "float32",
+    "train_size": [
+     368,
+     496
+    ],
+    "transformers_version": "4.13.0.dev0",
+    "use_query_residual": true,
+    "v_channels": null,
+    "vocab_size": 262,
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_size": 256,
+    "do_center_crop": true,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "PerceiverFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 224
+   }
+  },
+  "deepmind/vision-perceiver-fourier": {
+   "revision": "e7928723d2aa76ec633c3e6701e5a2b67280037e",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin"
+   ],
+   "config": {
+    "architectures": [
+     "PerceiverForImageClassificationFourier"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "audio_samples_per_frame": 1920,
+    "cross_attention_shape_for_attention": "kv",
+    "cross_attention_widening_factor": 1,
+    "d_latents": 1024,
+    "d_model": 261,
+    "hidden_act": "gelu",
+    "image_size": 56,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-12,
+    "max_position_embeddings": 2048,
+    "model_type": "perceiver",
+    "num_blocks": 8,
+    "num_cross_attention_heads": 1,
+    "num_frames": 16,
+    "num_latents": 512,
+    "num_self_attends_per_block": 6,
+    "num_self_attention_heads": 8,
+    "output_shape": [
+     1,
+     16,
+     224,
+     224
+    ],
+    "qk_channels": null,
+    "samples_per_patch": 16,
+    "self_attention_widening_factor": 1,
+    "torch_dtype": "float32",
+    "train_size": [
+     368,
+     496
+    ],
+    "transformers_version": "4.12.0.dev0",
+    "use_query_residual": true,
+    "v_channels": null,
+    "vocab_size": 262,
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_size": 256,
+    "do_center_crop": true,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "PerceiverFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 224
+   }
+  },
+  "deepmind/vision-perceiver-learned": {
+   "revision": "6e8c9eee0f07cb195fa7c06cf5da8553dc45c7ad",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin"
+   ],
+   "config": {
+    "architectures": [
+     "PerceiverForImageClassificationLearned"
+    ],
+    "attention_probs_dropout_prob": 0.1,
+    "audio_samples_per_frame": 1920,
+    "cross_attention_shape_for_attention": "kv",
+    "cross_attention_widening_factor": 1,
+    "d_latents": 1024,
+    "d_model": 512,
+    "hidden_act": "gelu",
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-12,
+    "max_position_embeddings": 2048,
+    "model_type": "perceiver",
+    "num_blocks": 8,
+    "num_cross_attention_heads": 1,
+    "num_frames": 16,
+    "num_latents": 512,
+    "num_self_attends_per_block": 6,
+    "num_self_attention_heads": 8,
+    "output_shape": [
+     1,
+     16,
+     224,
+     224
+    ],
+    "qk_channels": null,
+    "samples_per_patch": 16,
+    "self_attention_widening_factor": 1,
+    "torch_dtype": "float32",
+    "train_size": [
+     368,
+     496
+    ],
+    "transformers_version": "4.12.0.dev0",
+    "use_query_residual": true,
+    "v_channels": null,
+    "vocab_size": 262,
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_size": 256,
+    "do_center_crop": true,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "PerceiverFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 224
+   }
+  },
+  "microsoft/cvt-13": {
+   "revision": "84e365a5f6a5ca987486abb25f3d8e5265cdc44d",
+   "weight_format": "safetensors",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "model.safetensors",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "CvtForImageClassification"
+    ],
+    "attention_drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cls_token": [
+     false,
+     false,
+     true
+    ],
+    "depth": [
+     1,
+     2,
+     10
+    ],
+    "drop_path_rate": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "embed_dim": [
+     64,
+     192,
+     384
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "kernel_qkv": [
+     3,
+     3,
+     3
+    ],
+    "layer_norm_eps": 1e-12,
+    "mlp_ratio": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "model_type": "cvt",
+    "num_channels": 3,
+    "num_heads": [
+     1,
+     3,
+     6
+    ],
+    "num_stages": 3,
+    "padding_kv": [
+     1,
+     1,
+     1
+    ],
+    "padding_q": [
+     1,
+     1,
+     1
+    ],
+    "patch_padding": [
+     2,
+     1,
+     1
+    ],
+    "patch_sizes": [
+     7,
+     3,
+     3
+    ],
+    "patch_stride": [
+     4,
+     2,
+     2
+    ],
+    "pos_embed": [
+     false,
+     false,
+     false
+    ],
+    "qkv_bias": [
+     true,
+     true,
+     true
+    ],
+    "qkv_projection_method": [
+     "dw_bn",
+     "dw_bn",
+     "dw_bn"
+    ],
+    "stride_kv": [
+     2,
+     2,
+     2
+    ],
+    "stride_q": [
+     1,
+     1,
+     1
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.18.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_pct": 0.875,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "ConvNextFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 224
+   }
+  },
+  "microsoft/cvt-13-384": {
+   "revision": "a14331452cabd82f5ba2f8efa77011b78b093f21",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "CvtForImageClassification"
+    ],
+    "attention_drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cls_token": [
+     false,
+     false,
+     true
+    ],
+    "depth": [
+     1,
+     2,
+     10
+    ],
+    "drop_path_rate": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "embed_dim": [
+     64,
+     192,
+     384
+    ],
+    "image_size": 384,
+    "initializer_range": 0.02,
+    "kernel_qkv": [
+     3,
+     3,
+     3
+    ],
+    "layer_norm_eps": 1e-12,
+    "mlp_ratio": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "model_type": "cvt",
+    "num_channels": 3,
+    "num_heads": [
+     1,
+     3,
+     6
+    ],
+    "num_stages": 3,
+    "padding_kv": [
+     1,
+     1,
+     1
+    ],
+    "padding_q": [
+     1,
+     1,
+     1
+    ],
+    "patch_padding": [
+     2,
+     1,
+     1
+    ],
+    "patch_sizes": [
+     7,
+     3,
+     3
+    ],
+    "patch_stride": [
+     4,
+     2,
+     2
+    ],
+    "pos_embed": [
+     false,
+     false,
+     false
+    ],
+    "qkv_bias": [
+     true,
+     true,
+     true
+    ],
+    "qkv_projection_method": [
+     "dw_bn",
+     "dw_bn",
+     "dw_bn"
+    ],
+    "stride_kv": [
+     2,
+     2,
+     2
+    ],
+    "stride_q": [
+     1,
+     1,
+     1
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.18.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_pct": 0.875,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "ConvNextFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 384
+   }
+  },
+  "microsoft/cvt-21": {
+   "revision": "3359f9b67dd97b70b474dca14c2418cb25f574a3",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "CvtForImageClassification"
+    ],
+    "attention_drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cls_token": [
+     false,
+     false,
+     true
+    ],
+    "depth": [
+     1,
+     4,
+     16
+    ],
+    "drop_path_rate": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "embed_dim": [
+     64,
+     192,
+     384
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "kernel_qkv": [
+     3,
+     3,
+     3
+    ],
+    "layer_norm_eps": 1e-12,
+    "mlp_ratio": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "model_type": "cvt",
+    "num_channels": 3,
+    "num_heads": [
+     1,
+     3,
+     6
+    ],
+    "num_stages": 3,
+    "padding_kv": [
+     1,
+     1,
+     1
+    ],
+    "padding_q": [
+     1,
+     1,
+     1
+    ],
+    "patch_padding": [
+     2,
+     1,
+     1
+    ],
+    "patch_sizes": [
+     7,
+     3,
+     3
+    ],
+    "patch_stride": [
+     4,
+     2,
+     2
+    ],
+    "pos_embed": [
+     false,
+     false,
+     false
+    ],
+    "qkv_bias": [
+     true,
+     true,
+     true
+    ],
+    "qkv_projection_method": [
+     "dw_bn",
+     "dw_bn",
+     "dw_bn"
+    ],
+    "stride_kv": [
+     2,
+     2,
+     2
+    ],
+    "stride_q": [
+     1,
+     1,
+     1
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.18.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_pct": 0.875,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "ConvNextFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 224
+   }
+  },
+  "microsoft/cvt-21-384": {
+   "revision": "0611e33636abce0999297c48a825c70818343db7",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "CvtForImageClassification"
+    ],
+    "attention_drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "cls_token": [
+     false,
+     false,
+     true
+    ],
+    "depth": [
+     1,
+     4,
+     16
+    ],
+    "drop_path_rate": [
+     0.0,
+     0.0,
+     0.1
+    ],
+    "drop_rate": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "embed_dim": [
+     64,
+     192,
+     384
+    ],
+    "image_size": 384,
+    "initializer_range": 0.02,
+    "kernel_qkv": [
+     3,
+     3,
+     3
+    ],
+    "layer_norm_eps": 1e-12,
+    "mlp_ratio": [
+     4.0,
+     4.0,
+     4.0
+    ],
+    "model_type": "cvt",
+    "num_channels": 3,
+    "num_heads": [
+     1,
+     3,
+     6
+    ],
+    "num_stages": 3,
+    "padding_kv": [
+     1,
+     1,
+     1
+    ],
+    "padding_q": [
+     1,
+     1,
+     1
+    ],
+    "patch_padding": [
+     2,
+     1,
+     1
+    ],
+    "patch_sizes": [
+     7,
+     3,
+     3
+    ],
+    "patch_stride": [
+     4,
+     2,
+     2
+    ],
+    "pos_embed": [
+     false,
+     false,
+     false
+    ],
+    "qkv_bias": [
+     true,
+     true,
+     true
+    ],
+    "qkv_projection_method": [
+     "dw_bn",
+     "dw_bn",
+     "dw_bn"
+    ],
+    "stride_kv": [
+     2,
+     2,
+     2
+    ],
+    "stride_q": [
+     1,
+     1,
+     1
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.18.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "crop_pct": 0.875,
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "ConvNextFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "resample": 3,
+    "size": 384
+   }
+  },
+  "nvidia/mit-b0": {
+   "revision": "80983a413c30d36a39c20203974ae7807835e2b4",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "SegformerForImageClassification"
+    ],
+    "attention_probs_dropout_prob": 0.0,
+    "classifier_dropout_prob": 0.1,
+    "decoder_hidden_size": 256,
+    "depths": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "downsampling_rates": [
+     1,
+     4,
+     8,
+     16
+    ],
+    "drop_path_rate": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.0,
+    "hidden_sizes": [
+     32,
+     64,
+     160,
+     256
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-06,
+    "mlp_ratios": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "model_type": "segformer",
+    "num_attention_heads": [
+     1,
+     2,
+     5,
+     8
+    ],
+    "num_channels": 3,
+    "num_encoder_blocks": 4,
+    "patch_sizes": [
+     7,
+     3,
+     3,
+     3
+    ],
+    "sr_ratios": [
+     8,
+     4,
+     2,
+     1
+    ],
+    "strides": [
+     4,
+     2,
+     2,
+     2
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.12.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "SegformerFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "reduce_labels": false,
+    "resample": 2,
+    "size": 512
+   }
+  },
+  "nvidia/mit-b1": {
+   "revision": "13ddceec4e8bdf401e7cd7acf5aebc526222518c",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "SegformerForImageClassification"
+    ],
+    "attention_probs_dropout_prob": 0.0,
+    "classifier_dropout_prob": 0.1,
+    "decoder_hidden_size": 256,
+    "depths": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "downsampling_rates": [
+     1,
+     4,
+     8,
+     16
+    ],
+    "drop_path_rate": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.0,
+    "hidden_sizes": [
+     64,
+     128,
+     320,
+     512
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-06,
+    "mlp_ratios": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "model_type": "segformer",
+    "num_attention_heads": [
+     1,
+     2,
+     5,
+     8
+    ],
+    "num_channels": 3,
+    "num_encoder_blocks": 4,
+    "patch_sizes": [
+     7,
+     3,
+     3,
+     3
+    ],
+    "sr_ratios": [
+     8,
+     4,
+     2,
+     1
+    ],
+    "strides": [
+     4,
+     2,
+     2,
+     2
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.12.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "SegformerFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "reduce_labels": false,
+    "resample": 2,
+    "size": 512
+   }
+  },
+  "nvidia/mit-b2": {
+   "revision": "3bb39e8739149c3777d0325349b2a6c32c6413db",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "SegformerForImageClassification"
+    ],
+    "attention_probs_dropout_prob": 0.0,
+    "classifier_dropout_prob": 0.1,
+    "decoder_hidden_size": 768,
+    "depths": [
+     3,
+     4,
+     6,
+     3
+    ],
+    "downsampling_rates": [
+     1,
+     4,
+     8,
+     16
+    ],
+    "drop_path_rate": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.0,
+    "hidden_sizes": [
+     64,
+     128,
+     320,
+     512
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-06,
+    "mlp_ratios": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "model_type": "segformer",
+    "num_attention_heads": [
+     1,
+     2,
+     5,
+     8
+    ],
+    "num_channels": 3,
+    "num_encoder_blocks": 4,
+    "patch_sizes": [
+     7,
+     3,
+     3,
+     3
+    ],
+    "sr_ratios": [
+     8,
+     4,
+     2,
+     1
+    ],
+    "strides": [
+     4,
+     2,
+     2,
+     2
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.12.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "SegformerFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "reduce_labels": false,
+    "resample": 2,
+    "size": 512
+   }
+  },
+  "nvidia/mit-b3": {
+   "revision": "0e0522cf0515903a0d35abc5adc9df78a25fde7c",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "SegformerForImageClassification"
+    ],
+    "attention_probs_dropout_prob": 0.0,
+    "classifier_dropout_prob": 0.1,
+    "decoder_hidden_size": 768,
+    "depths": [
+     3,
+     4,
+     18,
+     3
+    ],
+    "downsampling_rates": [
+     1,
+     4,
+     8,
+     16
+    ],
+    "drop_path_rate": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.0,
+    "hidden_sizes": [
+     64,
+     128,
+     320,
+     512
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-06,
+    "mlp_ratios": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "model_type": "segformer",
+    "num_attention_heads": [
+     1,
+     2,
+     5,
+     8
+    ],
+    "num_channels": 3,
+    "num_encoder_blocks": 4,
+    "patch_sizes": [
+     7,
+     3,
+     3,
+     3
+    ],
+    "sr_ratios": [
+     8,
+     4,
+     2,
+     1
+    ],
+    "strides": [
+     4,
+     2,
+     2,
+     2
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.12.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "SegformerFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "reduce_labels": false,
+    "resample": 2,
+    "size": 512
+   }
+  },
+  "nvidia/mit-b4": {
+   "revision": "3844ddaa13d9ce98816bacb904688a5284f164af",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "SegformerForImageClassification"
+    ],
+    "attention_probs_dropout_prob": 0.0,
+    "classifier_dropout_prob": 0.1,
+    "decoder_hidden_size": 768,
+    "depths": [
+     3,
+     8,
+     27,
+     3
+    ],
+    "downsampling_rates": [
+     1,
+     4,
+     8,
+     16
+    ],
+    "drop_path_rate": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.0,
+    "hidden_sizes": [
+     64,
+     128,
+     320,
+     512
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-06,
+    "mlp_ratios": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "model_type": "segformer",
+    "num_attention_heads": [
+     1,
+     2,
+     5,
+     8
+    ],
+    "num_channels": 3,
+    "num_encoder_blocks": 4,
+    "patch_sizes": [
+     7,
+     3,
+     3,
+     3
+    ],
+    "sr_ratios": [
+     8,
+     4,
+     2,
+     1
+    ],
+    "strides": [
+     4,
+     2,
+     2,
+     2
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.12.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "SegformerFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "reduce_labels": false,
+    "resample": 2,
+    "size": 512
+   }
+  },
+  "nvidia/mit-b5": {
+   "revision": "40357155205b036cf11b61f132d53d2f8861f170",
+   "weight_format": "bin",
+   "files": [
+    ".gitattributes",
+    "README.md",
+    "config.json",
+    "preprocessor_config.json",
+    "pytorch_model.bin",
+    "tf_model.h5"
+   ],
+   "config": {
+    "architectures": [
+     "SegformerForImageClassification"
+    ],
+    "attention_probs_dropout_prob": 0.0,
+    "classifier_dropout_prob": 0.1,
+    "decoder_hidden_size": 768,
+    "depths": [
+     3,
+     6,
+     40,
+     3
+    ],
+    "downsampling_rates": [
+     1,
+     4,
+     8,
+     16
+    ],
+    "drop_path_rate": 0.1,
+    "hidden_act": "gelu",
+    "hidden_dropout_prob": 0.0,
+    "hidden_sizes": [
+     64,
+     128,
+     320,
+     512
+    ],
+    "image_size": 224,
+    "initializer_range": 0.02,
+    "layer_norm_eps": 1e-06,
+    "mlp_ratios": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "model_type": "segformer",
+    "num_attention_heads": [
+     1,
+     2,
+     5,
+     8
+    ],
+    "num_channels": 3,
+    "num_encoder_blocks": 4,
+    "patch_sizes": [
+     7,
+     3,
+     3,
+     3
+    ],
+    "sr_ratios": [
+     8,
+     4,
+     2,
+     1
+    ],
+    "strides": [
+     4,
+     2,
+     2,
+     2
+    ],
+    "torch_dtype": "float32",
+    "transformers_version": "4.12.0.dev0",
+    "num_labels": 1000
+   },
+   "preprocessor": {
+    "do_normalize": true,
+    "do_resize": true,
+    "feature_extractor_type": "SegformerFeatureExtractor",
+    "image_mean": [
+     0.485,
+     0.456,
+     0.406
+    ],
+    "image_std": [
+     0.229,
+     0.224,
+     0.225
+    ],
+    "reduce_labels": false,
+    "resample": 2,
+    "size": 512
+   }
+  }
+ }
+}
