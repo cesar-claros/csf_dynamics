@@ -50,7 +50,9 @@ The protocol, with the gates and the decision rule, is in `../documentation/imag
 | `dynamics/heads.py` | Amendment A18, part 2: a classifier that is equal to one linear layer (a 1 by 1 convolution on a pooled feature, or the weighted sum of several linear layers), with the head check. |
 | `dynamics/zoo_pool3.py` | Amendment A18, part 2: one loader for each library of the third pool (timm, Hugging Face `transformers`, OpenMMLab `mmpretrain`), the preprocessing of each weight, and the check of the list with random or real weights. |
 | `dynamics/zoo_pool3_list.py`, `dynamics/zoo_pool3_tags.py`, `dynamics/zoo_pool3_facts.json` | Amendment A18, part 2: make the frozen list of the third pool, with the documentation facts of each weight (local, once, in an environment with the three libraries). |
+| `dynamics/zoo_pool4_list.py`, `dynamics/zoo_pool4_tags.py`, `dynamics/zoo_pool4_recipes.json` | Amendment A19: the list of the new population (timm weights trained with more than the ImageNet-1k labels), its kinds by the name of the weight, the rule for a second head for distillation, and the documented recipe of each weight |
 | `dynamics/analyze_l.py` | Amendment A18, part 2: freezes the choices that are fitted on the 215 models of amendments A16 and A17 and the file of a second learner (TabPFN-3.5), reads the gates of a pilot, writes the tables for the fit of the second learner, and tests every frozen choice on the third pool with no new fit (local). |
+| `dynamics/analyze_m.py` | Amendment A19: the frozen rule with TabPFN of amendment A18 against eight simple choices on the new population (`gates`, `export-tab`, `test`). Nothing is fitted for the outcome |
 | `dynamics/analyze_s.py` | Amendment A15: fits and freezes a rule on runs of several ID sets and a choice from the recipe alone, and tests them on new class sets with the class set as the unit (local). |
 | `dynamics/analyze_tabrule.py` | Learner swap for the selection rule: writes the tables of every fit of four earlier reads for another learner, and reads the predictions of that learner against the ridge rule (local). The learner runs in `csf_dynamics_tabpfn`. |
 | `dynamics/build_class_sets.py` | Amendment A14: draws the four new ID class sets (local, once) and builds their folders from the 100-class folder, with gate D (HPC). |
@@ -861,6 +863,68 @@ python -m dynamics.zoo_pool3_list freeze --results-file dyn_results/timm_meta/re
 
 ```bash
 uv run python -m dynamics.analyze_l freeze --results-root dyn_results
+```
+
+### Amendment A19: the rule with TabPFN against the simple choices, on a new population (timm weights, no training)
+
+Protocol: `../documentation/new_population_tabpfn_rule_amendment_2026-12-02.md` (the section "Final design"). The population is public timm weights with 1,000 ImageNet classes that were trained with more than the ImageNet-1k labels from a random start (distillation, image-text pretraining, weak or semi-supervised data, more ImageNet classes, self-supervised pretraining). The lists of amendments A16, A17, and A18 excluded these weights. Nothing is fitted: the rule under test is the rule with TabPFN-3.5 of amendment A18 (`dynamics/frozen/stage_l_tabrule.json`), and the eight simple choices are frozen in `dynamics/frozen/stage_l_rules.json` or need no fit. The outcome letter is B+ (the rule holds and is below each simple choice), B0 (it holds only), or BF (it does not hold).
+
+**1. The check of the list, with no data.** The list `dynamics/frozen/a19_models.json` has the format of the third pool, so the check of amendment A18 reads it. The second command downloads the weights:
+
+```bash
+python -m dynamics.zoo_pool3 --weights random --list-file dynamics/frozen/a19_models.json
+```
+
+```bash
+python -m dynamics.zoo_pool3 --weights real --list-file dynamics/frozen/a19_models.json > dyn_m_check.log 2>&1
+```
+
+**2. The pilot: four models** (for the transformers and for the convolutional models, the first model of the list and the largest one). Each model runs twice: with full precision (`$DYN_ROOT/zoo_pool4_full`, the outcome) and with mixed precision (`$DYN_ROOT/zoo_pool4_mixed`):
+
+```bash
+nohup python -m dynamics.zoo --list a19 --models pilot --imagenet-dir $IMAGENET1K_DIR --textures-dir $TEXTURES_DIR --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --out-root $DYN_ROOT > dyn_m_pilot.log 2>&1 &
+```
+
+The pilot gives gates and times only. This step reads no regret:
+
+```bash
+uv run python -m dynamics.analyze_m gates --results-root dyn_results
+```
+
+**3. All models.** The models of the pilot are not repeated:
+
+```bash
+nohup python -m dynamics.zoo --list a19 --models all --imagenet-dir $IMAGENET1K_DIR --textures-dir $TEXTURES_DIR --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --out-root $DYN_ROOT > dyn_m.log 2>&1 &
+```
+
+```bash
+cd "$DYN_ROOT" && tar czf dyn_zoo_pool4.tgz zoo_pool4_full zoo_pool4_mixed
+```
+
+**4. The second learner, before the analysis.** After `tar xzf dyn_zoo_pool4.tgz -C dyn_results`. The result files of amendments A16 and A17 must be in `dyn_results/zoo` and `dyn_results/zoo_timm`. The step writes `dynamics/outputs/rule_tables_pool4.npz` with three sets of tables: `L` (the frozen fit and the models that pass the gates), `W` (the same, with the models that fail gate W only kept in), and `X` (one fit for each lineage left out, on the 215 models and the other lineages of this pool). Set `X` holds targets of models of this pool as fit rows. The step computes and prints no regret:
+
+```bash
+uv run python -m dynamics.analyze_m export-tab --results-root dyn_results
+```
+
+Copy the tables to the HPC, and fit there with the TabPFN image and the repository `csf_dynamics_tabpfn` (commit `4283470`). There is one fit for each lineage and two more, for each learner and seed:
+
+```bash
+nohup python -m dynamics.fit_tables --tables rule_tables_pool4.npz --out rule_predictions_pool4.npz --learners tabpfn_v3.5 tabpfn_v2.5 forest ridge --seeds 0 1 2 3 4 > dyn_fit_pool4.log 2>&1 &
+```
+
+**5. The analysis, local,** with the predictions in `dynamics/outputs`. The analysis stops with no predictions, so that the choices of the second learner exist before a target is read:
+
+```bash
+uv run python -m dynamics.analyze_m test --results-root dyn_results --tab-predictions dynamics/outputs/rule_predictions_pool4.npz
+```
+
+If the evaluation of a model failed, add `--allow-missing` (in `export-tab` and in `test`): the model then counts as a model that leaves.
+
+**The list is made once, local,** in an environment with timm 1.0.31 and the results file of that version. `draw` prints the list and writes nothing. No weight is downloaded:
+
+```bash
+python -m dynamics.zoo_pool4_list freeze --results-file dyn_results/timm_meta/results-imagenet-v1.0.31.csv
 ```
 
 ### Stage H: 100 classes

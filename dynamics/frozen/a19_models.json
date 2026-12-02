@@ -1,0 +1,4277 @@
+{
+ "amendment": "A19",
+ "versions": {
+  "timm": "1.0.31",
+  "transformers": "5.24.1",
+  "mmpretrain": "1.2.0",
+  "mmengine": "0.10.7",
+  "mmcv": "2.2.0"
+ },
+ "results_file": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+ "results_sha256": "30972bf7c7ab451bbd4480ec6116b13d0a84441c57bbc946896fd312264acfcd",
+ "seed": 19,
+ "per_cell": 2,
+ "max_params_m": 350.0,
+ "kinds": [
+  "distillation",
+  "image_text",
+  "weak",
+  "more_classes",
+  "self_supervised"
+ ],
+ "pilot": [
+  "cait_m36_384.fb_dist_in1k",
+  "vit_large_r50_s32_384.augreg_in21k_ft_in1k",
+  "convnext_base.clip_laiona_augreg_ft_in1k_384",
+  "regnety_640.seer_ft_in1k"
+ ],
+ "models": [
+  {
+   "id": "cait_m36_384.fb_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "cait_m36_384.fb_dist_in1k",
+   "architecture": "cait_m36_384",
+   "tag": "fb_dist_in1k",
+   "family": "cait",
+   "lineage": "cait",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 86.06,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 271.22,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.17239",
+   "recipe_evidence": "Release-level. CaiT paper, section 4: minimal changes to the DeiT training scheme; distilled models use a RegNetY-16GF teacher with hard distillation. DeiT paper Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0 for the DeiT recipe."
+  },
+  {
+   "id": "cait_xxs24_224.fb_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "cait_xxs24_224.fb_dist_in1k",
+   "architecture": "cait_xxs24_224",
+   "tag": "fb_dist_in1k",
+   "family": "cait",
+   "lineage": "cait",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 78.4,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 192,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 11.96,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.17239",
+   "recipe_evidence": "Release-level. CaiT paper, section 4: minimal changes to the DeiT training scheme; distilled models use a RegNetY-16GF teacher with hard distillation. DeiT paper Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0 for the DeiT recipe."
+  },
+  {
+   "id": "convnext_base.clip_laiona_augreg_ft_in1k_384",
+   "library": "timm",
+   "source": "E",
+   "model": "convnext_base.clip_laiona_augreg_ft_in1k_384",
+   "architecture": "convnext_base",
+   "tag": "clip_laiona_augreg_ft_in1k_384",
+   "family": "convnext",
+   "lineage": "convnext",
+   "kind": "image_text",
+   "lineage_in_fit": true,
+   "acc1": 86.49,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+   ],
+   "std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 88.59,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384",
+   "recipe_evidence": "Cards (both read): OpenCLIP image tower pretrained on LAION, fine-tuned on ImageNet-1k in timm by Ross Wightman; the fine-tune hyper-parameters are not published on the card or in the hub repository. CLIP pretraining itself has no class labels."
+  },
+  {
+   "id": "convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384",
+   "library": "timm",
+   "source": "E",
+   "model": "convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384",
+   "architecture": "convnext_large_mlp",
+   "tag": "clip_laion2b_augreg_ft_in1k_384",
+   "family": "convnext",
+   "lineage": "convnext",
+   "kind": "image_text",
+   "lineage_in_fit": true,
+   "acc1": 87.89,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+   ],
+   "std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1536,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 200.13,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384",
+   "recipe_evidence": "Cards (both read): OpenCLIP image tower pretrained on LAION, fine-tuned on ImageNet-1k in timm by Ross Wightman; the fine-tune hyper-parameters are not published on the card or in the hub repository. CLIP pretraining itself has no class labels."
+  },
+  {
+   "id": "convnextv2_tiny.fcmae_ft_in22k_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "convnextv2_tiny.fcmae_ft_in22k_in1k",
+   "architecture": "convnextv2_tiny",
+   "tag": "fcmae_ft_in22k_in1k",
+   "family": "convnext",
+   "lineage": "convnext",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 84.428,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 28.64,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2301.00808",
+   "recipe_evidence": "Weight-specific. ConvNeXt V2 paper Table 12 (IN-22K intermediate fine-tuning, N/T included): label smoothing 0.1, mixup 0.8, CutMix 1.0; Table 13 (IN-1K fine-tuning after IN-22K): label smoothing 0.1, no mixup or CutMix. Also self-supervised (FCMAE) pretraining before the IN-22K stage."
+  },
+  {
+   "id": "convnext_nano.r384_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "convnext_nano.r384_in12k_ft_in1k",
+   "architecture": "convnext_nano",
+   "tag": "r384_in12k_ft_in1k",
+   "family": "convnext",
+   "lineage": "convnext",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 83.334,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 640,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 15.59,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/convnext_nano.r384_in12k_ft_in1k",
+   "recipe_evidence": "Card: pretrained in timm on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman; no recipe or config published."
+  },
+  {
+   "id": "convnextv2_large.fcmae_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "convnextv2_large.fcmae_ft_in1k",
+   "architecture": "convnextv2_large",
+   "tag": "fcmae_ft_in1k",
+   "family": "convnext",
+   "lineage": "convnext",
+   "kind": "self_supervised",
+   "lineage_in_fit": true,
+   "acc1": 86.132,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1536,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 197.96,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2301.00808",
+   "recipe_evidence": "Weight-specific. ConvNeXt V2 paper Table 11 (end-to-end IN-1K fine-tuning for Base and Large after FCMAE pretraining): label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "convnextv2_base.fcmae_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "convnextv2_base.fcmae_ft_in1k",
+   "architecture": "convnextv2_base",
+   "tag": "fcmae_ft_in1k",
+   "family": "convnext",
+   "lineage": "convnext",
+   "kind": "self_supervised",
+   "lineage_in_fit": true,
+   "acc1": 85.49,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 88.72,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2301.00808",
+   "recipe_evidence": "Weight-specific. ConvNeXt V2 paper Table 11 (end-to-end IN-1K fine-tuning for Base and Large after FCMAE pretraining): label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "edgenext_base.in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "edgenext_base.in21k_ft_in1k",
+   "architecture": "edgenext_base",
+   "tag": "in21k_ft_in1k",
+   "family": "edgenext",
+   "lineage": "edgenext",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 84.076,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    320
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 320,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 584,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 18.51,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2206.10589",
+   "recipe_evidence": "Release-level via a cited recipe. EdgeNeXt paper section 4: 'we strictly follow the training recipes of [ConvNeXt] for ImageNet-21K-P pretraining'; ConvNeXt paper Table 5 (ImageNet-22K pretraining) lists mixup 0.8, CutMix 1.0, label smoothing 0.1. The ImageNet-1k fine-tune augmentation is not stated."
+  },
+  {
+   "id": "efficientformer_l3.snap_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "efficientformer_l3.snap_dist_in1k",
+   "architecture": "efficientformer_l3",
+   "tag": "snap_dist_in1k",
+   "family": "efficientformer",
+   "lineage": "efficientformer",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 82.562,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 31.41,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2206.01191",
+   "recipe_evidence": "Release-level. EfficientFormer paper section 5: 'We follow the training recipe from DeiT', teacher RegNetY-16GF. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "efficientformer_l7.snap_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "efficientformer_l7.snap_dist_in1k",
+   "architecture": "efficientformer_l7",
+   "tag": "snap_dist_in1k",
+   "family": "efficientformer",
+   "lineage": "efficientformer",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 83.396,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1536,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 82.23,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2206.01191",
+   "recipe_evidence": "Release-level. EfficientFormer paper section 5: 'We follow the training recipe from DeiT', teacher RegNetY-16GF. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "efficientformerv2_s0.snap_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "efficientformerv2_s0.snap_dist_in1k",
+   "architecture": "efficientformerv2_s0",
+   "tag": "snap_dist_in1k",
+   "family": "efficientformer_v2",
+   "lineage": "efficientformer_v2",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 76.102,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 352,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 3.6,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2212.08059",
+   "recipe_evidence": "Release-level. EfficientFormerV2 paper hyper-parameter table: label smooth 0.1, mixup 0.8, CutMix 1.0; RegNetY-16GF teacher with hard distillation as in DeiT."
+  },
+  {
+   "id": "efficientformerv2_s1.snap_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "efficientformerv2_s1.snap_dist_in1k",
+   "architecture": "efficientformerv2_s1",
+   "tag": "snap_dist_in1k",
+   "family": "efficientformer_v2",
+   "lineage": "efficientformer_v2",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 79.684,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 448,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 6.19,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2212.08059",
+   "recipe_evidence": "Release-level. EfficientFormerV2 paper hyper-parameter table: label smooth 0.1, mixup 0.8, CutMix 1.0; RegNetY-16GF teacher with hard distillation as in DeiT."
+  },
+  {
+   "id": "tf_efficientnet_b4.ns_jft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tf_efficientnet_b4.ns_jft_in1k",
+   "architecture": "tf_efficientnet_b4",
+   "tag": "ns_jft_in1k",
+   "family": "efficientnet",
+   "lineage": "efficientnet",
+   "kind": "weak",
+   "lineage_in_fit": true,
+   "acc1": 85.156,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    380
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 380,
+    "crop_pct": 0.922,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1792,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 19.34,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/google-research/noisystudent",
+   "recipe_evidence": "Release-level, from the official Noisy Student code: main.py applies label_smoothing (default 0.1) to the labeled loss and has no mixup or CutMix option; train.sh lists B3/B4 settings without such flags. Paper noise = RandAugment, dropout, stochastic depth. JFT-300M pseudo-labels."
+  },
+  {
+   "id": "tf_efficientnet_b3.ns_jft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tf_efficientnet_b3.ns_jft_in1k",
+   "architecture": "tf_efficientnet_b3",
+   "tag": "ns_jft_in1k",
+   "family": "efficientnet",
+   "lineage": "efficientnet",
+   "kind": "weak",
+   "lineage_in_fit": true,
+   "acc1": 84.054,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    300
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 300,
+    "crop_pct": 0.904,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1536,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 12.23,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/google-research/noisystudent",
+   "recipe_evidence": "Release-level, from the official Noisy Student code: main.py applies label_smoothing (default 0.1) to the labeled loss and has no mixup or CutMix option; train.sh lists B3/B4 settings without such flags. Paper noise = RandAugment, dropout, stochastic depth. JFT-300M pseudo-labels."
+  },
+  {
+   "id": "tf_efficientnetv2_b3.in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tf_efficientnetv2_b3.in21k_ft_in1k",
+   "architecture": "tf_efficientnetv2_b3",
+   "tag": "in21k_ft_in1k",
+   "family": "efficientnet",
+   "lineage": "efficientnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 82.634,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    300
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 300,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1536,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 14.36,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/google/automl/blob/master/efficientnetv2/datasets.py",
+   "recipe_evidence": "Official EfficientNetV2 configs: ImageNet21k pretraining config sets mixup_alpha 0, cutmix_alpha 0, label_smoothing 0.0; ImagenetFt fine-tune config sets mixup 0, CutMix 0, label_smoothing 0.1. Covers all models (B3 and S) of the release."
+  },
+  {
+   "id": "tf_efficientnetv2_s.in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tf_efficientnetv2_s.in21k_ft_in1k",
+   "architecture": "tf_efficientnetv2_s",
+   "tag": "in21k_ft_in1k",
+   "family": "efficientnet",
+   "lineage": "efficientnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 84.332,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1280,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 21.46,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://github.com/google/automl/blob/master/efficientnetv2/datasets.py",
+   "recipe_evidence": "Official EfficientNetV2 configs: ImageNet21k pretraining config sets mixup_alpha 0, cutmix_alpha 0, label_smoothing 0.0; ImagenetFt fine-tune config sets mixup 0, CutMix 0, label_smoothing 0.1. Covers all models (B3 and S) of the release."
+  },
+  {
+   "id": "fastvit_t8.apple_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "fastvit_t8.apple_dist_in1k",
+   "architecture": "fastvit_t8",
+   "tag": "apple_dist_in1k",
+   "family": "fastvit",
+   "lineage": "fastvit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 77.17,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    256
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 256,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 4.03,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2303.14189",
+   "recipe_evidence": "Release-level. FastViT paper Table 15: mixup 0.8, CutMix 1.0, label smoothing 0.1; distillation runs use RegNetY-16GF teacher (hard distillation) with the same hyper-parameters."
+  },
+  {
+   "id": "fastvit_t12.apple_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "fastvit_t12.apple_dist_in1k",
+   "architecture": "fastvit_t12",
+   "tag": "apple_dist_in1k",
+   "family": "fastvit",
+   "lineage": "fastvit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 80.364,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    256
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 256,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 7.55,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2303.14189",
+   "recipe_evidence": "Release-level. FastViT paper Table 15: mixup 0.8, CutMix 1.0, label smoothing 0.1; distillation runs use RegNetY-16GF teacher (hard distillation) with the same hyper-parameters."
+  },
+  {
+   "id": "hgnetv2_b5.ssld_stage1_in22k_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hgnetv2_b5.ssld_stage1_in22k_in1k",
+   "architecture": "hgnetv2_b5",
+   "tag": "ssld_stage1_in22k_in1k",
+   "family": "hgnet",
+   "lineage": "hgnet",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 84.93,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 39.57,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://github.com/PaddlePaddle/PaddleClas/blob/develop/docs/zh_CN/models/ImageNet1k/PP-HGNetV2.md",
+   "recipe_evidence": "PaddleClas PP-HGNetV2 doc: stage-1 weights are SSLD distillation on ImageNet-1k plus mined ImageNet-22k data, stage-2 is SSLD distillation fine-tuning on ImageNet-1k (extra data also applies). SSLD configs are published only for B4, not for B5 or B6, so the augmentation and smoothing of these weights are not documented."
+  },
+  {
+   "id": "hgnetv2_b6.ssld_stage2_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hgnetv2_b6.ssld_stage2_ft_in1k",
+   "architecture": "hgnetv2_b6",
+   "tag": "ssld_stage2_ft_in1k",
+   "family": "hgnet",
+   "lineage": "hgnet",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 86.38,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 75.26,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://github.com/PaddlePaddle/PaddleClas/blob/develop/docs/zh_CN/models/ImageNet1k/PP-HGNetV2.md",
+   "recipe_evidence": "PaddleClas PP-HGNetV2 doc: stage-1 weights are SSLD distillation on ImageNet-1k plus mined ImageNet-22k data, stage-2 is SSLD distillation fine-tuning on ImageNet-1k (extra data also applies). SSLD configs are published only for B4, not for B5 or B6, so the augmentation and smoothing of these weights are not documented."
+  },
+  {
+   "id": "hiera_small_abswin_256.sbb2_e200_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hiera_small_abswin_256.sbb2_e200_in12k_ft_in1k",
+   "architecture": "hiera_small_abswin_256",
+   "tag": "sbb2_e200_in12k_ft_in1k",
+   "family": "hiera",
+   "lineage": "hiera",
+   "kind": "more_classes",
+   "lineage_in_fit": false,
+   "acc1": 84.912,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    256
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 256,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 34.36,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/hiera_small_abswin_256.sbb2_e200_in12k_ft_in1k",
+   "recipe_evidence": "Card: ImageNet-12k pretrain and ImageNet-1k fine-tune by Ross Wightman with the 'Searching for better ViT baselines' recipe; no hyper-parameter file in this hub repository (some sbb ViT repositories have one, this one does not)."
+  },
+  {
+   "id": "hiera_base_plus_224.mae_in1k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hiera_base_plus_224.mae_in1k_ft_in1k",
+   "architecture": "hiera_base_plus_224",
+   "tag": "mae_in1k_ft_in1k",
+   "family": "hiera",
+   "lineage": "hiera",
+   "kind": "self_supervised",
+   "lineage_in_fit": false,
+   "acc1": 85.136,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 896,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 69.9,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2306.00989",
+   "recipe_evidence": "Weight-specific (B and B+ named). Hiera paper Table 14b (ImageNet-1K fine-tuning after MAE pretraining): mixup 0.8, CutMix 1.0, label smoothing 0.1."
+  },
+  {
+   "id": "hiera_base_224.mae_in1k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hiera_base_224.mae_in1k_ft_in1k",
+   "architecture": "hiera_base_224",
+   "tag": "mae_in1k_ft_in1k",
+   "family": "hiera",
+   "lineage": "hiera",
+   "kind": "self_supervised",
+   "lineage_in_fit": false,
+   "acc1": 84.528,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 51.52,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2306.00989",
+   "recipe_evidence": "Weight-specific (B and B+ named). Hiera paper Table 14b (ImageNet-1K fine-tuning after MAE pretraining): mixup 0.8, CutMix 1.0, label smoothing 0.1."
+  },
+  {
+   "id": "hrnet_w48_ssld.paddle_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hrnet_w48_ssld.paddle_in1k",
+   "architecture": "hrnet_w48_ssld",
+   "tag": "paddle_in1k",
+   "family": "hrnet",
+   "lineage": "hrnet",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 84.484,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 77.47,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/hrnet_w48_ssld.paddle_in1k",
+   "recipe_evidence": "Cards: trained with SSLD distillation on ImageNet-1k in PaddlePaddle. No recipe for these weights found; the cited HRNet paper does not describe the SSLD run."
+  },
+  {
+   "id": "hrnet_w18_ssld.paddle_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "hrnet_w18_ssld.paddle_in1k",
+   "architecture": "hrnet_w18_ssld",
+   "tag": "paddle_in1k",
+   "family": "hrnet",
+   "lineage": "hrnet",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 82.052,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 21.3,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/hrnet_w48_ssld.paddle_in1k",
+   "recipe_evidence": "Cards: trained with SSLD distillation on ImageNet-1k in PaddlePaddle. No recipe for these weights found; the cited HRNet paper does not describe the SSLD run."
+  },
+  {
+   "id": "levit_conv_384.fb_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "levit_conv_384.fb_dist_in1k",
+   "architecture": "levit_conv_384",
+   "tag": "fb_dist_in1k",
+   "family": "levit",
+   "lineage": "levit",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 82.6,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.linear",
+     "head_dist.linear"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1536,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 39.13,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/facebookresearch/LeViT",
+   "recipe_evidence": "Release-level. LeViT paper: DeiT-like distillation training with a RegNetY-16GF teacher. Official repo README trains with main.py defaults, which are smoothing 0.1, mixup 0.8, CutMix 1.0, hard distillation from regnety_160."
+  },
+  {
+   "id": "levit_conv_128s.fb_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "levit_conv_128s.fb_dist_in1k",
+   "architecture": "levit_conv_128s",
+   "tag": "fb_dist_in1k",
+   "family": "levit",
+   "lineage": "levit",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 76.534,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.linear",
+     "head_dist.linear"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 7.78,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/facebookresearch/LeViT",
+   "recipe_evidence": "Release-level. LeViT paper: DeiT-like distillation training with a RegNetY-16GF teacher. Official repo README trains with main.py defaults, which are smoothing 0.1, mixup 0.8, CutMix 1.0, hard distillation from regnety_160."
+  },
+  {
+   "id": "mambaout_base_plus_rw.sw_e150_r384_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "mambaout_base_plus_rw.sw_e150_r384_in12k_ft_in1k",
+   "architecture": "mambaout_base_plus_rw",
+   "tag": "sw_e150_r384_in12k_ft_in1k",
+   "family": "mambaout",
+   "lineage": "mambaout",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 87.508,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 3072,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 101.66,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/mambaout_base_plus_rw.sw_e150_r384_in12k_ft_in1k",
+   "recipe_evidence": "Card: ImageNet-12k pretrain and ImageNet-1k fine-tune by Ross Wightman 'using Swin / ConvNeXt based recipe'; exact values not published."
+  },
+  {
+   "id": "maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k",
+   "architecture": "maxxvitv2_rmlp_base_rw_384",
+   "tag": "sw_in12k_ft_in1k",
+   "family": "maxxvit",
+   "lineage": "maxvit",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 87.48,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 116.09,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k",
+   "recipe_evidence": "Cards (both read): timm-specific model pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman; no hyper-parameters published on the card and no training config file in the hub repository."
+  },
+  {
+   "id": "coatnet_rmlp_1_rw2_224.sw_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "coatnet_rmlp_1_rw2_224.sw_in12k_ft_in1k",
+   "architecture": "coatnet_rmlp_1_rw2_224",
+   "tag": "sw_in12k_ft_in1k",
+   "family": "maxxvit",
+   "lineage": "maxvit",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 84.94,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 41.72,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k",
+   "recipe_evidence": "Cards (both read): timm-specific model pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman; no hyper-parameters published on the card and no training config file in the hub repository."
+  },
+  {
+   "id": "caformer_m36.sail_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "caformer_m36.sail_in22k_ft_in1k",
+   "architecture": "caformer_m36",
+   "tag": "sail_in22k_ft_in1k",
+   "family": "metaformer",
+   "lineage": "metaformer",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 86.606,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc.fc2"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2304,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 56.2,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2210.13452",
+   "recipe_evidence": "Release-level. MetaFormer baselines paper, Appendix C Table 15 (ConvFormer and CAFormer pretrained on ImageNet-21K, fine-tuned on ImageNet-1K): pretraining uses mixup 0.8, CutMix 1.0, label smoothing 0.1; fine-tuning uses no mixup or CutMix, label smoothing 0.1. Card: ImageNet-22k pretrain, ImageNet-1k fine-tune by paper authors."
+  },
+  {
+   "id": "convformer_m36.sail_in22k_ft_in1k_384",
+   "library": "timm",
+   "source": "E",
+   "model": "convformer_m36.sail_in22k_ft_in1k_384",
+   "architecture": "convformer_m36",
+   "tag": "sail_in22k_ft_in1k_384",
+   "family": "metaformer",
+   "lineage": "metaformer",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 86.868,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc.fc2"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2304,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 57.05,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2210.13452",
+   "recipe_evidence": "Release-level. MetaFormer baselines paper, Appendix C Table 15 (ConvFormer and CAFormer pretrained on ImageNet-21K, fine-tuned on ImageNet-1K): pretraining uses mixup 0.8, CutMix 1.0, label smoothing 0.1; fine-tuning uses no mixup or CutMix, label smoothing 0.1. Card: ImageNet-22k pretrain, ImageNet-1k fine-tune by paper authors."
+  },
+  {
+   "id": "resmlp_12_224.fb_distilled_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "resmlp_12_224.fb_distilled_in1k",
+   "architecture": "resmlp_12_224",
+   "tag": "fb_distilled_in1k",
+   "family": "mlp_mixer",
+   "lineage": "mlp_mixer",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 77.948,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 384,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "other",
+   "params_m": 15.35,
+   "order": 0,
+   "arch_type": "other",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2105.03404",
+   "recipe_evidence": "Release-level. ResMLP paper section 3.1: Lamb optimizer, 'the rest of the hyper-parameters follow the default setting used in DeiT'; distillation with RegNetY-16GF as in DeiT. Appendix D lists CutMix and Mixup in the DeiT-style training; DeiT Table 9 lists label smoothing 0.1."
+  },
+  {
+   "id": "resmlp_big_24_224.fb_distilled_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "resmlp_big_24_224.fb_distilled_in1k",
+   "architecture": "resmlp_big_24_224",
+   "tag": "fb_distilled_in1k",
+   "family": "mlp_mixer",
+   "lineage": "mlp_mixer",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 83.594,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "other",
+   "params_m": 129.14,
+   "order": 1,
+   "arch_type": "other",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2105.03404",
+   "recipe_evidence": "Release-level. ResMLP paper section 3.1: Lamb optimizer, 'the rest of the hyper-parameters follow the default setting used in DeiT'; distillation with RegNetY-16GF as in DeiT. Appendix D lists CutMix and Mixup in the DeiT-style training; DeiT Table 9 lists label smoothing 0.1."
+  },
+  {
+   "id": "mixer_l16_224.goog_in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "mixer_l16_224.goog_in21k_ft_in1k",
+   "architecture": "mixer_l16_224",
+   "tag": "goog_in21k_ft_in1k",
+   "family": "mlp_mixer",
+   "lineage": "mlp_mixer",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 72.084,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "other",
+   "params_m": 208.2,
+   "order": 0,
+   "arch_type": "other",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "yes",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2105.01601",
+   "recipe_evidence": "Weight-specific. MLP-Mixer paper Table 4: Mixer-L ImageNet-21k pretraining uses mixup 0.5 (with RandAugment, stochastic depth); Appendix A.2: mixup was dropped for fine-tuning. Label smoothing and CutMix are not mentioned."
+  },
+  {
+   "id": "resmlp_big_24_224.fb_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "resmlp_big_24_224.fb_in22k_ft_in1k",
+   "architecture": "resmlp_big_24_224",
+   "tag": "fb_in22k_ft_in1k",
+   "family": "mlp_mixer",
+   "lineage": "mlp_mixer",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 84.414,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "other",
+   "params_m": 129.14,
+   "order": 1,
+   "arch_type": "other",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2105.03404",
+   "recipe_evidence": "ResMLP paper Table 3 reports ResMLP-B24/8 pretrained on ImageNet-21k (60 epochs) but gives no recipe for the 21k pretraining or the fine-tuning."
+  },
+  {
+   "id": "mobilenetv3_large_100.miil_in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "mobilenetv3_large_100.miil_in21k_ft_in1k",
+   "architecture": "mobilenetv3_large_100",
+   "tag": "miil_in21k_ft_in1k",
+   "family": "mobilenetv3",
+   "lineage": "mobile",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 77.92,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "std": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1280,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 5.48,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2104.10972",
+   "recipe_evidence": "Release-level. ImageNet-21K Pretraining for the Masses, Appendix B: 21K-P pretraining uses RandAugment, Cutout, label smoothing 0.2; Appendix D: ImageNet-1K fine-tune uses cutout, RandAugment, label smoothing 0.1. Mixup and CutMix are not listed. Section 5.3 adds a knowledge distillation loss for its ImageNet-1K results; whether this weight used it is not stated."
+  },
+  {
+   "id": "mobilenetv4_conv_medium.e250_r384_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "mobilenetv4_conv_medium.e250_r384_in12k_ft_in1k",
+   "architecture": "mobilenetv4_conv_medium",
+   "tag": "e250_r384_in12k_ft_in1k",
+   "family": "mobilenetv3",
+   "lineage": "mobile",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 82.776,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "classifier"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1280,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 9.72,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://gist.github.com/rwightman/f6705cb65c03daeebca8aa129b1b94ad",
+   "recipe_evidence": "The card links a gist of MobileNetV4 timm configs; it holds ImageNet-1k configs only (conv-medium: smoothing 0.1, mixup 0.2, CutMix 0) and no config for this ImageNet-12k weight, so the values of this weight are not documented."
+  },
+  {
+   "id": "mobilevitv2_150.cvnets_in22k_ft_in1k_384",
+   "library": "timm",
+   "source": "E",
+   "model": "mobilevitv2_150.cvnets_in22k_ft_in1k_384",
+   "architecture": "mobilevitv2_150",
+   "tag": "cvnets_in22k_ft_in1k_384",
+   "family": "mobilevit",
+   "lineage": "mobilevit",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 82.606,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "std": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 10.59,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2206.02680",
+   "recipe_evidence": "Release-level. MobileViTv2 paper appendix training tables: ImageNet-21k-P pretraining and the ImageNet-21k-P to 1k fine-tuning (224 and 384) both mark CutMix, MixUp and label smoothing as used."
+  },
+  {
+   "id": "mobilevitv2_200.cvnets_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "mobilevitv2_200.cvnets_in22k_ft_in1k",
+   "architecture": "mobilevitv2_200",
+   "tag": "cvnets_in22k_ft_in1k",
+   "family": "mobilevit",
+   "lineage": "mobilevit",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 82.32,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    256
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 256,
+    "crop_pct": 0.888,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "std": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 18.45,
+   "order": 2,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2206.02680",
+   "recipe_evidence": "Release-level. MobileViTv2 paper appendix training tables: ImageNet-21k-P pretraining and the ImageNet-21k-P to 1k fine-tuning (224 and 384) both mark CutMix, MixUp and label smoothing as used."
+  },
+  {
+   "id": "nextvit_small.bd_ssld_6m_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "nextvit_small.bd_ssld_6m_in1k",
+   "architecture": "nextvit_small",
+   "tag": "bd_ssld_6m_in1k",
+   "family": "nextvit",
+   "lineage": "nextvit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 84.872,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 31.76,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2207.05501",
+   "recipe_evidence": "Next-ViT paper 4.1.1 and repo README: models marked with a dagger are trained on a large-scale (6M) dataset following SSLD; the SSLD run recipe is not given (the README command covers ImageNet-1K training only). Extra data also applies."
+  },
+  {
+   "id": "nextvit_base.bd_ssld_6m_in1k_384",
+   "library": "timm",
+   "source": "E",
+   "model": "nextvit_base.bd_ssld_6m_in1k_384",
+   "architecture": "nextvit_base",
+   "tag": "bd_ssld_6m_in1k_384",
+   "family": "nextvit",
+   "lineage": "nextvit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 86.372,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 44.82,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2207.05501",
+   "recipe_evidence": "Next-ViT paper 4.1.1 and repo README: models marked with a dagger are trained on a large-scale (6M) dataset following SSLD; the SSLD run recipe is not given (the README command covers ImageNet-1K training only). Extra data also applies."
+  },
+  {
+   "id": "pit_b_distilled_224.in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "pit_b_distilled_224.in1k",
+   "architecture": "pit_b_distilled_224",
+   "tag": "in1k",
+   "family": "pit",
+   "lineage": "pit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 83.774,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 74.79,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.16302",
+   "recipe_evidence": "Release-level. PiT paper section 4.1: the distill setting is the DeiT setting (compilation of DeiT training techniques) plus distillation token and RegNetY-16GF teacher. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "pit_s_distilled_224.in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "pit_s_distilled_224.in1k",
+   "architecture": "pit_s_distilled_224",
+   "tag": "in1k",
+   "family": "pit",
+   "lineage": "pit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 81.826,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1152,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 24.04,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.16302",
+   "recipe_evidence": "Release-level. PiT paper section 4.1: the distill setting is the DeiT setting (compilation of DeiT training techniques) plus distillation token and RegNetY-16GF teacher. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "regnety_640.seer_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "regnety_640.seer_ft_in1k",
+   "architecture": "regnety_640",
+   "tag": "seer_ft_in1k",
+   "family": "regnet",
+   "lineage": "regnet",
+   "kind": "weak",
+   "lineage_in_fit": true,
+   "acc1": 83.924,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 4920,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 281.38,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2103.01988",
+   "recipe_evidence": "SEER paper section 4: SwAV self-supervised pretraining on 1B random Instagram images, then ImageNet fine-tuning 35 epochs with SGD and 'the same data augmentation as in SwAV'; label smoothing, mixup and CutMix are not mentioned."
+  },
+  {
+   "id": "regnety_320.swag_lc_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "regnety_320.swag_lc_in1k",
+   "architecture": "regnety_320",
+   "tag": "swag_lc_in1k",
+   "family": "regnet",
+   "lineage": "regnet",
+   "kind": "weak",
+   "lineage_in_fit": true,
+   "acc1": 84.654,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.965,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 3712,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 145.05,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2201.08371",
+   "recipe_evidence": "SWAG paper section 3: hashtag pretraining on Instagram images; mixup and label smoothing were tried in preliminary experiments and did not help (so not part of pretraining). The 'lc' weight is a linear classifier on ImageNet-1k whose training recipe is not described."
+  },
+  {
+   "id": "regnety_160.lion_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "regnety_160.lion_in12k_ft_in1k",
+   "architecture": "regnety_160",
+   "tag": "lion_in12k_ft_in1k",
+   "family": "regnet",
+   "lineage": "regnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 86.004,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 3024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 83.59,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "recipe_evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  {
+   "id": "regnety_120.sw_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "regnety_120.sw_in12k_ft_in1k",
+   "architecture": "regnety_120",
+   "tag": "sw_in12k_ft_in1k",
+   "family": "regnet",
+   "lineage": "regnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 85.428,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2240,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 51.82,
+   "order": 2,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "recipe_evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  {
+   "id": "repvit_m3.dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "repvit_m3.dist_in1k",
+   "architecture": "repvit_m3",
+   "tag": "dist_in1k",
+   "family": "repvit",
+   "lineage": "repvit",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 81.494,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.head.l",
+     "head.head_dist.l"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 10.68,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2307.09283",
+   "recipe_evidence": "Release-level. RepViT paper section 3.1: recipe aligned with DeiT-style lightweight ViTs, using Mixup and label smoothing, RegNetY-16GF teacher. CutMix from the official repo: README training command uses main.py defaults (cutmix 1.0, mixup 0.8, smoothing 0.1)."
+  },
+  {
+   "id": "repvit_m0_9.dist_450e_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "repvit_m0_9.dist_450e_in1k",
+   "architecture": "repvit_m0_9",
+   "tag": "dist_450e_in1k",
+   "family": "repvit",
+   "lineage": "repvit",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 79.058,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.head.l",
+     "head.head_dist.l"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 5.49,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2307.09283",
+   "recipe_evidence": "Release-level. RepViT paper section 3.1: recipe aligned with DeiT-style lightweight ViTs, using Mixup and label smoothing, RegNetY-16GF teacher. CutMix from the official repo: README training command uses main.py defaults (cutmix 1.0, mixup 0.8, smoothing 0.1)."
+  },
+  {
+   "id": "resnetv2_50x1_bit.goog_distilled_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "resnetv2_50x1_bit.goog_distilled_in1k",
+   "architecture": "resnetv2_50x1_bit",
+   "tag": "goog_distilled_in1k",
+   "family": "resnetv2",
+   "lineage": "resnet_kind",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 82.82,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Conv2d"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 25.55,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "yes",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2106.05237",
+   "recipe_evidence": "Release-level. Patient-teacher paper section 3: function matching distillation from the ImageNet-21k BiT teacher uses aggressive mixup (coefficients uniform in [0,1]) on consistent views. Label smoothing and CutMix are not mentioned."
+  },
+  {
+   "id": "resnext50_32x4d.fb_ssl_yfcc100m_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "resnext50_32x4d.fb_ssl_yfcc100m_ft_in1k",
+   "architecture": "resnext50_32x4d",
+   "tag": "fb_ssl_yfcc100m_ft_in1k",
+   "family": "resnet",
+   "lineage": "resnet_kind",
+   "kind": "weak",
+   "lineage_in_fit": true,
+   "acc1": 80.316,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 25.03,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/1905.00546",
+   "recipe_evidence": "Billion-scale semi-supervised paper: teacher/student pipeline on unlabeled or hashtag data then ImageNet fine-tune; no mention of label smoothing, mixup or CutMix."
+  },
+  {
+   "id": "resnext101_32x8d.fb_swsl_ig1b_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "resnext101_32x8d.fb_swsl_ig1b_ft_in1k",
+   "architecture": "resnext101_32x8d",
+   "tag": "fb_swsl_ig1b_ft_in1k",
+   "family": "resnet",
+   "lineage": "resnet_kind",
+   "kind": "weak",
+   "lineage_in_fit": true,
+   "acc1": 84.276,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 88.79,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/1905.00546",
+   "recipe_evidence": "Billion-scale semi-supervised paper: teacher/student pipeline on unlabeled or hashtag data then ImageNet fine-tune; no mention of label smoothing, mixup or CutMix."
+  },
+  {
+   "id": "resnetv2_152x2_bit.goog_teacher_in21k_ft_in1k_384",
+   "library": "timm",
+   "source": "E",
+   "model": "resnetv2_152x2_bit.goog_teacher_in21k_ft_in1k_384",
+   "architecture": "resnetv2_152x2_bit",
+   "tag": "goog_teacher_in21k_ft_in1k_384",
+   "family": "resnetv2",
+   "lineage": "resnet_kind",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 83.858,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 4096,
+   "head_layers": [
+    "Conv2d"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 236.34,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2106.05237",
+   "recipe_evidence": "Patient-teacher paper: teacher is BiT-M ResNet-152x2 pretrained on ImageNet-21k and fine-tuned to 384 px 'following BiT'. BiT says MixUp is not used in pretraining and BiT-HyperRule uses MixUp 0.1 on large tasks, but the 384 px fine-tune is not stated to use BiT-HyperRule."
+  },
+  {
+   "id": "seresnextaa101d_32x8d.sw_in12k_ft_in1k_288",
+   "library": "timm",
+   "source": "E",
+   "model": "seresnextaa101d_32x8d.sw_in12k_ft_in1k_288",
+   "architecture": "seresnextaa101d_32x8d",
+   "tag": "sw_in12k_ft_in1k_288",
+   "family": "resnet",
+   "lineage": "resnet_kind",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 86.722,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    320
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 320,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 93.59,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/seresnextaa101d_32x8d.sw_in12k_ft_in1k_288",
+   "recipe_evidence": "Card: ImageNet-12k pretrain, ImageNet-1k fine-tune; recipe 'based on Swin Transformer train / pretrain recipe with modifications', AdamW, EMA, cosine LR. The modifications and the values of the three techniques are not given."
+  },
+  {
+   "id": "rexnetr_300.sw_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "rexnetr_300.sw_in12k_ft_in1k",
+   "architecture": "rexnetr_300",
+   "tag": "sw_in12k_ft_in1k",
+   "family": "rexnet",
+   "lineage": "rexnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 84.582,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 3840,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 34.81,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "recipe_evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  {
+   "id": "rexnetr_200.sw_in12k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "rexnetr_200.sw_in12k_ft_in1k",
+   "architecture": "rexnetr_200",
+   "tag": "sw_in12k_ft_in1k",
+   "family": "rexnet",
+   "lineage": "rexnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 83.16,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    288
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 288,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2560,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 16.52,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "unknown",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "recipe_evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  {
+   "id": "swiftformer_s.dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "swiftformer_s.dist_in1k",
+   "architecture": "swiftformer_s",
+   "tag": "dist_in1k",
+   "family": "swiftformer",
+   "lineage": "swiftformer",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 78.462,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 448,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 6.09,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2303.15446",
+   "recipe_evidence": "Release-level. SwiftFormer paper appendix: Mixup and CutMix, label smoothing 0.1, RegNetY-16GF teacher for hard distillation as in DeiT and EfficientFormer. Card only says trained on ImageNet-1k."
+  },
+  {
+   "id": "swiftformer_l3.dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "swiftformer_l3.dist_in1k",
+   "architecture": "swiftformer_l3",
+   "tag": "dist_in1k",
+   "family": "swiftformer",
+   "lineage": "swiftformer",
+   "kind": "distillation",
+   "lineage_in_fit": false,
+   "acc1": 82.994,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 28.49,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2303.15446",
+   "recipe_evidence": "Release-level. SwiftFormer paper appendix: Mixup and CutMix, label smoothing 0.1, RegNetY-16GF teacher for hard distillation as in DeiT and EfficientFormer. Card only says trained on ImageNet-1k."
+  },
+  {
+   "id": "swinv2_base_window12to24_192to384.ms_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "swinv2_base_window12to24_192to384.ms_in22k_ft_in1k",
+   "architecture": "swinv2_base_window12to24_192to384",
+   "tag": "ms_in22k_ft_in1k",
+   "family": "swin_transformer_v2",
+   "lineage": "swin",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 87.142,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 87.92,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2111.09883",
+   "recipe_evidence": "Weight-specific. SwinV2 paper Appendix A2.1: SwinV2-B ImageNet-22K pretraining uses Mixup and CutMix. Official configs swinv2_base_patch4_window12_192_22k.yaml and ..._22kto1k_ft.yaml keep config.py defaults: label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "swin_small_patch4_window7_224.ms_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "swin_small_patch4_window7_224.ms_in22k_ft_in1k",
+   "architecture": "swin_small_patch4_window7_224",
+   "tag": "ms_in22k_ft_in1k",
+   "family": "swin_transformer",
+   "lineage": "swin",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 83.33,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 49.61,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://github.com/microsoft/Swin-Transformer/blob/main/configs/swin/swin_small_patch4_window7_224_22k.yaml",
+   "recipe_evidence": "Weight-specific configs. Official 22k pretrain and 22kto1k fine-tune yaml files of swin_small do not override augmentation, so config.py defaults apply: LABEL_SMOOTHING 0.1, MIXUP 0.8, CUTMIX 1.0."
+  },
+  {
+   "id": "tiny_vit_11m_224.dist_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tiny_vit_11m_224.dist_in22k_ft_in1k",
+   "architecture": "tiny_vit_11m_224",
+   "tag": "dist_in22k_ft_in1k",
+   "family": "tiny_vit",
+   "lineage": "tiny_vit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 83.232,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 448,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 11.0,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://arxiv.org/abs/2207.10666",
+   "recipe_evidence": "Weight-specific. TinyViT paper 5.1: Mixup and CutMix disabled for pretraining distillation on ImageNet-21k and for the ImageNet-1k fine-tune. Official configs 22k_distill and 22kto1k for 5M and 11M set MIXUP 0, CUTMIX 0; main.py then uses LabelSmoothingCrossEntropy with default 0.1 in the fine-tune. ImageNet-22k data also applies."
+  },
+  {
+   "id": "tiny_vit_5m_224.dist_in22k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tiny_vit_5m_224.dist_in22k_ft_in1k",
+   "architecture": "tiny_vit_5m_224",
+   "tag": "dist_in22k_ft_in1k",
+   "family": "tiny_vit",
+   "lineage": "tiny_vit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 80.874,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 320,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 5.39,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://arxiv.org/abs/2207.10666",
+   "recipe_evidence": "Weight-specific. TinyViT paper 5.1: Mixup and CutMix disabled for pretraining distillation on ImageNet-21k and for the ImageNet-1k fine-tune. Official configs 22k_distill and 22kto1k for 5M and 11M set MIXUP 0, CUTMIX 0; main.py then uses LabelSmoothingCrossEntropy with default 0.1 in the fine-tune. ImageNet-22k data also applies."
+  },
+  {
+   "id": "tresnet_v2_l.miil_in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tresnet_v2_l.miil_in21k_ft_in1k",
+   "architecture": "tresnet_v2_l",
+   "tag": "miil_in21k_ft_in1k",
+   "family": "tresnet",
+   "lineage": "tresnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 83.91,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "std": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 46.17,
+   "order": 0,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2104.10972",
+   "recipe_evidence": "Release-level. ImageNet-21K Pretraining for the Masses, Appendix B: 21K-P pretraining uses RandAugment, Cutout, label smoothing 0.2; Appendix D: ImageNet-1K fine-tune uses label smoothing 0.1. Mixup and CutMix are not listed. Section 5.3 adds a distillation loss for its ImageNet-1K results; not stated for this weight."
+  },
+  {
+   "id": "tresnet_m.miil_in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "tresnet_m.miil_in21k_ft_in1k",
+   "architecture": "tresnet_m",
+   "tag": "miil_in21k_ft_in1k",
+   "family": "tresnet",
+   "lineage": "tresnet",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 83.09,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.875,
+    "interpolation": "bilinear",
+    "basis": "results row"
+   },
+   "mean": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "std": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "head": {
+    "layers": [
+     "head.fc"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 2048,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "convolutional",
+   "params_m": 31.39,
+   "order": 1,
+   "arch_type": "convolutional",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2104.10972",
+   "recipe_evidence": "Release-level. ImageNet-21K Pretraining for the Masses, Appendix B: 21K-P pretraining uses RandAugment, Cutout, label smoothing 0.2; Appendix D: ImageNet-1K fine-tune uses label smoothing 0.1. Mixup and CutMix are not listed. Section 5.3 adds a distillation loss for its ImageNet-1K results; not stated for this weight."
+  },
+  {
+   "id": "deit_small_distilled_patch16_224.fb_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "deit_small_distilled_patch16_224.fb_in1k",
+   "architecture": "deit_small_distilled_patch16_224",
+   "tag": "fb_in1k",
+   "family": "deit",
+   "lineage": "vit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 81.204,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 22.44,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2012.12877",
+   "recipe_evidence": "Release-level. DeiT paper Table 9 (DeiT recipe): label smoothing 0.1, mixup 0.8, CutMix 1.0; the distilled models use the same recipe plus a distillation token and a RegNetY-16GF teacher."
+  },
+  {
+   "id": "deit_tiny_distilled_patch16_224.fb_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "deit_tiny_distilled_patch16_224.fb_in1k",
+   "architecture": "deit_tiny_distilled_patch16_224",
+   "tag": "fb_in1k",
+   "family": "deit",
+   "lineage": "vit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 74.538,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head",
+     "head_dist"
+    ],
+    "combine": "mean"
+   },
+   "feature_dim": 384,
+   "head_layers": [
+    "Linear",
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 5.91,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2012.12877",
+   "recipe_evidence": "Release-level. DeiT paper Table 9 (DeiT recipe): label smoothing 0.1, mixup 0.8, CutMix 1.0; the distilled models use the same recipe plus a distillation token and a RegNetY-16GF teacher."
+  },
+  {
+   "id": "vit_large_patch14_clip_224.laion2b_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "vit_large_patch14_clip_224.laion2b_ft_in1k",
+   "architecture": "vit_large_patch14_clip_224",
+   "tag": "laion2b_ft_in1k",
+   "family": "vision_transformer",
+   "lineage": "vit",
+   "kind": "image_text",
+   "lineage_in_fit": true,
+   "acc1": 87.288,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 304.2,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "no",
+    "cutmix": "no"
+   },
+   "recipe_source": "https://huggingface.co/timm/vit_large_patch14_clip_224.laion2b_ft_in1k/blob/main/train_args.yaml",
+   "recipe_evidence": "Weight-specific. train_args.yaml in the hub repository: smoothing 0.1, mixup 0.0, cutmix 0.0, ImageNet-1k fine-tune from the LAION-2B OpenCLIP tower."
+  },
+  {
+   "id": "vit_base_patch32_clip_384.openai_ft_in12k_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "vit_base_patch32_clip_384.openai_ft_in12k_in1k",
+   "architecture": "vit_base_patch32_clip_384",
+   "tag": "openai_ft_in12k_in1k",
+   "family": "vision_transformer",
+   "lineage": "vit",
+   "kind": "image_text",
+   "lineage_in_fit": true,
+   "acc1": 85.218,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 0.95,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.48145466,
+    0.4578275,
+    0.40821073
+   ],
+   "std": [
+    0.26862954,
+    0.26130258,
+    0.27577711
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 88.3,
+   "order": 2,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "unknown",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2212.07143",
+   "recipe_evidence": "Release-level template. Card cites Reproducible scaling laws recipes; its Tables 10 and 11 (ImageNet and ImageNet-12k fine-tune templates) give label smoothing 0.1 and mixup and CutMix 0, but the paper says specific runs vary (upscale sizes, 12k to 1k), so mixup and CutMix of this 384 px weight are left unknown. Also ImageNet-12k intermediate fine-tune."
+  },
+  {
+   "id": "vit_large_r50_s32_384.augreg_in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "vit_large_r50_s32_384.augreg_in21k_ft_in1k",
+   "architecture": "vit_large_r50_s32_384",
+   "tag": "augreg_in21k_ft_in1k",
+   "family": "vision_transformer_hybrid",
+   "lineage": "vit",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 86.188,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 1024,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 329.09,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "yes",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2106.10270",
+   "recipe_evidence": "Weight-specific. timm source URL of this weight: R50_L_32-i21k-300ep ... aug_medium2; AugReg paper section 3.3 defines medium2 as RandAugment (2,15) with mixup 0.5. Label smoothing and CutMix are not stated."
+  },
+  {
+   "id": "vit_base_patch32_224.augreg_in21k_ft_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "vit_base_patch32_224.augreg_in21k_ft_in1k",
+   "architecture": "vit_base_patch32_224",
+   "tag": "augreg_in21k_ft_in1k",
+   "family": "vision_transformer",
+   "lineage": "vit",
+   "kind": "more_classes",
+   "lineage_in_fit": true,
+   "acc1": 80.732,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 0.9,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "std": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 88.22,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "unknown",
+    "mixup": "yes",
+    "cutmix": "unknown"
+   },
+   "recipe_source": "https://arxiv.org/abs/2106.10270",
+   "recipe_evidence": "Weight-specific. timm source URL of this weight: B_32-i21k-300ep ... aug_medium1; AugReg paper section 3.3 defines medium1 as RandAugment (2,15) with mixup 0.2. Paper augmentation is RandAugment plus Mixup only; label smoothing and CutMix are not stated."
+  },
+  {
+   "id": "xcit_tiny_12_p16_224.fb_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "xcit_tiny_12_p16_224.fb_dist_in1k",
+   "architecture": "xcit_tiny_12_p16_224",
+   "tag": "fb_dist_in1k",
+   "family": "xcit",
+   "lineage": "xcit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 78.572,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    224
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 224,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 192,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 6.72,
+   "order": 0,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2106.09681",
+   "recipe_evidence": "Release-level. XCiT paper section 4.1: 'Our training setup follows the DeiT recipe'; distillation with a convolutional teacher as in DeiT. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  {
+   "id": "xcit_large_24_p16_384.fb_dist_in1k",
+   "library": "timm",
+   "source": "E",
+   "model": "xcit_large_24_p16_384.fb_dist_in1k",
+   "architecture": "xcit_large_24_p16_384",
+   "tag": "fb_dist_in1k",
+   "family": "xcit",
+   "lineage": "xcit",
+   "kind": "distillation",
+   "lineage_in_fit": true,
+   "acc1": 85.778,
+   "acc1_source": "https://raw.githubusercontent.com/huggingface/pytorch-image-models/v1.0.31/results/results-imagenet.csv",
+   "crop_size": [
+    384
+   ],
+   "preprocessing": {
+    "kind": "timm",
+    "input_size": 384,
+    "crop_pct": 1.0,
+    "interpolation": "bicubic",
+    "basis": "results row"
+   },
+   "mean": [
+    0.485,
+    0.456,
+    0.406
+   ],
+   "std": [
+    0.229,
+    0.224,
+    0.225
+   ],
+   "head": {
+    "layers": [
+     "head"
+    ],
+    "combine": "one"
+   },
+   "feature_dim": 768,
+   "head_layers": [
+    "Linear"
+   ],
+   "arch_type_code_test": "transformer",
+   "params_m": 189.1,
+   "order": 1,
+   "arch_type": "transformer",
+   "arch_type_note": "",
+   "recipe_tag": "yes",
+   "recipe_fields": {
+    "label_smoothing": "yes",
+    "mixup": "yes",
+    "cutmix": "yes"
+   },
+   "recipe_source": "https://arxiv.org/abs/2106.09681",
+   "recipe_evidence": "Release-level. XCiT paper section 4.1: 'Our training setup follows the DeiT recipe'; distillation with a convolutional teacher as in DeiT. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  }
+ ],
+ "removed": []
+}

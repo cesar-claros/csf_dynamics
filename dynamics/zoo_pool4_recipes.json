@@ -1,0 +1,596 @@
+{
+ "weights": {
+  "caformer_m36.sail_in22k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2210.13452",
+   "evidence": "Release-level. MetaFormer baselines paper, Appendix C Table 15 (ConvFormer and CAFormer pretrained on ImageNet-21K, fine-tuned on ImageNet-1K): pretraining uses mixup 0.8, CutMix 1.0, label smoothing 0.1; fine-tuning uses no mixup or CutMix, label smoothing 0.1. Card: ImageNet-22k pretrain, ImageNet-1k fine-tune by paper authors."
+  },
+  "cait_m36_384.fb_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2103.17239",
+   "evidence": "Release-level. CaiT paper, section 4: minimal changes to the DeiT training scheme; distilled models use a RegNetY-16GF teacher with hard distillation. DeiT paper Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0 for the DeiT recipe."
+  },
+  "cait_xxs24_224.fb_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2103.17239",
+   "evidence": "Release-level. CaiT paper, section 4: minimal changes to the DeiT training scheme; distilled models use a RegNetY-16GF teacher with hard distillation. DeiT paper Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0 for the DeiT recipe."
+  },
+  "coatnet_rmlp_1_rw2_224.sw_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k",
+   "evidence": "Cards (both read): timm-specific model pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman; no hyper-parameters published on the card and no training config file in the hub repository."
+  },
+  "convformer_m36.sail_in22k_ft_in1k_384": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2210.13452",
+   "evidence": "Release-level. MetaFormer baselines paper, Appendix C Table 15 (ConvFormer and CAFormer pretrained on ImageNet-21K, fine-tuned on ImageNet-1K): pretraining uses mixup 0.8, CutMix 1.0, label smoothing 0.1; fine-tuning uses no mixup or CutMix, label smoothing 0.1. Card: ImageNet-22k pretrain, ImageNet-1k fine-tune by paper authors."
+  },
+  "convnext_base.clip_laiona_augreg_ft_in1k_384": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "image_text",
+   "source": "https://huggingface.co/timm/convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384",
+   "evidence": "Cards (both read): OpenCLIP image tower pretrained on LAION, fine-tuned on ImageNet-1k in timm by Ross Wightman; the fine-tune hyper-parameters are not published on the card or in the hub repository. CLIP pretraining itself has no class labels."
+  },
+  "convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "image_text",
+   "source": "https://huggingface.co/timm/convnext_large_mlp.clip_laion2b_augreg_ft_in1k_384",
+   "evidence": "Cards (both read): OpenCLIP image tower pretrained on LAION, fine-tuned on ImageNet-1k in timm by Ross Wightman; the fine-tune hyper-parameters are not published on the card or in the hub repository. CLIP pretraining itself has no class labels."
+  },
+  "convnext_nano.r384_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/convnext_nano.r384_in12k_ft_in1k",
+   "evidence": "Card: pretrained in timm on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman; no recipe or config published."
+  },
+  "convnextv2_base.fcmae_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "self_supervised",
+   "source": "https://arxiv.org/abs/2301.00808",
+   "evidence": "Weight-specific. ConvNeXt V2 paper Table 11 (end-to-end IN-1K fine-tuning for Base and Large after FCMAE pretraining): label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "convnextv2_large.fcmae_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "self_supervised",
+   "source": "https://arxiv.org/abs/2301.00808",
+   "evidence": "Weight-specific. ConvNeXt V2 paper Table 11 (end-to-end IN-1K fine-tuning for Base and Large after FCMAE pretraining): label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "convnextv2_tiny.fcmae_ft_in22k_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2301.00808",
+   "evidence": "Weight-specific. ConvNeXt V2 paper Table 12 (IN-22K intermediate fine-tuning, N/T included): label smoothing 0.1, mixup 0.8, CutMix 1.0; Table 13 (IN-1K fine-tuning after IN-22K): label smoothing 0.1, no mixup or CutMix. Also self-supervised (FCMAE) pretraining before the IN-22K stage."
+  },
+  "deit_small_distilled_patch16_224.fb_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2012.12877",
+   "evidence": "Release-level. DeiT paper Table 9 (DeiT recipe): label smoothing 0.1, mixup 0.8, CutMix 1.0; the distilled models use the same recipe plus a distillation token and a RegNetY-16GF teacher."
+  },
+  "deit_tiny_distilled_patch16_224.fb_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2012.12877",
+   "evidence": "Release-level. DeiT paper Table 9 (DeiT recipe): label smoothing 0.1, mixup 0.8, CutMix 1.0; the distilled models use the same recipe plus a distillation token and a RegNetY-16GF teacher."
+  },
+  "edgenext_base.in21k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2206.10589",
+   "evidence": "Release-level via a cited recipe. EdgeNeXt paper section 4: 'we strictly follow the training recipes of [ConvNeXt] for ImageNet-21K-P pretraining'; ConvNeXt paper Table 5 (ImageNet-22K pretraining) lists mixup 0.8, CutMix 1.0, label smoothing 0.1. The ImageNet-1k fine-tune augmentation is not stated."
+  },
+  "efficientformer_l3.snap_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2206.01191",
+   "evidence": "Release-level. EfficientFormer paper section 5: 'We follow the training recipe from DeiT', teacher RegNetY-16GF. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "efficientformer_l7.snap_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2206.01191",
+   "evidence": "Release-level. EfficientFormer paper section 5: 'We follow the training recipe from DeiT', teacher RegNetY-16GF. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "efficientformerv2_s0.snap_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2212.08059",
+   "evidence": "Release-level. EfficientFormerV2 paper hyper-parameter table: label smooth 0.1, mixup 0.8, CutMix 1.0; RegNetY-16GF teacher with hard distillation as in DeiT."
+  },
+  "efficientformerv2_s1.snap_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2212.08059",
+   "evidence": "Release-level. EfficientFormerV2 paper hyper-parameter table: label smooth 0.1, mixup 0.8, CutMix 1.0; RegNetY-16GF teacher with hard distillation as in DeiT."
+  },
+  "fastvit_t12.apple_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2303.14189",
+   "evidence": "Release-level. FastViT paper Table 15: mixup 0.8, CutMix 1.0, label smoothing 0.1; distillation runs use RegNetY-16GF teacher (hard distillation) with the same hyper-parameters."
+  },
+  "fastvit_t8.apple_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2303.14189",
+   "evidence": "Release-level. FastViT paper Table 15: mixup 0.8, CutMix 1.0, label smoothing 0.1; distillation runs use RegNetY-16GF teacher (hard distillation) with the same hyper-parameters."
+  },
+  "hgnetv2_b5.ssld_stage1_in22k_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://github.com/PaddlePaddle/PaddleClas/blob/develop/docs/zh_CN/models/ImageNet1k/PP-HGNetV2.md",
+   "evidence": "PaddleClas PP-HGNetV2 doc: stage-1 weights are SSLD distillation on ImageNet-1k plus mined ImageNet-22k data, stage-2 is SSLD distillation fine-tuning on ImageNet-1k (extra data also applies). SSLD configs are published only for B4, not for B5 or B6, so the augmentation and smoothing of these weights are not documented."
+  },
+  "hgnetv2_b6.ssld_stage2_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://github.com/PaddlePaddle/PaddleClas/blob/develop/docs/zh_CN/models/ImageNet1k/PP-HGNetV2.md",
+   "evidence": "PaddleClas PP-HGNetV2 doc: stage-1 weights are SSLD distillation on ImageNet-1k plus mined ImageNet-22k data, stage-2 is SSLD distillation fine-tuning on ImageNet-1k (extra data also applies). SSLD configs are published only for B4, not for B5 or B6, so the augmentation and smoothing of these weights are not documented."
+  },
+  "hiera_base_224.mae_in1k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "self_supervised",
+   "source": "https://arxiv.org/abs/2306.00989",
+   "evidence": "Weight-specific (B and B+ named). Hiera paper Table 14b (ImageNet-1K fine-tuning after MAE pretraining): mixup 0.8, CutMix 1.0, label smoothing 0.1."
+  },
+  "hiera_base_plus_224.mae_in1k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "self_supervised",
+   "source": "https://arxiv.org/abs/2306.00989",
+   "evidence": "Weight-specific (B and B+ named). Hiera paper Table 14b (ImageNet-1K fine-tuning after MAE pretraining): mixup 0.8, CutMix 1.0, label smoothing 0.1."
+  },
+  "hiera_small_abswin_256.sbb2_e200_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/hiera_small_abswin_256.sbb2_e200_in12k_ft_in1k",
+   "evidence": "Card: ImageNet-12k pretrain and ImageNet-1k fine-tune by Ross Wightman with the 'Searching for better ViT baselines' recipe; no hyper-parameter file in this hub repository (some sbb ViT repositories have one, this one does not)."
+  },
+  "hrnet_w18_ssld.paddle_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://huggingface.co/timm/hrnet_w48_ssld.paddle_in1k",
+   "evidence": "Cards: trained with SSLD distillation on ImageNet-1k in PaddlePaddle. No recipe for these weights found; the cited HRNet paper does not describe the SSLD run."
+  },
+  "hrnet_w48_ssld.paddle_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://huggingface.co/timm/hrnet_w48_ssld.paddle_in1k",
+   "evidence": "Cards: trained with SSLD distillation on ImageNet-1k in PaddlePaddle. No recipe for these weights found; the cited HRNet paper does not describe the SSLD run."
+  },
+  "levit_conv_128s.fb_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://github.com/facebookresearch/LeViT",
+   "evidence": "Release-level. LeViT paper: DeiT-like distillation training with a RegNetY-16GF teacher. Official repo README trains with main.py defaults, which are smoothing 0.1, mixup 0.8, CutMix 1.0, hard distillation from regnety_160."
+  },
+  "levit_conv_384.fb_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://github.com/facebookresearch/LeViT",
+   "evidence": "Release-level. LeViT paper: DeiT-like distillation training with a RegNetY-16GF teacher. Official repo README trains with main.py defaults, which are smoothing 0.1, mixup 0.8, CutMix 1.0, hard distillation from regnety_160."
+  },
+  "mambaout_base_plus_rw.sw_e150_r384_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/mambaout_base_plus_rw.sw_e150_r384_in12k_ft_in1k",
+   "evidence": "Card: ImageNet-12k pretrain and ImageNet-1k fine-tune by Ross Wightman 'using Swin / ConvNeXt based recipe'; exact values not published."
+  },
+  "maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/maxxvitv2_rmlp_base_rw_384.sw_in12k_ft_in1k",
+   "evidence": "Cards (both read): timm-specific model pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman; no hyper-parameters published on the card and no training config file in the hub repository."
+  },
+  "mixer_l16_224.goog_in21k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "yes",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2105.01601",
+   "evidence": "Weight-specific. MLP-Mixer paper Table 4: Mixer-L ImageNet-21k pretraining uses mixup 0.5 (with RandAugment, stochastic depth); Appendix A.2: mixup was dropped for fine-tuning. Label smoothing and CutMix are not mentioned."
+  },
+  "mobilenetv3_large_100.miil_in21k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2104.10972",
+   "evidence": "Release-level. ImageNet-21K Pretraining for the Masses, Appendix B: 21K-P pretraining uses RandAugment, Cutout, label smoothing 0.2; Appendix D: ImageNet-1K fine-tune uses cutout, RandAugment, label smoothing 0.1. Mixup and CutMix are not listed. Section 5.3 adds a knowledge distillation loss for its ImageNet-1K results; whether this weight used it is not stated."
+  },
+  "mobilenetv4_conv_medium.e250_r384_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://gist.github.com/rwightman/f6705cb65c03daeebca8aa129b1b94ad",
+   "evidence": "The card links a gist of MobileNetV4 timm configs; it holds ImageNet-1k configs only (conv-medium: smoothing 0.1, mixup 0.2, CutMix 0) and no config for this ImageNet-12k weight, so the values of this weight are not documented."
+  },
+  "mobilevitv2_150.cvnets_in22k_ft_in1k_384": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2206.02680",
+   "evidence": "Release-level. MobileViTv2 paper appendix training tables: ImageNet-21k-P pretraining and the ImageNet-21k-P to 1k fine-tuning (224 and 384) both mark CutMix, MixUp and label smoothing as used."
+  },
+  "mobilevitv2_200.cvnets_in22k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2206.02680",
+   "evidence": "Release-level. MobileViTv2 paper appendix training tables: ImageNet-21k-P pretraining and the ImageNet-21k-P to 1k fine-tuning (224 and 384) both mark CutMix, MixUp and label smoothing as used."
+  },
+  "nextvit_base.bd_ssld_6m_in1k_384": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2207.05501",
+   "evidence": "Next-ViT paper 4.1.1 and repo README: models marked with a dagger are trained on a large-scale (6M) dataset following SSLD; the SSLD run recipe is not given (the README command covers ImageNet-1K training only). Extra data also applies."
+  },
+  "nextvit_small.bd_ssld_6m_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2207.05501",
+   "evidence": "Next-ViT paper 4.1.1 and repo README: models marked with a dagger are trained on a large-scale (6M) dataset following SSLD; the SSLD run recipe is not given (the README command covers ImageNet-1K training only). Extra data also applies."
+  },
+  "pit_b_distilled_224.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2103.16302",
+   "evidence": "Release-level. PiT paper section 4.1: the distill setting is the DeiT setting (compilation of DeiT training techniques) plus distillation token and RegNetY-16GF teacher. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "pit_s_distilled_224.in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2103.16302",
+   "evidence": "Release-level. PiT paper section 4.1: the distill setting is the DeiT setting (compilation of DeiT training techniques) plus distillation token and RegNetY-16GF teacher. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "regnety_120.sw_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  "regnety_160.lion_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  "regnety_320.swag_lc_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "weak",
+   "source": "https://arxiv.org/abs/2201.08371",
+   "evidence": "SWAG paper section 3: hashtag pretraining on Instagram images; mixup and label smoothing were tried in preliminary experiments and did not help (so not part of pretraining). The 'lc' weight is a linear classifier on ImageNet-1k whose training recipe is not described."
+  },
+  "regnety_640.seer_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "weak",
+   "source": "https://arxiv.org/abs/2103.01988",
+   "evidence": "SEER paper section 4: SwAV self-supervised pretraining on 1B random Instagram images, then ImageNet fine-tuning 35 epochs with SGD and 'the same data augmentation as in SwAV'; label smoothing, mixup and CutMix are not mentioned."
+  },
+  "repvit_m0_9.dist_450e_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2307.09283",
+   "evidence": "Release-level. RepViT paper section 3.1: recipe aligned with DeiT-style lightweight ViTs, using Mixup and label smoothing, RegNetY-16GF teacher. CutMix from the official repo: README training command uses main.py defaults (cutmix 1.0, mixup 0.8, smoothing 0.1)."
+  },
+  "repvit_m3.dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2307.09283",
+   "evidence": "Release-level. RepViT paper section 3.1: recipe aligned with DeiT-style lightweight ViTs, using Mixup and label smoothing, RegNetY-16GF teacher. CutMix from the official repo: README training command uses main.py defaults (cutmix 1.0, mixup 0.8, smoothing 0.1)."
+  },
+  "resmlp_12_224.fb_distilled_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2105.03404",
+   "evidence": "Release-level. ResMLP paper section 3.1: Lamb optimizer, 'the rest of the hyper-parameters follow the default setting used in DeiT'; distillation with RegNetY-16GF as in DeiT. Appendix D lists CutMix and Mixup in the DeiT-style training; DeiT Table 9 lists label smoothing 0.1."
+  },
+  "resmlp_big_24_224.fb_distilled_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2105.03404",
+   "evidence": "Release-level. ResMLP paper section 3.1: Lamb optimizer, 'the rest of the hyper-parameters follow the default setting used in DeiT'; distillation with RegNetY-16GF as in DeiT. Appendix D lists CutMix and Mixup in the DeiT-style training; DeiT Table 9 lists label smoothing 0.1."
+  },
+  "resmlp_big_24_224.fb_in22k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2105.03404",
+   "evidence": "ResMLP paper Table 3 reports ResMLP-B24/8 pretrained on ImageNet-21k (60 epochs) but gives no recipe for the 21k pretraining or the fine-tuning."
+  },
+  "resnetv2_152x2_bit.goog_teacher_in21k_ft_in1k_384": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2106.05237",
+   "evidence": "Patient-teacher paper: teacher is BiT-M ResNet-152x2 pretrained on ImageNet-21k and fine-tuned to 384 px 'following BiT'. BiT says MixUp is not used in pretraining and BiT-HyperRule uses MixUp 0.1 on large tasks, but the 384 px fine-tune is not stated to use BiT-HyperRule."
+  },
+  "resnetv2_50x1_bit.goog_distilled_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "yes",
+   "cutmix": "unknown",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2106.05237",
+   "evidence": "Release-level. Patient-teacher paper section 3: function matching distillation from the ImageNet-21k BiT teacher uses aggressive mixup (coefficients uniform in [0,1]) on consistent views. Label smoothing and CutMix are not mentioned."
+  },
+  "resnext101_32x8d.fb_swsl_ig1b_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "weak",
+   "source": "https://arxiv.org/abs/1905.00546",
+   "evidence": "Billion-scale semi-supervised paper: teacher/student pipeline on unlabeled or hashtag data then ImageNet fine-tune; no mention of label smoothing, mixup or CutMix."
+  },
+  "resnext50_32x4d.fb_ssl_yfcc100m_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "weak",
+   "source": "https://arxiv.org/abs/1905.00546",
+   "evidence": "Billion-scale semi-supervised paper: teacher/student pipeline on unlabeled or hashtag data then ImageNet fine-tune; no mention of label smoothing, mixup or CutMix."
+  },
+  "rexnetr_200.sw_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  "rexnetr_300.sw_in12k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/regnety_160.lion_in12k_ft_in1k",
+   "evidence": "Cards (all read): pretrained on ImageNet-12k and fine-tuned on ImageNet-1k by Ross Wightman in timm; no hyper-parameters published."
+  },
+  "seresnextaa101d_32x8d.sw_in12k_ft_in1k_288": {
+   "label_smoothing": "unknown",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://huggingface.co/timm/seresnextaa101d_32x8d.sw_in12k_ft_in1k_288",
+   "evidence": "Card: ImageNet-12k pretrain, ImageNet-1k fine-tune; recipe 'based on Swin Transformer train / pretrain recipe with modifications', AdamW, EMA, cosine LR. The modifications and the values of the three techniques are not given."
+  },
+  "swiftformer_l3.dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2303.15446",
+   "evidence": "Release-level. SwiftFormer paper appendix: Mixup and CutMix, label smoothing 0.1, RegNetY-16GF teacher for hard distillation as in DeiT and EfficientFormer. Card only says trained on ImageNet-1k."
+  },
+  "swiftformer_s.dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2303.15446",
+   "evidence": "Release-level. SwiftFormer paper appendix: Mixup and CutMix, label smoothing 0.1, RegNetY-16GF teacher for hard distillation as in DeiT and EfficientFormer. Card only says trained on ImageNet-1k."
+  },
+  "swin_small_patch4_window7_224.ms_in22k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://github.com/microsoft/Swin-Transformer/blob/main/configs/swin/swin_small_patch4_window7_224_22k.yaml",
+   "evidence": "Weight-specific configs. Official 22k pretrain and 22kto1k fine-tune yaml files of swin_small do not override augmentation, so config.py defaults apply: LABEL_SMOOTHING 0.1, MIXUP 0.8, CUTMIX 1.0."
+  },
+  "swinv2_base_window12to24_192to384.ms_in22k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2111.09883",
+   "evidence": "Weight-specific. SwinV2 paper Appendix A2.1: SwinV2-B ImageNet-22K pretraining uses Mixup and CutMix. Official configs swinv2_base_patch4_window12_192_22k.yaml and ..._22kto1k_ft.yaml keep config.py defaults: label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "tf_efficientnet_b3.ns_jft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "weak",
+   "source": "https://github.com/google-research/noisystudent",
+   "evidence": "Release-level, from the official Noisy Student code: main.py applies label_smoothing (default 0.1) to the labeled loss and has no mixup or CutMix option; train.sh lists B3/B4 settings without such flags. Paper noise = RandAugment, dropout, stochastic depth. JFT-300M pseudo-labels."
+  },
+  "tf_efficientnet_b4.ns_jft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "weak",
+   "source": "https://github.com/google-research/noisystudent",
+   "evidence": "Release-level, from the official Noisy Student code: main.py applies label_smoothing (default 0.1) to the labeled loss and has no mixup or CutMix option; train.sh lists B3/B4 settings without such flags. Paper noise = RandAugment, dropout, stochastic depth. JFT-300M pseudo-labels."
+  },
+  "tf_efficientnetv2_b3.in21k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "more_classes",
+   "source": "https://github.com/google/automl/blob/master/efficientnetv2/datasets.py",
+   "evidence": "Official EfficientNetV2 configs: ImageNet21k pretraining config sets mixup_alpha 0, cutmix_alpha 0, label_smoothing 0.0; ImagenetFt fine-tune config sets mixup 0, CutMix 0, label_smoothing 0.1. Covers all models (B3 and S) of the release."
+  },
+  "tf_efficientnetv2_s.in21k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "more_classes",
+   "source": "https://github.com/google/automl/blob/master/efficientnetv2/datasets.py",
+   "evidence": "Official EfficientNetV2 configs: ImageNet21k pretraining config sets mixup_alpha 0, cutmix_alpha 0, label_smoothing 0.0; ImagenetFt fine-tune config sets mixup 0, CutMix 0, label_smoothing 0.1. Covers all models (B3 and S) of the release."
+  },
+  "tiny_vit_11m_224.dist_in22k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2207.10666",
+   "evidence": "Weight-specific. TinyViT paper 5.1: Mixup and CutMix disabled for pretraining distillation on ImageNet-21k and for the ImageNet-1k fine-tune. Official configs 22k_distill and 22kto1k for 5M and 11M set MIXUP 0, CUTMIX 0; main.py then uses LabelSmoothingCrossEntropy with default 0.1 in the fine-tune. ImageNet-22k data also applies."
+  },
+  "tiny_vit_5m_224.dist_in22k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2207.10666",
+   "evidence": "Weight-specific. TinyViT paper 5.1: Mixup and CutMix disabled for pretraining distillation on ImageNet-21k and for the ImageNet-1k fine-tune. Official configs 22k_distill and 22kto1k for 5M and 11M set MIXUP 0, CUTMIX 0; main.py then uses LabelSmoothingCrossEntropy with default 0.1 in the fine-tune. ImageNet-22k data also applies."
+  },
+  "tresnet_m.miil_in21k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2104.10972",
+   "evidence": "Release-level. ImageNet-21K Pretraining for the Masses, Appendix B: 21K-P pretraining uses RandAugment, Cutout, label smoothing 0.2; Appendix D: ImageNet-1K fine-tune uses label smoothing 0.1. Mixup and CutMix are not listed. Section 5.3 adds a distillation loss for its ImageNet-1K results; not stated for this weight."
+  },
+  "tresnet_v2_l.miil_in21k_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2104.10972",
+   "evidence": "Release-level. ImageNet-21K Pretraining for the Masses, Appendix B: 21K-P pretraining uses RandAugment, Cutout, label smoothing 0.2; Appendix D: ImageNet-1K fine-tune uses label smoothing 0.1. Mixup and CutMix are not listed. Section 5.3 adds a distillation loss for its ImageNet-1K results; not stated for this weight."
+  },
+  "vit_base_patch32_224.augreg_in21k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "yes",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2106.10270",
+   "evidence": "Weight-specific. timm source URL of this weight: B_32-i21k-300ep ... aug_medium1; AugReg paper section 3.3 defines medium1 as RandAugment (2,15) with mixup 0.2. Paper augmentation is RandAugment plus Mixup only; label smoothing and CutMix are not stated."
+  },
+  "vit_base_patch32_clip_384.openai_ft_in12k_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "unknown",
+   "cutmix": "unknown",
+   "kind_documented": "image_text",
+   "source": "https://arxiv.org/abs/2212.07143",
+   "evidence": "Release-level template. Card cites Reproducible scaling laws recipes; its Tables 10 and 11 (ImageNet and ImageNet-12k fine-tune templates) give label smoothing 0.1 and mixup and CutMix 0, but the paper says specific runs vary (upscale sizes, 12k to 1k), so mixup and CutMix of this 384 px weight are left unknown. Also ImageNet-12k intermediate fine-tune."
+  },
+  "vit_large_patch14_clip_224.laion2b_ft_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "no",
+   "cutmix": "no",
+   "kind_documented": "image_text",
+   "source": "https://huggingface.co/timm/vit_large_patch14_clip_224.laion2b_ft_in1k/blob/main/train_args.yaml",
+   "evidence": "Weight-specific. train_args.yaml in the hub repository: smoothing 0.1, mixup 0.0, cutmix 0.0, ImageNet-1k fine-tune from the LAION-2B OpenCLIP tower."
+  },
+  "vit_large_r50_s32_384.augreg_in21k_ft_in1k": {
+   "label_smoothing": "unknown",
+   "mixup": "yes",
+   "cutmix": "unknown",
+   "kind_documented": "more_classes",
+   "source": "https://arxiv.org/abs/2106.10270",
+   "evidence": "Weight-specific. timm source URL of this weight: R50_L_32-i21k-300ep ... aug_medium2; AugReg paper section 3.3 defines medium2 as RandAugment (2,15) with mixup 0.5. Label smoothing and CutMix are not stated."
+  },
+  "xcit_large_24_p16_384.fb_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2106.09681",
+   "evidence": "Release-level. XCiT paper section 4.1: 'Our training setup follows the DeiT recipe'; distillation with a convolutional teacher as in DeiT. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  },
+  "xcit_tiny_12_p16_224.fb_dist_in1k": {
+   "label_smoothing": "yes",
+   "mixup": "yes",
+   "cutmix": "yes",
+   "kind_documented": "distillation",
+   "source": "https://arxiv.org/abs/2106.09681",
+   "evidence": "Release-level. XCiT paper section 4.1: 'Our training setup follows the DeiT recipe'; distillation with a convolutional teacher as in DeiT. DeiT Table 9 lists label smoothing 0.1, mixup 0.8, CutMix 1.0."
+  }
+ }
+}

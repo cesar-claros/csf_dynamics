@@ -24,6 +24,10 @@ images, on two stand-in sets made from a fixed subset of the validation images
 written for each model, <out-root>/zoo/<id>.json. A model with a result file is
 skipped, so the command can restart. The log has one line for the features of
 each set and one line for each score, with the seconds.
+With `--list a19` the models are the new population of
+`dynamics/frozen/a19_models.json` (amendment A19, timm weights trained with
+more than the ImageNet-1k labels), with the settings of `--list a18` and the
+folders <out-root>/zoo_pool4_full and <out-root>/zoo_pool4_mixed.
 
 Protocols: ../documentation/imagenet1k_public_models_protocol_2026-11-24.md,
 ../documentation/imagenet1k_second_library_amendment_2026-11-26.md, and
@@ -43,7 +47,15 @@ from PIL import Image
 from torch.nn import functional as F
 from torch.utils.data import DataLoader, Dataset, Subset
 
-from dynamics import heads, standin, zoo_list, zoo_pool3, zoo_pool3_list, zoo_timm_list
+from dynamics import (
+    heads,
+    standin,
+    zoo_list,
+    zoo_pool3,
+    zoo_pool3_list,
+    zoo_pool4_list,
+    zoo_timm_list,
+)
 from dynamics.config import (
     DEFAULT_PRECISION,
     EXTRA_LIMIT,
@@ -70,10 +82,11 @@ RESULTS = "zoo"
 #: of its result files.
 LISTS = {"a16": (zoo_list.load, lambda: list(PILOT), RESULTS),
          "a17": (zoo_timm_list.load, zoo_timm_list.pilot, "zoo_timm"),
-         "a18": (zoo_pool3_list.load, zoo_pool3_list.pilot, "zoo_pool3")}
-#: The list that runs each model in two precisions, with one folder for each, and
+         "a18": (zoo_pool3_list.load, zoo_pool3_list.pilot, "zoo_pool3"),
+         "a19": (zoo_pool4_list.load, zoo_pool4_list.pilot, "zoo_pool4")}
+#: The lists that run each model in two precisions, with one folder for each, and
 #: the stand-in tasks of the pilot that it computes for the direct choices.
-TWO_PRECISIONS = "a18"
+TWO_PRECISIONS = ("a18", "a19")
 FOLDER_SUFFIX = {True: "_mixed", False: "_full"}
 ACCEPTED_TASKS = ("shuffle16", "ampswap")
 #: Validation images of each class in the two stand-in sets, and their seed.
@@ -503,7 +516,8 @@ def main() -> None:
     parser.add_argument("--list", choices=sorted(LISTS), default="a16",
                         help="a16: the torchvision weights (default); a17: the "
                              "timm weights of amendment A17; a18: the third pool "
-                             "of amendment A18, in two precisions")
+                             "of amendment A18, in two precisions; a19: the new "
+                             "population of amendment A19, in two precisions")
     parser.add_argument("--imagenet-dir", required=True,
                         help="folder of dynamics.extract_imagenet, with train/ and "
                              "val/")
@@ -518,7 +532,7 @@ def main() -> None:
                         help="extract the features without mixed precision")
     parser.add_argument("--precisions", choices=("both", "full", "mixed"),
                         default="both",
-                        help="--list a18 only: full precision, then mixed "
+                        help="--list a18 and a19: full precision, then mixed "
                              "precision (default), or one of them")
     parser.add_argument("--full-pickle", action="store_true",
                         help="--list a18 only: read the weight files of OpenMMLab "
@@ -558,9 +572,9 @@ def main() -> None:
           flush=True)
     # Per run: mixed precision or not, and the folder of the result files.
     runs = [(not args.no_amp, results)]
-    if args.list == TWO_PRECISIONS:
+    if args.list in TWO_PRECISIONS:
         if args.no_amp:
-            parser.error("--list a18 takes --precisions, not --no-amp")
+            parser.error(f"--list {args.list} takes --precisions, not --no-amp")
         runs = [(amp, results + FOLDER_SUFFIX[amp]) for amp in (False, True)
                 if args.precisions in ("both", "mixed" if amp else "full")]
         if args.full_pickle:
