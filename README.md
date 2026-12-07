@@ -36,8 +36,12 @@ The protocol, with the gates and the decision rule, is in `../documentation/imag
 | `dynamics/analyze_v.py` | Amendments A9 and A10: freezes and tests the rules for the correct-only target of the paper. Part 1 has 10 classes, part 2 has 100 classes, and part 3 has 10 classes without label smoothing (local). |
 | `dynamics/analyze_y.py` | Amendment A11: checks if the fixed NCI score stays within 1 point at a weight decay of 5e-3 with 100 classes. It has no rule (local). |
 | `dynamics/analyze_r.py` | Amendment A13: applies the frozen rule of amendment A12 part 1 to runs of another architecture (ResNet-50, DenseNet-121), with no new fit (local). |
-| `dynamics/draw_recipes.py` | Amendments A14 and A15: draws the recipes, once, into `dynamics/frozen/a14_recipes.json` and `a15_recipes.json` (local). |
+| `dynamics/draw_recipes.py` | Amendments A14, A15, and A20: draws the recipes, once, into `dynamics/frozen/a14_recipes.json`, `a15_recipes.json`, and `a20_recipes.json` (local). |
 | `dynamics/build_sets_parquet.py` | Amendment A15: lists the image counts of the ImageNet classes (HPC), draws the 32 new ID class sets (local, once), and builds their folders from the parquet files, with gate D (HPC). |
+| `dynamics/draw_class_sets.py` | Amendment A20: holds the official class names of Food-101 and of OrganAMNIST, and draws the class sets of both, once, into `dynamics/frozen/a20_class_sets.json` (local). |
+| `dynamics/build_sets_food101.py` | Amendment A20: builds the folders of the 10 Food-101 class sets from the official folder, with gate D and a manifest (HPC). |
+| `dynamics/build_sets_medmnist.py` | Amendment A20: builds the folders of the 4 OrganAMNIST class sets and the medical OOD sets from the MedMNIST files, with gate D and a manifest (HPC). |
+| `dynamics/analyze_f.py`, `dynamics/frozen/stage_s_tabrule.json` | Amendment A20: applies the frozen choices of amendment A15 to the runs on Food-101 and on OrganAMNIST, with one outcome letter for the ridge rule and one for the rule with TabPFN-3.5 (`freeze`, `gates`, `room`, `export-tab`, `test`). The file holds the learner of the second rule and the hash of its 186 fit rows. Nothing is fitted for a letter (local). |
 | `dynamics/zoo_list.py` | Amendment A16: makes the frozen list of the public ImageNet-1k models of torchvision, with family, lineage, and two tags (local, once). |
 | `dynamics/extract_imagenet.py` | Amendment A16: writes the ImageNet validation images and a fixed training subset from the parquet files (HPC). |
 | `dynamics/zoo.py` | Amendment A16: evaluates public ImageNet-1k models with the preprocessing of each weight. Nothing is trained (HPC). |
@@ -925,6 +929,172 @@ If the evaluation of a model failed, add `--allow-missing` (in `export-tab` and 
 
 ```bash
 python -m dynamics.zoo_pool4_list freeze --results-file dyn_results/timm_meta/results-imagenet-v1.0.31.csv
+```
+
+### Amendment A20: the 10-class runs on other image sources (Food-101 and OrganAMNIST)
+
+The plan is `../documentation/other_image_sources_amendment_2026-12-02.md`. The network, the training code, the settings, and the range of the recipes are those of amendments A14 and A15: ResNet-18 from a random start, 160 px, 200 epochs, and one run for each recipe. Only the ID data change, with one exception: the organ runs have no left-to-right flip (see "No flip for the organ runs" below). Steps 1 to 8 build the data and run the stages on the HPC. Steps 9 to 12 are the analysis, local, with `dynamics/analyze_f.py`.
+
+- **Recipes.** F001 to F080 (Food-101), G001 to G032 (OrganAMNIST), and M01 to M04 (the pilot of OrganAMNIST) are in `dynamics/frozen/a20_recipes.json`, SHA-256 `99a0cab4fc32c05fe37510f5b725422b94de2da647c7c21d55df47829b0800b3`. A class set has 8 recipes, two in each cell of kind and label smoothing. Recipe number i of a letter belongs to class set (i - 1) div 8 + 1. The pilot has one recipe of each cell: M01 and M04 are on class set 1, and M02 and M03 are on class set 2.
+- **Class sets.** They are in `dynamics/frozen/a20_class_sets.json`, SHA-256 `ba577fbc0908e08e27bf78722181425b2b56779daa8f7cc656d1a02ee757444b`. Food-101 has 10 sets of 10 classes, with no class in two sets. The class `gyoza` is not used. OrganAMNIST has 4 sets of 10 of its 11 organs. They leave out `femur-right`, `pancreas`, `lung-left`, and `kidney-right`.
+- **Class names.** The 101 names of Food-101 are those of the dataset card `https://huggingface.co/datasets/ethz/food101`. The 11 organs and their label numbers are those of the file `medmnist/info.py` (version 3.0.2) of `https://github.com/MedMNIST/MedMNIST`. Both were read on 2026-12-07.
+- **ID images.** A Food-101 set takes the official split: 7,500 training images, and the 2,500 test images as the validation images. These are fewer images than in the earlier runs (9,469 and 3,925), and the training labels have noise. An OrganAMNIST set takes its training images from the `train` split and its validation images from the `test` split, with at most 947 and 392 images for each class. Its images are grey. The data code copies the channel to three channels.
+- **OOD sets.** A Food-101 run has the OOD sets of stage `s`. An OrganAMNIST run has the same sets and six medical sets. Their names in the result files are `pathmnist`, `bloodmnist`, `chestmnist` (far, test images, the same for every class set), `organ_left_out` (the test images of the organ that the class set leaves out), and `organcmnist`, `organsmnist` (the test images of the 10 organs of the class set in the coronal and the sagittal view). Each has at most 5,000 images. `run_stage` stops before any training if the command of an OrganAMNIST run does not give all six.
+- **Time, estimated.** About 6 minutes for a Food-101 run, so about 8 GPU-hours for stage `f`. About half a GPU-hour for the pilot, and about 4 GPU-hours for stage `g`.
+- **No flip for the organ runs.** The augmented recipes of the organ runs (M01 to M04 and G001 to G032) use the random resized crop and no left-to-right flip. Six of the 11 organs are left and right pairs, so a flip gives wrong labels. In the class sets 1, 3, and 4, the left-out organ is the partner of an ID organ, so a flip also shows the model that organ. This is a difference to amendments A14 and A15 for this dataset only: the Food-101 recipes and every earlier recipe keep the flip. The user decided it on 2026-12-07, before any run. The setting is the field `flip` of each recipe in the frozen file (true for F, false for G and M). It is fixed, not drawn. `meta.json` of a run records it, and gate D of the analysis compares it with the recipe.
+
+**1. Download Food-101, on the HPC.** The address is the one of the dataset page `https://data.vision.ee.ethz.ch/cvl/datasets_extra/food-101/` and of torchvision. The archive has 5 GB, and its MD5 in torchvision is `85eeb15f3717b99a5da872d97d918f87`. It unpacks to the folder `food-101` with `images/<class>/<id>.jpg`, `meta/train.txt`, and `meta/test.txt`:
+
+```bash
+wget http://data.vision.ee.ethz.ch/cvl/food-101.tar.gz && md5sum food-101.tar.gz && tar xzf food-101.tar.gz
+```
+
+```bash
+export FOOD101_DIR=/path/to/food-101 A20_FOOD_DIR=/path/to/a20_food101_sets
+```
+
+**2. Build the 10 Food-101 class sets, on the HPC,** after a pull. The two builders of this amendment use the resize of `build_subset.py`, so they need `pyarrow`, as the build of Stage H does. The script resizes 100,000 images to 160 px and writes `set01` to `set10`. It prints the hash of the frozen file, and the image counts, the hash of the split, and gate D for each set. It writes the same facts to `$A20_FOOD_DIR/build_manifest.json`:
+
+```bash
+nohup python -m dynamics.build_sets_food101 --source $FOOD101_DIR --out $A20_FOOD_DIR > dyn_f_build.log 2>&1 &
+```
+
+**3. The first Food-101 run,** for the gates and the time. `--id-root` gives each run the folder of its class set. Set `OOD` as for step 0:
+
+```bash
+nohup python -m dynamics.run_stage --stage f_first --save-epochs 200 --eval-epochs 200 --suite step0 --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --out-root $DYN_ROOT --id-root $A20_FOOD_DIR --imagewoof-dir $IMAGEWOOF_DIR --textures-dir $TEXTURES_DIR > dyn_f_first.log 2>&1 &
+```
+
+**4. The 80 runs of stage `f`.** The first run is not repeated:
+
+```bash
+nohup python -m dynamics.run_stage --stage f --save-epochs 200 --eval-epochs 200 --suite step0 --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --out-root $DYN_ROOT --id-root $A20_FOOD_DIR --imagewoof-dir $IMAGEWOOF_DIR --textures-dir $TEXTURES_DIR > dyn_f.log 2>&1 &
+```
+
+The archive takes the manifest of the build with it, for the data gate of the analysis:
+
+```bash
+cd "$DYN_ROOT" && cp $A20_FOOD_DIR/build_manifest.json a20_food101_manifest.json && tar czf dyn_stage_f.tgz --exclude=checkpoints --exclude=features --exclude=last.pt a20_food101_manifest.json runs/F???_seed0
+```
+
+**5. Download the six MedMNIST files, on the HPC.** The addresses are those of `medmnist/info.py`: the Zenodo record `https://zenodo.org/records/10519652` (MedMNIST+, version 3.0). The six files have about 21 GB together, and `pathmnist_224.npz` alone has 12.6 GB. A file holds the arrays `train_images`, `train_labels`, `val_images`, `val_labels`, `test_images`, and `test_labels`:
+
+```bash
+export MEDMNIST_DIR=/path/to/medmnist_224 A20_MED_DIR=/path/to/a20_organamnist_sets
+```
+
+```bash
+mkdir -p $MEDMNIST_DIR && for name in organamnist organcmnist organsmnist pathmnist bloodmnist chestmnist; do wget -O $MEDMNIST_DIR/${name}_224.npz "https://zenodo.org/records/10519652/files/${name}_224.npz?download=1"; done
+```
+
+Check the files. The MD5 values of the record are `50747347e05c87dd3aaf92c49f9f3170` (organamnist), `050f5e875dc056f6768abf94ec9995d1` (organcmnist), `b354719e553fbbb2513d5533f52a4cb1` (organsmnist), `2c51a510bcdc9cf8ddb2af93af1eadec` (pathmnist), `b718ff6835fcbdb22ba9eacccd7b2601` (bloodmnist), and `45bd33e6f06c3e8cdb481c74a89152aa` (chestmnist):
+
+```bash
+md5sum $MEDMNIST_DIR/*_224.npz
+```
+
+**6. Build the 4 OrganAMNIST class sets and the medical OOD sets, on the HPC.** The script holds the images of one or two splits in memory at a time, at most about 3 GB. It writes PNG files of 160 px: `set01` to `set04` with `train/`, `val/`, and `ood/` (the near sets of the class set), and `ood/` with the three far sets. It stops if a file does not have the documented arrays (8-bit images, grey or with three channels, and one label for an organ image). It prints the image counts, the hash of the split, and gate D for each set. It writes the same facts to `$A20_MED_DIR/build_manifest.json`:
+
+```bash
+nohup python -m dynamics.build_sets_medmnist --source $MEDMNIST_DIR --out $A20_MED_DIR > dyn_g_build.log 2>&1 &
+```
+
+**7. The pilot: the 4 runs of stage `g_pilot`,** on the class sets 1 and 2. Write `{set}` as it is: `run_stage` replaces it with the folder name of the class set of each run. The pilot runs are not test runs:
+
+```bash
+nohup python -m dynamics.run_stage --stage g_pilot --save-epochs 200 --eval-epochs 200 --suite step0 --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --extra-set pathmnist=$A20_MED_DIR/ood/pathmnist --extra-set bloodmnist=$A20_MED_DIR/ood/bloodmnist --extra-set chestmnist=$A20_MED_DIR/ood/chestmnist --extra-set organ_left_out=$A20_MED_DIR/{set}/ood/organ_left_out --extra-set organcmnist=$A20_MED_DIR/{set}/ood/organcmnist --extra-set organsmnist=$A20_MED_DIR/{set}/ood/organsmnist --out-root $DYN_ROOT --id-root $A20_MED_DIR --imagewoof-dir $IMAGEWOOF_DIR --textures-dir $TEXTURES_DIR > dyn_g_pilot.log 2>&1 &
+```
+
+```bash
+cd "$DYN_ROOT" && cp $A20_MED_DIR/build_manifest.json a20_organamnist_manifest.json && tar czf dyn_stage_g_pilot.tgz --exclude=checkpoints --exclude=features --exclude=last.pt a20_organamnist_manifest.json runs/M0?_seed0
+```
+
+**8. The 32 runs of stage `g`,** only for a target that the rule of the pilot leaves (see the plan):
+
+```bash
+nohup python -m dynamics.run_stage --stage g --save-epochs 200 --eval-epochs 200 --suite step0 --extra-set inaturalist=$OOD/inaturalist --extra-set places=$OOD/places --extra-set sun=$OOD/sun --extra-set openimage_o=$OOD/openimage_o --extra-set ssb_hard=$OOD/ssb_hard --extra-set ninco=$OOD/ninco --extra-set imagenet_o=$OOD/imagenet_o --extra-set pathmnist=$A20_MED_DIR/ood/pathmnist --extra-set bloodmnist=$A20_MED_DIR/ood/bloodmnist --extra-set chestmnist=$A20_MED_DIR/ood/chestmnist --extra-set organ_left_out=$A20_MED_DIR/{set}/ood/organ_left_out --extra-set organcmnist=$A20_MED_DIR/{set}/ood/organcmnist --extra-set organsmnist=$A20_MED_DIR/{set}/ood/organsmnist --out-root $DYN_ROOT --id-root $A20_MED_DIR --imagewoof-dir $IMAGEWOOF_DIR --textures-dir $TEXTURES_DIR > dyn_g.log 2>&1 &
+```
+
+```bash
+cd "$DYN_ROOT" && cp $A20_MED_DIR/build_manifest.json a20_organamnist_manifest.json && tar czf dyn_stage_g.tgz --exclude=checkpoints --exclude=features --exclude=last.pt a20_organamnist_manifest.json runs/G???_seed0
+```
+
+**The analysis has two rules, and each one has its own outcome letter.** Rule 1 is the frozen ridge rule of amendment A15 (`dynamics/frozen/stage_s_rules.json`). Rule 2 is TabPFN-3.5 with seed 0 on the 186 fit rows of that rule, with the same inputs and target (`dynamics/frozen/stage_s_tabrule.json`). The simple choices are the choice by cell and the fixed score of amendment A15, and two direct choices with no fit. Nothing is fitted for a letter. A rule holds if its mean regret is at most 1.0 point and it is above 1.0 point in fewer than half of the units. It adds if the 95% interval of its difference to the choice by cell is below 0. The letter is A (adds and holds), H (holds), or F (does not hold). The unit is the class set for Food-101 (10 units) and the recipe for OrganAMNIST. The plan has two letters for a target and no correction for the two chances. The analysis reads the results of the earlier runs too, so `dyn_results` must hold the runs of the fit of amendment A15.
+
+**9. Gates and times (local).** After `tar xzf dyn_stage_f.tgz -C dyn_results`, which also puts `a20_food101_manifest.json` into `dyn_results`. For the first run alone, pack the manifest and `runs/F001_seed0` in the same way. The step reads no regret. Gate D: the frozen recipes and class sets have their hashes, the manifest of the builder has the hash, the classes, and the image counts of the frozen class sets, and every run has the settings of its recipe, the classes and the image counts of its class set, and the OOD sets of amendment A15. Gate S: every score has a finite value. Gate T, as in amendment A15: a run passes with a validation accuracy of at least 60%, a class set needs 3 recipes, and the test is not decided if more than a quarter of the class sets leave. Gate M: the stored and the derived target agree. The report also has the training and evaluation times:
+
+```bash
+uv run python -m dynamics.analyze_f gates --results-root dyn_results --part food
+```
+
+The same for the pilot of OrganAMNIST, after `tar xzf dyn_stage_g_pilot.tgz -C dyn_results`, and for stage `g` with `--part medmnist`:
+
+```bash
+uv run python -m dynamics.analyze_f gates --results-root dyn_results --pilot
+```
+
+**10. The room to select, from the pilot (local).** For each of the four pilot runs and for two targets, the report has the regret of the frozen fixed score of amendment A15 and the AUROC of the best score. The targets are `photo` (the four photograph far sets of amendment A15) and `medical` (`pathmnist`, `bloodmnist`, `chestmnist`). The rule was fixed in the plan: a target has no room, and gets no test, if the regret of the fixed score is at most 0.5 point in all four runs. Stage `g` (step 8) runs only if a target has room:
+
+```bash
+uv run python -m dynamics.analyze_f room --results-root dyn_results
+```
+
+**11. Rule 2, before the analysis.** After all runs of a stage are in `dyn_results`. The step writes `dynamics/outputs/rule_tables_a20_food.npz` with two sets of tables: `F` (the 186 fit rows of amendment A15, and the inputs of the runs that pass the gates) and `FX` (one fit for each class set left out, on the 186 fit rows and the Food-101 runs of the other class sets). Set `FX` holds far targets of Food-101 runs as fit rows, for a planned secondary reading. The step stops if the fit rows do not have the frozen hash, or if the ridge regression from the tables does not give the choices of the frozen rule. It computes and prints no regret:
+
+```bash
+uv run python -m dynamics.analyze_f export-tab --results-root dyn_results --part food
+```
+
+For OrganAMNIST the file is `dynamics/outputs/rule_tables_a20_medmnist.npz`, with the one set `G`:
+
+```bash
+uv run python -m dynamics.analyze_f export-tab --results-root dyn_results --part medmnist
+```
+
+Copy the tables to the HPC, and fit there with the TabPFN image and the repository `csf_dynamics_tabpfn` (commit `4283470`), as for amendments A18 and A19. Food-101 has 11 fits for each learner and seed, and OrganAMNIST has one:
+
+```bash
+nohup python -m dynamics.fit_tables --tables rule_tables_a20_food.npz --out rule_predictions_a20_food.npz --learners tabpfn_v3.5 tabpfn_v2.5 forest ridge --seeds 0 1 2 3 4 > dyn_fit_a20_food.log 2>&1 &
+```
+
+```bash
+nohup python -m dynamics.fit_tables --tables rule_tables_a20_medmnist.npz --out rule_predictions_a20_medmnist.npz --learners tabpfn_v3.5 tabpfn_v2.5 forest ridge --seeds 0 1 2 3 4 > dyn_fit_a20_medmnist.log 2>&1 &
+```
+
+**12. The test (local),** with the predictions in `dynamics/outputs`. The step stops with no predictions, so that the choices of rule 2 exist before a target is read. The report has the gates, the two outcome letters, and the planned secondary readings: the difference of the two rules (P+, P0, or P-), every learner of the predictions file, the simple choices alone, the regret by cell, the inputs outside the range of the fit rows, the AUGRC, the recipe as the unit, the far target with no `openimage_o`, the near sets and textures, the fit with each class set left out, and a table of the runs:
+
+```bash
+uv run python -m dynamics.analyze_f test --results-root dyn_results --part food --tab-predictions dynamics/outputs/rule_predictions_a20_food.npz
+```
+
+The test of OrganAMNIST gives one pair of letters for each target of `--targets`. Give the targets that the pilot leaves (`photo`, `medical`, or both). If the four pilot runs are in `dyn_results`, the step stops when the targets of the command are not those of the rule of the pilot. On the target `medical` the choices of the two rules are the same choices, and the regret is on the mean AUROC of the three medical far sets:
+
+```bash
+uv run python -m dynamics.analyze_f test --results-root dyn_results --part medmnist --targets photo medical --tab-predictions dynamics/outputs/rule_predictions_a20_medmnist.npz
+```
+
+If the training of a run failed, add `--count-missing-as-failed` (in `export-tab` and in `test`): the run then counts as a failure of gate T.
+
+**Rule 2 was frozen once, for the record (local, done).** The step wrote `dynamics/frozen/stage_s_tabrule.json`, SHA-256 `9f7071a71dff2988d170132ba1ab42bd5fe2390b4180a932232fde5376b64c13`, and does not write it again. The file has the learner (TabPFN-3.5, seed 0, tabpfn 10.2.0, no row weights), the fit script, and the hash of the 186 fit rows, `654dbfa601204b0414de477c937b49df4fd509d3eb7de2017b8fbba54be230d3`. The fit rows are those of the fit `frozen` of `analyze_tabrule.bed_a15`: the final checkpoints of the training runs of amendment A15, with the transform of its ridge rule:
+
+```bash
+uv run python -m dynamics.analyze_f freeze --results-root dyn_results
+```
+
+**A dry run on the runs of amendment A15, for the record (local).** `--stage s` reads stage `s` in the place of stage `f`, and `--ridge-stand-in` takes the ridge regression from the tables in the place of the predictions of TabPFN. The two options are for dry runs and tests only. The letters section then has the numbers of amendment A15 for both rules: 0.91 with 12 of 32 class sets above 1 point, 1.60 with 21 of 32 for the choice by cell, and a difference of -0.69 (-1.00 to -0.37):
+
+```bash
+uv run python -m dynamics.analyze_f test --results-root dyn_results --part food --stage s --ridge-stand-in --out /tmp/a20_dry_run.md
+```
+
+**The draws, for the record (local, done).** Each script wrote its frozen file once and does not write it again:
+
+```bash
+uv run python -m dynamics.draw_recipes --amendment a20
+```
+
+```bash
+uv run python -m dynamics.draw_class_sets
 ```
 
 ### Stage H: 100 classes

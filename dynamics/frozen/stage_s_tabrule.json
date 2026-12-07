@@ -1,0 +1,40 @@
+{
+ "amendment": "A20",
+ "beds": {
+  "food": "F",
+  "medmnist": "G"
+ },
+ "learner": "tabpfn_v3.5",
+ "seed": 0,
+ "package": "tabpfn 10.2.0",
+ "fit_script": "csf_dynamics_tabpfn, dynamics/fit_tables.py, commit 4283470",
+ "settings": "the default regressor of the version, one regressor for each score, no row weights",
+ "choice": "the score with the largest prediction",
+ "reported": {
+  "second_learner": "tabpfn_v2.5",
+  "seeds": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "controls": [
+   "forest",
+   "ridge"
+  ]
+ },
+ "rules_file": "stage_s_rules.json",
+ "rules_sha256": "f4eee53e1698cdcdf06ec43459db39e7b0f80463f70db0d7838e8e25fbebe115",
+ "transform": "the transform of the rule `statistics` of the far sets",
+ "target": [
+  "inaturalist",
+  "places",
+  "sun",
+  "openimage_o"
+ ],
+ "fit_rows": 186,
+ "inputs": 69,
+ "targets": 23,
+ "fit_sha256": "654dbfa601204b0414de477c937b49df4fd509d3eb7de2017b8fbba54be230d3"
+}

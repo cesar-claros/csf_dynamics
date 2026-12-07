@@ -29,11 +29,16 @@ from dynamics.config import (
     checkpoint_epochs,
     expected_classes,
     parse_run,
+    required_sets,
     set_folder,
 )
 from dynamics.data import class_folders
 from dynamics.evaluate import evaluate_run, validation_pass
 from dynamics.train import train_run
+
+#: In the folder of an extra set, this text stands for the folder name of the
+#: class set of each run (`set01`, ...).
+SET_FIELD = "{set}"
 
 
 def recheck_epochs(epochs: int) -> list[int]:
@@ -60,10 +65,42 @@ def id_folder(spec: RunSpec, id_dir: Path | None, id_root: Path | None) -> Path:
     return Path(id_dir)
 
 
+def extra_sets(spec: RunSpec, extra: list[tuple[str, str]]
+               ) -> tuple[tuple[str, Path], ...]:
+    """The extra OOD sets of one run, as (name, folder) pairs.
+
+    `{set}` in a folder is replaced by the folder name of the class set of the
+    run. So one command can give each run the OOD sets of its class set.
+
+    Raises:
+        ValueError: If a folder needs a class set and the run has none, or if a
+            folder does not exist.
+    """
+    name = set_folder(spec.recipe)
+    found = []
+    for label, folder in extra:
+        if SET_FIELD in folder:
+            if name is None:
+                raise ValueError(f"{spec.name} has no class set for the folder of "
+                                 f"the extra set {label}")
+            folder = folder.replace(SET_FIELD, name)
+        if not Path(folder).is_dir():
+            raise ValueError(f"the extra set {label} of {spec.name} has no folder: "
+                             f"{folder}")
+        found.append((label, Path(folder)))
+    return tuple(found)
+
+
+def missing_sets(specs: list[RunSpec], names: list[str]) -> list[str]:
+    """Extra OOD sets that a run of the list must evaluate and that are not given."""
+    return sorted({name for spec in specs for name in required_sets(spec.recipe)}
+                  - set(names))
+
+
 def wrong_folder(specs: list[RunSpec], id_dir: Path | None,
                  id_root: Path | None = None) -> list[str]:
-    """Runs of amendments A14 and A15 whose ID classes are not those of their
-    folder."""
+    """Runs of amendments A14, A15, and A20 whose ID classes are not those of
+    their folder."""
     wrong = []
     for spec in specs:
         wanted = expected_classes(spec.recipe)
@@ -98,7 +135,9 @@ def main() -> None:
                              "results folder")
     parser.add_argument("--extra-set", action="append", default=[],
                         metavar="NAME=DIR",
-                        help="one more OOD set; repeat the option for more sets")
+                        help="one more OOD set; repeat the option for more sets; "
+                             "{set} in DIR is the folder name of the class set of "
+                             "each run")
     parser.add_argument("--extra-limit", type=int, default=EXTRA_LIMIT,
                         help="largest number of images of each extra set")
     parser.add_argument("--suite", default="",
@@ -139,12 +178,13 @@ def main() -> None:
     if args.reference_check and not args.suite:
         parser.error("give --reference-check with --suite, so that its results "
                      "stay apart from the earlier results")
-    extra = []
+    extra: list[tuple[str, str]] = []
     for item in args.extra_set:
         name, separator, folder = item.partition("=")
-        if not separator or not name or not Path(folder).is_dir():
+        if not separator or not name or not (SET_FIELD in folder
+                                             or Path(folder).is_dir()):
             parser.error(f"--extra-set needs NAME=DIR with an existing folder: {item}")
-        extra.append((name, Path(folder)))
+        extra.append((name, folder))
 
     specs: list[RunSpec] = STAGES[args.stage] if args.stage else []
     if args.only:
@@ -154,12 +194,16 @@ def main() -> None:
     id_root = Path(args.id_root) if args.id_root else None
     try:
         folders = {spec.name: id_folder(spec, id_dir, id_root) for spec in specs}
+        extras = {spec.name: extra_sets(spec, extra) for spec in specs}
     except ValueError as error:
         parser.error(str(error))
     mismatch = wrong_folder(specs, id_dir, id_root)
     if mismatch and not smoke:
         parser.error("the ID folder does not have the classes of these runs: "
                      + ", ".join(mismatch))
+    absent = missing_sets(specs, [name for name, _ in extra])
+    if absent and not smoke and not args.valstats_only and not args.skip_eval:
+        parser.error("these runs need the extra sets " + ", ".join(absent))
     out_root, device = Path(args.out_root), torch.device(args.device)
     shared = {"workers": args.workers, "limit": args.limit,
               "image_size": args.image_size}
@@ -170,7 +214,7 @@ def main() -> None:
         paths = DataPaths(folders[spec.name],
                           Path(args.imagewoof_dir) if args.imagewoof_dir else None,
                           Path(args.textures_dir) if args.textures_dir else None,
-                          tuple(extra), args.extra_limit)
+                          extras[spec.name], args.extra_limit)
         try:
             if args.valstats_only:
                 validation_pass(spec, paths, out_root, device, **shared)

@@ -1,0 +1,214 @@
+{
+ "amendment": "A20",
+ "seed": 20,
+ "food101": {
+  "sets": {
+   "1": [
+    "clam_chowder",
+    "crab_cakes",
+    "french_fries",
+    "hamburger",
+    "hot_and_sour_soup",
+    "hot_dog",
+    "hummus",
+    "lobster_roll_sandwich",
+    "poutine",
+    "spring_rolls"
+   ],
+   "2": [
+    "beef_carpaccio",
+    "beef_tartare",
+    "beignets",
+    "creme_brulee",
+    "grilled_cheese_sandwich",
+    "huevos_rancheros",
+    "ice_cream",
+    "onion_rings",
+    "pizza",
+    "ravioli"
+   ],
+   "3": [
+    "breakfast_burrito",
+    "bruschetta",
+    "caprese_salad",
+    "french_onion_soup",
+    "lobster_bisque",
+    "pad_thai",
+    "scallops",
+    "shrimp_and_grits",
+    "tacos",
+    "tiramisu"
+   ],
+   "4": [
+    "cannoli",
+    "falafel",
+    "french_toast",
+    "garlic_bread",
+    "greek_salad",
+    "lasagna",
+    "macarons",
+    "miso_soup",
+    "red_velvet_cake",
+    "seaweed_salad"
+   ],
+   "5": [
+    "bread_pudding",
+    "cheese_plate",
+    "chicken_curry",
+    "chocolate_mousse",
+    "eggs_benedict",
+    "fish_and_chips",
+    "paella",
+    "peking_duck",
+    "ramen",
+    "strawberry_shortcake"
+   ],
+   "6": [
+    "baby_back_ribs",
+    "beet_salad",
+    "carrot_cake",
+    "chocolate_cake",
+    "guacamole",
+    "macaroni_and_cheese",
+    "nachos",
+    "pho",
+    "samosa",
+    "spaghetti_carbonara"
+   ],
+   "7": [
+    "caesar_salad",
+    "chicken_wings",
+    "club_sandwich",
+    "donuts",
+    "edamame",
+    "filet_mignon",
+    "grilled_salmon",
+    "omelette",
+    "panna_cotta",
+    "prime_rib"
+   ],
+   "8": [
+    "ceviche",
+    "cup_cakes",
+    "escargots",
+    "foie_gras",
+    "fried_rice",
+    "mussels",
+    "pancakes",
+    "sashimi",
+    "tuna_tartare",
+    "waffles"
+   ],
+   "9": [
+    "bibimbap",
+    "cheesecake",
+    "dumplings",
+    "fried_calamari",
+    "gnocchi",
+    "oysters",
+    "pulled_pork_sandwich",
+    "risotto",
+    "steak",
+    "sushi"
+   ],
+   "10": [
+    "apple_pie",
+    "baklava",
+    "chicken_quesadilla",
+    "churros",
+    "croque_madame",
+    "deviled_eggs",
+    "frozen_yogurt",
+    "pork_chop",
+    "spaghetti_bolognese",
+    "takoyaki"
+   ]
+  },
+  "unused": [
+   "gyoza"
+  ],
+  "train_images": 7500,
+  "val_images": 2500,
+  "source_classes": 101,
+  "source": "https://huggingface.co/datasets/ethz/food101 (dataset card, names of the class label; read on 2026-12-07). The list `_NAMES` of https://huggingface.co/datasets/nateraw/food101/blob/main/food101.py is the same",
+  "source_sha256": "a5845564e1140c178ded1515072359eb8bf0026b38386dd171ecdd877d844600",
+  "class_list_sha256": "98031249998f16136203fe09acd96b0b38aed78428b0bb69f6609549f8b57c4e"
+ },
+ "organamnist": {
+  "sets": {
+   "1": [
+    "bladder",
+    "femur-left",
+    "heart",
+    "kidney-left",
+    "kidney-right",
+    "liver",
+    "lung-left",
+    "lung-right",
+    "pancreas",
+    "spleen"
+   ],
+   "2": [
+    "bladder",
+    "femur-left",
+    "femur-right",
+    "heart",
+    "kidney-left",
+    "kidney-right",
+    "liver",
+    "lung-left",
+    "lung-right",
+    "spleen"
+   ],
+   "3": [
+    "bladder",
+    "femur-left",
+    "femur-right",
+    "heart",
+    "kidney-left",
+    "kidney-right",
+    "liver",
+    "lung-right",
+    "pancreas",
+    "spleen"
+   ],
+   "4": [
+    "bladder",
+    "femur-left",
+    "femur-right",
+    "heart",
+    "kidney-left",
+    "liver",
+    "lung-left",
+    "lung-right",
+    "pancreas",
+    "spleen"
+   ]
+  },
+  "left_out": {
+   "1": "femur-right",
+   "2": "pancreas",
+   "3": "lung-left",
+   "4": "kidney-right"
+  },
+  "labels": {
+   "0": "bladder",
+   "1": "femur-left",
+   "2": "femur-right",
+   "3": "heart",
+   "4": "kidney-left",
+   "5": "kidney-right",
+   "6": "liver",
+   "7": "lung-left",
+   "8": "lung-right",
+   "9": "pancreas",
+   "10": "spleen"
+  },
+  "train_images_per_class": 947,
+  "val_images_per_class": 392,
+  "source_classes": 11,
+  "source": "https://github.com/MedMNIST/MedMNIST/blob/main/medmnist/info.py (version 3.0.2, key `label` of the entry `organamnist`; read on 2026-12-07). The entries `organcmnist` and `organsmnist` have the same labels",
+  "source_sha256": "374989b590cff501a43aa1c3547da6d2e960b5097016f76ea9792dc76e33eb65",
+  "class_list_sha256": "3f12a892916b91335f44c6fbc0fb00e7392fbc17063f85a832230d3634a316d9"
+ }
+}

@@ -56,12 +56,18 @@ def eval_transform(size: int) -> transforms.Compose:
                                transforms.ToTensor()])
 
 
-def train_transform(size: int, augment: bool) -> transforms.Compose:
+def train_transform(size: int, augment: bool, flip: bool = True) -> transforms.Compose:
+    """The training transform of a recipe.
+
+    A plain recipe takes the evaluation transform. An augmented recipe takes a
+    random resized crop and, with `flip`, a random left-to-right flip.
+    """
     if not augment:
         return eval_transform(size)
+    mirror = [transforms.RandomHorizontalFlip()] if flip else []
     return transforms.Compose([
-        transforms.RandomResizedCrop(size, scale=RRC_SCALE),
-        transforms.RandomHorizontalFlip(), transforms.ToTensor()])
+        transforms.RandomResizedCrop(size, scale=RRC_SCALE), *mirror,
+        transforms.ToTensor()])
 
 
 class ImageList(Dataset):
@@ -200,11 +206,15 @@ def labelled_split(root: Path, split: str, held_out: int | None,
 
 
 def training_set(paths: DataPaths, held_out: int | None, size: int, augment: bool,
-                 limit: int | None = None) -> tuple[ImageList, list[str]]:
-    """The training split with the training transform, and the kept classes."""
+                 limit: int | None = None, flip: bool = True
+                 ) -> tuple[ImageList, list[str]]:
+    """The training split with the training transform, and the kept classes.
+
+    `flip` is the left-to-right flip of an augmented recipe (see `train_transform`).
+    """
     files, labels, classes, _ = labelled_split(paths.imagenette, "train", held_out,
                                                limit)
-    return ImageList(files, labels, train_transform(size, augment)), classes
+    return ImageList(files, labels, train_transform(size, augment, flip)), classes
 
 
 def evaluation_sets(paths: DataPaths, held_out: int | None, size: int,

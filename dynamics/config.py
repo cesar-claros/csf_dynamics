@@ -52,7 +52,8 @@ class Recipe:
     The learning rate warms up to `lr`, follows a cosine from `lr` to `lr_floor`
     until epoch `decay_epochs` (the last epoch if None), and then stays at
     `lr_floor`. `amp` turns mixed precision on a GPU on or off. `arch` is the
-    network: one of `ARCHS`.
+    network: one of `ARCHS`. `flip` is the random left-to-right flip of an
+    augmented recipe. Only the organ recipes of amendment A20 turn it off.
     """
 
     augment: bool
@@ -64,6 +65,7 @@ class Recipe:
     decay_epochs: int | None = None
     amp: bool = True
     arch: str = "resnet18"
+    flip: bool = True
 
 
 def _long(augment: bool, **changes: Any) -> Recipe:
@@ -227,8 +229,68 @@ def a15_class_sets() -> dict[int, tuple[str, ...]]:
     return {int(number): tuple(classes) for number, classes in stored.items()}
 
 
+#: Amendment A20: the 10-class runs on other image sources, with recipes drawn
+#: once by `dynamics/draw_recipes.py`. F001 to F080 are Food-101: 8 for each of 10
+#: class sets. G001 to G032 are OrganAMNIST: 8 for each of 4 class sets. M01 to M04
+#: are the pilot of OrganAMNIST, on its first two class sets. The organ recipes
+#: have no left-to-right flip: six of the 11 organs are left and right pairs.
+A20_RECIPES_PATH = FROZEN_DIR / "a20_recipes.json"
+A20_CLASS_SETS_PATH = FROZEN_DIR / "a20_class_sets.json"
+_a20 = json.loads(A20_RECIPES_PATH.read_text())
+for _name, _settings in _a20["recipes"].items():
+    RECIPES[_name] = Recipe(**_settings)
+A20_PER_SET: int = _a20["per_set"]
+#: Class set of each pilot recipe.
+A20_PILOT_SETS: dict[str, int] = _a20["pilot_sets"]
+#: Image source of the recipes of each letter, and its number of class sets.
+A20_SOURCES = {"F": "food101", "G": "organamnist"}
+A20_SETS = {"food101": 10, "organamnist": 4}
+#: Set names of the medical OOD sets of an OrganAMNIST run. The far sets are the
+#: same for every class set. The near sets are those of the class set of the run:
+#: its left-out organ, and its 10 organs in the coronal and the sagittal view.
+A20_MEDICAL_FAR = ("pathmnist", "bloodmnist", "chestmnist")
+A20_MEDICAL_NEAR = ("organ_left_out", "organcmnist", "organsmnist")
+
+
+def a20_set_of(recipe: str) -> tuple[str, int] | None:
+    """Image source and number of the class set of a recipe of amendment A20."""
+    if recipe in A20_PILOT_SETS:
+        return "organamnist", A20_PILOT_SETS[recipe]
+    match = re.fullmatch(r"([FG])(\d\d\d)", recipe)
+    if match is None:
+        return None
+    return (A20_SOURCES[match.group(1)],
+            (int(match.group(2)) - 1) // A20_PER_SET + 1)
+
+
+@cache
+def a20_class_sets(source: str) -> dict[int, tuple[str, ...]]:
+    """The frozen class sets of one image source of amendment A20, by number.
+
+    Raises:
+        FileNotFoundError: If the class sets are not drawn yet.
+    """
+    if not A20_CLASS_SETS_PATH.exists():
+        raise FileNotFoundError(
+            f"{A20_CLASS_SETS_PATH.name} is not there: draw the class sets of "
+            "amendment A20 first (dynamics/draw_class_sets.py)")
+    stored = json.loads(A20_CLASS_SETS_PATH.read_text())[source]["sets"]
+    return {int(number): tuple(classes) for number, classes in stored.items()}
+
+
+def required_sets(recipe: str) -> tuple[str, ...]:
+    """OOD sets that a protocol run of a recipe must evaluate as extra sets.
+
+    Only the OrganAMNIST runs of amendment A20 have such sets: the medical ones.
+    """
+    found = a20_set_of(recipe)
+    if found is None or found[0] != "organamnist":
+        return ()
+    return (*A20_MEDICAL_FAR, *A20_MEDICAL_NEAR)
+
+
 def expected_classes(recipe: str) -> tuple[str, ...] | None:
-    """The ID classes that a recipe of amendment A14 or A15 must train on.
+    """The ID classes that a recipe of amendment A14, A15, or A20 must train on.
 
     Returns None for a recipe of another amendment: those have no such check.
     """
@@ -238,19 +300,27 @@ def expected_classes(recipe: str) -> tuple[str, ...] | None:
     if number is not None:
         return a14_class_sets()[number]
     number = a15_set_of(recipe)
-    return None if number is None else a15_class_sets()[number]
+    if number is not None:
+        return a15_class_sets()[number]
+    found = a20_set_of(recipe)
+    return None if found is None else a20_class_sets(found[0])[found[1]]
 
 
 def set_folder(recipe: str) -> str | None:
     """Name of the ID folder of a recipe below the folder of its class sets.
 
     Amendment A14 has `set1` to `set4`, and amendment A15 has `set01` to `set32`.
+    Each image source of amendment A20 has its own folder of class sets, with
+    `set01` to `set10` (Food-101) or `set01` to `set04` (OrganAMNIST).
     Returns None for a recipe with no class set.
     """
     number = class_set_of(recipe)
     if number is not None:
         return f"set{number}"
     number = a15_set_of(recipe)
+    if number is None:
+        found = a20_set_of(recipe)
+        number = None if found is None else found[1]
     return None if number is None else f"set{number:02d}"
 
 
@@ -338,6 +408,15 @@ STAGES["q_first"] = [RunSpec("Q01", 0)]
 #: `run_stage --id-root` gives each run the folder of its class set.
 STAGES["s"] = [RunSpec(f"S{number:03d}", 0) for number in range(1, 129)]
 STAGES["s_first"] = [RunSpec("S001", 0)]
+#: Amendment A20: one run for each recipe. Stage `f` is Food-101, stage `g` is
+#: OrganAMNIST, and stage `g_pilot` is its pilot. `run_stage --id-root` gives each
+#: run the folder of its class set below the folder of its image source.
+STAGES["f"] = [RunSpec(f"F{number:03d}", 0) for number in range(
+    1, A20_SETS["food101"] * A20_PER_SET + 1)]
+STAGES["f_first"] = [RunSpec("F001", 0)]
+STAGES["g"] = [RunSpec(f"G{number:03d}", 0) for number in range(
+    1, A20_SETS["organamnist"] * A20_PER_SET + 1)]
+STAGES["g_pilot"] = [RunSpec(name, 0) for name in A20_PILOT_SETS]
 
 #: Amendment A7: the earlier 10-class runs that the frozen rules are fitted on.
 STAGES["a7_train"] = [*STAGES["e_main"], *STAGES["c"], *STAGES["c2"],

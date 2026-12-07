@@ -100,7 +100,7 @@ def train_run(spec: RunSpec, paths: DataPaths, out_root: Path, device: torch.dev
     torch.backends.cudnn.deterministic = False
     torch.backends.cudnn.benchmark = True
     dataset, classes = training_set(paths, spec.held_out, image_size, recipe.augment,
-                                    limit)
+                                    limit, recipe.flip)
     torch.manual_seed(spec.seed)
     model = build_model(len(classes), recipe.arch).to(device)
     optimizer = torch.optim.SGD(model.parameters(), lr=recipe.lr, momentum=MOMENTUM,
