@@ -57,6 +57,7 @@ The protocol, with the gates and the decision rule, is in `../documentation/imag
 | `dynamics/zoo_pool4_list.py`, `dynamics/zoo_pool4_tags.py`, `dynamics/zoo_pool4_recipes.json` | Amendment A19: the list of the new population (timm weights trained with more than the ImageNet-1k labels), its kinds by the name of the weight, the rule for a second head for distillation, and the documented recipe of each weight |
 | `dynamics/analyze_l.py` | Amendment A18, part 2: freezes the choices that are fitted on the 215 models of amendments A16 and A17 and the file of a second learner (TabPFN-3.5), reads the gates of a pilot, writes the tables for the fit of the second learner, and tests every frozen choice on the third pool with no new fit (local). |
 | `dynamics/analyze_m.py` | Amendment A19: the frozen rule with TabPFN of amendment A18 against eight simple choices on the new population (`gates`, `export-tab`, `test`). Nothing is fitted for the outcome |
+| `dynamics/similarity_pass.py`, `dynamics/similarity_measures.py`, `dynamics/analyze_similarity.py` | Side study (exploratory): head inputs and pullback metrics on slices between ID images for each public model, the distances between models (linear CKA, MSA), and the fixed readings of their association with the choice of a score |
 | `dynamics/analyze_s.py` | Amendment A15: fits and freezes a rule on runs of several ID sets and a choice from the recipe alone, and tests them on new class sets with the class set as the unit (local). |
 | `dynamics/analyze_tabrule.py` | Learner swap for the selection rule: writes the tables of every fit of four earlier reads for another learner, and reads the predictions of that learner against the ridge rule (local). The learner runs in `csf_dynamics_tabpfn`. |
 | `dynamics/build_class_sets.py` | Amendment A14: draws the four new ID class sets (local, once) and builds their folders from the 100-class folder, with gate D (HPC). |
@@ -1095,6 +1096,30 @@ uv run python -m dynamics.draw_recipes --amendment a20
 
 ```bash
 uv run python -m dynamics.draw_class_sets
+```
+
+### Side study (exploratory): the geometry of the representation and the choice of a score
+
+Plan: `../documentation/representation_similarity_side_study_2026-12-16.md`. The study asks if a similarity between the representations of two models is associated with the scores that work for them. It is exploratory: the targets of the public models were read in amendments A16 to A19. It uses ID images only and computes no score.
+
+**1. The pass, on the HPC, for each of the four lists.** For each model it stores the input of the head for the 10,000 validation images of the stand-in tasks, the head, and the pullback metrics of the head input on 500 slices between image triples. It runs with full precision and exact float32 arithmetic. A model with a file is skipped. Run `--models pilot` first for one list to see the time and the memory need:
+
+```bash
+nohup python -m dynamics.similarity_pass --list a19 --models all --imagenet-dir $IMAGENET1K_DIR --out-root $DYN_ROOT > dyn_sim_a19.log 2>&1 &
+```
+
+Repeat with `--list a16`, `--list a17`, and `--list a18`. The files go to `$DYN_ROOT/similarity/<list>/`.
+
+**2. The measures between models, on the HPC** (linear CKA, MSA, and the descriptors of each model). The command reads no target:
+
+```bash
+python -m dynamics.similarity_measures --root $DYN_ROOT/similarity --out similarity_measures.npz
+```
+
+**3. The readings, local,** with `similarity_measures.npz` in `dynamics/outputs`:
+
+```bash
+uv run python -m dynamics.analyze_similarity --results-root dyn_results
 ```
 
 ### Stage H: 100 classes
