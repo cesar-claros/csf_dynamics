@@ -57,7 +57,8 @@ The protocol, with the gates and the decision rule, is in `../documentation/imag
 | `dynamics/zoo_pool4_list.py`, `dynamics/zoo_pool4_tags.py`, `dynamics/zoo_pool4_recipes.json` | Amendment A19: the list of the new population (timm weights trained with more than the ImageNet-1k labels), its kinds by the name of the weight, the rule for a second head for distillation, and the documented recipe of each weight |
 | `dynamics/analyze_l.py` | Amendment A18, part 2: freezes the choices that are fitted on the 215 models of amendments A16 and A17 and the file of a second learner (TabPFN-3.5), reads the gates of a pilot, writes the tables for the fit of the second learner, and tests every frozen choice on the third pool with no new fit (local). |
 | `dynamics/analyze_m.py` | Amendment A19: the frozen rule with TabPFN of amendment A18 against eight simple choices on the new population (`gates`, `export-tab`, `test`). Nothing is fitted for the outcome |
-| `dynamics/similarity_pass.py`, `dynamics/similarity_measures.py`, `dynamics/analyze_similarity.py` | Side study (exploratory): head inputs and pullback metrics on slices between ID images for each public model, the distances between models (linear CKA, MSA), and the fixed readings of their association with the choice of a score |
+| `dynamics/similarity_pass.py`, `dynamics/similarity_measures.py`, `dynamics/analyze_similarity.py`, `dynamics/similarity_inputs.py` | Side study (exploratory): head inputs and pullback metrics on slices between ID images for each public model, the distances between models (linear CKA, MSA), the fixed readings of their association with the choice of a score, and the tables and the reading of the fit with the similarity as extra inputs of the selector |
+| `dynamics/assumption_descriptors.py`, `dynamics/analyze_matching.py` | Matching test (exploratory): validation statistics of the stored head inputs of the public models, and the test of the pairing between descriptors of assumptions and families of scores |
 | `dynamics/analyze_s.py` | Amendment A15: fits and freezes a rule on runs of several ID sets and a choice from the recipe alone, and tests them on new class sets with the class set as the unit (local). |
 | `dynamics/analyze_tabrule.py` | Learner swap for the selection rule: writes the tables of every fit of four earlier reads for another learner, and reads the predictions of that learner against the ridge rule (local). The learner runs in `csf_dynamics_tabpfn`. |
 | `dynamics/build_class_sets.py` | Amendment A14: draws the four new ID class sets (local, once) and builds their folders from the 100-class folder, with gate D (HPC). |
@@ -1120,6 +1121,46 @@ python -m dynamics.similarity_measures --root $DYN_ROOT/similarity --out similar
 
 ```bash
 uv run python -m dynamics.analyze_similarity --results-root dyn_results
+```
+
+**4. Reading 7: the similarity as extra inputs of the selector** (run on the decision of 2026-12-18). The first 8 principal coordinates of the CKA distance between the 215 fit models are added to the 69 inputs of the frozen rule, and the learner of the frozen rule is fitted again. A test model gets its coordinates from its distances to the fit models. The tables have three fits for each pool: `R` (77 inputs), `B` (the 69 frozen inputs again, a gate), and `N` (the coordinates in a random order of the models, a control). Write the tables, local. The command reads no target of a model of the two pools:
+
+```bash
+uv run python -m dynamics.similarity_inputs export --results-root dyn_results
+```
+
+Fit, on the HPC, in the repository `csf_dynamics_tabpfn` and its image, with `dynamics/outputs/rule_tables_similarity.npz` copied there:
+
+```bash
+nohup python -m dynamics.fit_tables --tables rule_tables_similarity.npz --out rule_predictions_similarity.npz --learners tabpfn_v3.5 ridge --seeds 0 1 2 3 4 > dyn_fit_similarity.log 2>&1 &
+```
+
+The reading, local, with `rule_predictions_similarity.npz` in `dynamics/outputs`. It needs the stored predictions of amendments A18 and A19 (`rule_predictions_pool3.npz`, `rule_predictions_pool4.npz`) in the same folder:
+
+```bash
+uv run python -m dynamics.similarity_inputs read --results-root dyn_results
+```
+
+### Matching test (exploratory): descriptors of the assumptions of the scores
+
+Plan: `../documentation/assumption_matching_test_plan_2026-12-19.md`. The test asks if a descriptor of the assumption of a family of scores (for example, the alignment of features with class directions for NCI and CTM) tells more about the relative performance of that family than about the other families. The 23 scores are in eight families, and each family has one descriptor from the validation statistics of amendment A7. No selector is fitted.
+
+**Part A, local:** the 314 runs of amendment A15. Their validation statistics are in the result files:
+
+```bash
+uv run python -m dynamics.analyze_matching own --results-root dyn_results
+```
+
+**Part B, the public models.** First, on the HPC, the statistics of the stored head inputs of the side study (`$DYN_ROOT/similarity`). The command loads no model and no image, and it reads no target:
+
+```bash
+nohup python -m dynamics.assumption_descriptors --root $DYN_ROOT/similarity --out assumption_descriptors.npz > dyn_assumption.log 2>&1 &
+```
+
+Then the readings, local, with `assumption_descriptors.npz` and `similarity_measures.npz` in `dynamics/outputs`:
+
+```bash
+uv run python -m dynamics.analyze_matching public --results-root dyn_results
 ```
 
 ### Stage H: 100 classes
