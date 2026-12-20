@@ -63,7 +63,13 @@ def development_indices(labels: np.ndarray) -> np.ndarray:
 
 
 def image_sets(root: Path) -> tuple[Cases, Cases]:
-    """Check the actual A16 files against both hashes and return reference and dev.
+    """Only reference and development images are used for the pilot."""
+    train, dev, _ = panel_sets(root)
+    return train, dev
+
+
+def panel_sets(root: Path) -> tuple[Cases, Cases, Cases]:
+    """Verify both A16 hashes and split the ordered image paths without reading pixels.
 
     Raises:
         ValueError: If paths, counts, class order or positions differ from A16.
@@ -85,12 +91,16 @@ def image_sets(root: Path) -> tuple[Cases, Cases]:
     train = checked("train", "training", IMAGES["training_reference"])
     val = checked("val", "validation", IMAGES["validation"])
     dev = development_indices(np.asarray(val.labels))
-    return train, Cases(
-        val.root, [val.ids[i] for i in dev], [val.labels[i] for i in dev]
-    )
+
+    def subset(index: np.ndarray) -> Cases:
+        return Cases(
+            val.root, [val.ids[i] for i in index], [val.labels[i] for i in index]
+        )
+
+    return train, subset(dev), subset(np.setdiff1d(np.arange(len(val.ids)), dev))
 
 
-def roster() -> list[dict]:
+def roster(partners: list[dict] | None = None) -> list[dict]:
     """Check local A16 metadata, without downloading or constructing models.
 
     Raises:
@@ -105,7 +115,7 @@ def roster() -> list[dict]:
     entries = {e["id"]: e for e in zoo_list.load()}
     result = []
     categories = None
-    for spec in [PLAN["lf"], *PLAN["hf"]]:
+    for spec in [PLAN["lf"], *(PLAN["hf"] if partners is None else partners)]:
         e = entries[spec["id"]]
         weight = torchvision.models.get_model_weights(e["model"])[e["weights"]]
         t = weight.transforms()
@@ -125,13 +135,14 @@ def roster() -> list[dict]:
             or len(categories) != CLASSES
             or weight.meta["categories"] != categories
             or weight.meta["_ops"] != spec["torchvision_ops"]
+            or spec.get("lineage", e["lineage"]) != e["lineage"]
         ):
-            raise ValueError(f"{e['id']} differs from the fixed pilot")
+            raise ValueError(f"{e['id']} differs from the frozen A16 specification")
         result.append({**e, "url": weight.url})
     return result
 
 
-def _weight_hash(entry: dict) -> str | None:
+def weight_hash(entry: dict) -> str | None:
     path = Path(torch.hub.get_dir()) / "checkpoints" / Path(entry["url"]).name
     if not path.exists():
         return None
@@ -184,22 +195,30 @@ def _features(
 def export_model(
     entry: dict,
     train: Cases,
-    dev: Cases,
+    cases: Cases,
     output: Path,
     device: torch.device,
     batch: int,
     workers: int,
+    *,
+    split: str = "development",
+    plan_hash: str = PLAN_HASH,
+    freeze_hash: str | None = None,
 ) -> None:
     """Export one aligned prediction vector and, only for LF, all 23 scores.
 
-    The caller supplies the same ordered development cases for all weights.
+    The caller supplies the same ordered evaluation cases for all weights.
     Failed fits, classifier discrepancies and nonfinite scores stop the run.
     """
+    if split not in ("development", "test") or (split == "test") != (
+        freeze_hash is not None
+    ):
+        raise ValueError("a frozen policy digest is required for test only")
     began = time.monotonic()
     name = entry["id"]
-    print(f"[pilot] {name} loading", flush=True)
+    print(f"[fidelity] {name} loading", flush=True)
     model, transform = zoo.load_model(entry)
-    digest = _weight_hash(entry)
+    digest = weight_hash(entry)
     if digest is None:
         raise FileNotFoundError(f"missing torchvision checkpoint for {name}")
     model.to(device).eval()
@@ -211,8 +230,8 @@ def export_model(
         "model": name,
         "weights": entry["weights"],
         "weights_sha256": digest,
-        "plan_sha256": PLAN_HASH,
-        "split": "development",
+        "plan_sha256": plan_hash,
+        "split": split,
         "amp": False,
         "forward": "float32",
         "torch": torch.__version__,
@@ -221,10 +240,12 @@ def export_model(
         "workers": workers,
         "numpy": np.__version__,
     }
+    if freeze_hash is not None:
+        meta["freeze_sha256"] = freeze_hash
     with heads.exact():
         meta.update(heads.arithmetic(device))
         if name == LF:
-            print(f"[pilot] {name} reference ({len(train.ids)} images)", flush=True)
+            print(f"[fidelity] {name} reference ({len(train.ids)} images)", flush=True)
             fit, meta["reference_checks"] = _features(
                 model,
                 head,
@@ -237,16 +258,16 @@ def export_model(
                 b,
                 reference=True,
             )
-        print(f"[pilot] {name} development ({len(dev.ids)} images)", flush=True)
-        data, meta["development_checks"] = _features(
-            model, head, transform, dev, device, batch, workers, w, b, reference=False
+        print(f"[fidelity] {name} {split} ({len(cases.ids)} images)", flush=True)
+        data, meta[f"{split}_checks"] = _features(
+            model, head, transform, cases, device, batch, workers, w, b, reference=False
         )
     model.cpu()
     if device.type == "cuda":
         torch.cuda.empty_cache()
     arrays = {
-        "ids": np.asarray(dev.ids),
-        "labels": np.asarray(dev.labels, dtype=np.int16),
+        "ids": np.asarray(cases.ids),
+        "labels": np.asarray(cases.labels, dtype=np.int16),
         "prediction": data["logits"].argmax(1).numpy().astype(np.int16),
     }
     if name == LF:
@@ -256,18 +277,16 @@ def export_model(
         if errors or set(values) != set(CSFS):
             raise RuntimeError(f"failed or missing CSFs {errors}, got {list(values)}")
         matrix = np.column_stack([values[s] for s in CSFS])
-        if matrix.shape != (len(dev.ids), len(CSFS)) or not np.isfinite(matrix).all():
+        if matrix.shape != (len(cases.ids), len(CSFS)) or not np.isfinite(matrix).all():
             raise ValueError("invalid LF score matrix")
         arrays.update(scores=matrix, csfs=np.asarray(CSFS))
         meta.update(score_precision="float64", seconds_by_score=seconds)
     meta["seconds"] = round(time.monotonic() - began, 2)
-    meta["development_accuracy"] = float(
-        np.mean(arrays["prediction"] == arrays["labels"])
-    )
+    meta[f"{split}_accuracy"] = float(np.mean(arrays["prediction"] == arrays["labels"]))
     partial = output.with_suffix(".partial.npz")
     np.savez_compressed(partial, metadata=json.dumps(meta, allow_nan=False), **arrays)
     partial.replace(output)
-    print(f"[pilot] {name} saved in {meta['seconds']}s", flush=True)
+    print(f"[fidelity] {name} saved in {meta['seconds']}s", flush=True)
 
 
 def replay(out: Path, dev: Cases | None = None) -> None:
@@ -380,7 +399,7 @@ def main() -> None:
         flush=True,
     )
     for entry in entries:
-        cached = _weight_hash(entry)
+        cached = weight_hash(entry)
         print(
             f"[pilot] {entry['id']} {cached or 'not cached, run needs download'}",
             flush=True,

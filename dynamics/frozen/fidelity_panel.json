@@ -1,0 +1,177 @@
+{
+  "design": "fixed_lf_a16_design_2026-12-20.json",
+  "design_sha256": "8ef42e270e9ad6da089f60eef9eff615c4d07bce34b11eb066084c05439fb005",
+  "pilot_plan_sha256": "a55d0f9119ece3315ec9c0895f0d8305f99ed4c793b1fa27bd7b6e558838db90",
+  "hf": [
+    {
+      "id": "densenet121-v1",
+      "lineage": "densenet",
+      "torchvision_ops": 2.834
+    },
+    {
+      "id": "densenet161-v1",
+      "lineage": "densenet",
+      "torchvision_ops": 7.728
+    },
+    {
+      "id": "densenet169-v1",
+      "lineage": "densenet",
+      "torchvision_ops": 3.36
+    },
+    {
+      "id": "densenet201-v1",
+      "lineage": "densenet",
+      "torchvision_ops": 4.291
+    },
+    {
+      "id": "regnet_x_16gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 15.941
+    },
+    {
+      "id": "regnet_x_32gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 31.736
+    },
+    {
+      "id": "regnet_x_3_2gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 3.177
+    },
+    {
+      "id": "regnet_x_8gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 7.995
+    },
+    {
+      "id": "regnet_y_16gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 15.912
+    },
+    {
+      "id": "regnet_y_32gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 32.28
+    },
+    {
+      "id": "regnet_y_3_2gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 3.176
+    },
+    {
+      "id": "regnet_y_8gf-v1",
+      "lineage": "regnet",
+      "torchvision_ops": 8.473
+    },
+    {
+      "id": "resnet101-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 7.801
+    },
+    {
+      "id": "resnet152-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 11.514
+    },
+    {
+      "id": "resnet34-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 3.664
+    },
+    {
+      "id": "resnet50-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 4.089
+    },
+    {
+      "id": "resnext101_32x8d-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 16.414
+    },
+    {
+      "id": "resnext50_32x4d-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 4.23
+    },
+    {
+      "id": "vgg11_bn-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 7.609
+    },
+    {
+      "id": "vgg13-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 11.308
+    },
+    {
+      "id": "vgg13_bn-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 11.308
+    },
+    {
+      "id": "vgg16-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 15.47
+    },
+    {
+      "id": "vgg16_bn-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 15.47
+    },
+    {
+      "id": "vgg19-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 19.632
+    },
+    {
+      "id": "vgg19_bn-v1",
+      "lineage": "vgg_kind",
+      "torchvision_ops": 19.632
+    },
+    {
+      "id": "vit_b_16-v1",
+      "lineage": "vit",
+      "torchvision_ops": 17.564
+    },
+    {
+      "id": "vit_b_32-v1",
+      "lineage": "vit",
+      "torchvision_ops": 4.409
+    },
+    {
+      "id": "vit_l_32-v1",
+      "lineage": "vit",
+      "torchvision_ops": 15.378
+    },
+    {
+      "id": "wide_resnet101_2-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 22.753
+    },
+    {
+      "id": "wide_resnet50_2-v1",
+      "lineage": "resnet_kind",
+      "torchvision_ops": 11.398
+    }
+  ],
+  "matched_pairs": [
+    [
+      "resnet50-v1",
+      "vit_b_32-v1"
+    ],
+    [
+      "densenet161-v1",
+      "resnet101-v1"
+    ]
+  ],
+  "bootstrap": {
+    "unit": "test images stratified by true class, paired across policies and HF models, recompute ranks",
+    "draws": 2000,
+    "seed": 20261220,
+    "percentiles": [
+      2.5,
+      97.5
+    ],
+    "scope": "fixed LF, HF panel and development choices"
+  }
+}

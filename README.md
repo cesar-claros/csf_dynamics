@@ -707,6 +707,72 @@ tar -czf dyn_fidelity_pilot_results.tgz -C "$DYN_ROOT" fidelity_pilot
 python -m dynamics.fidelity_pilot --replay --out-root "$DYN_ROOT"
 ```
 
+**Local comparison of the 23 CSFs**
+
+With the original HPC exports under `runs/fidelity_pilot/`, run the following from the code checkout. The analysis reads the existing files without modifying them.
+
+```bash
+python -m dynamics.analyze_fidelity --source runs/fidelity_pilot \
+    --out dynamics/outputs/fidelity_pilot --draws 2000
+```
+
+The analysis verifies the model files and reproduces all five input CSVs before plotting. Open `dynamics/outputs/fidelity_pilot/fidelity_pilot.pdf` for accuracy curves, paired ranks, gaps to the leading score, rank sensitivity and matched-compute ranks. The same directory holds five individual PNGs and the following tables.
+
+- `paired_scores.csv` matches each CSF across partners for every budget and stopping rule. Positive `places_gained_on_vit` means the score ranks higher with ViT-B/32.
+- `by_budget.csv` includes all tied winners, rank agreement, strict pairwise reversals and the difference between partner-specific and shared choices. `by_score.csv` averages the eight interior exact rates with equal weight.
+- `crossovers.csv` decomposes the development winners' signed margins using the cases on which the gates and HF partners disagree. `stability.csv` reports paired bootstrap rank ranges, first-place credit and differences from MSR.
+
+The bootstrap resamples ten development images per class with replacement, recomputes cutoffs and splits first-place credit equally among tied winners. This exploratory analysis leaves the paired test outcomes untouched.
+
+### ResNet-18 with the full 30-partner A16 panel
+
+Run from this checkout on one CUDA node in the A16 x9 or `csf_dynamics_env.sif` container. Use the existing A16 image tree (`IMAGENET1K_DIR`), results parent (`DYN_ROOT`) and torchvision cache (`TORCH_HOME`, if set). Keep the paper submodule initialized. No model training or OOD images are needed.
+
+**Check the inputs before launching**
+
+```bash
+python -m dynamics.fidelity_panel --check \
+    --imagenet-dir "${IMAGENET1K_DIR:?Set the A16 image root}" \
+    --out-root "${DYN_ROOT:?Set the results parent}"
+```
+
+On a fresh run look for all 31 cached checkpoints, CUDA availability and three verified pilot IDs. Uncached checkpoints require network access on the extraction node. The default pilot directory is `$DYN_ROOT/fidelity_pilot`. If it is elsewhere, pass `--pilot-dir /path/to/fidelity_pilot` to both check and run. The directory must include the original `manifest.json` for any NPZs to reuse. The runner checks file digests, case order, class labels, checkpoint identities, arithmetic and LF scores. Missing exports are recomputed. An inconsistent export stops the run.
+
+**Launch the full study**
+
+```bash
+nohup python -u -m dynamics.fidelity_panel --stage all \
+    --imagenet-dir "$IMAGENET1K_DIR" --out-root "$DYN_ROOT" \
+    --batch-size 128 --workers 8 > dyn_fidelity_panel.log 2>&1 &
+tail -f dyn_fidelity_panel.log
+```
+
+In a scheduled batch job run the Python command in the foreground. Use one writer per results directory. Rerun the same command after interruption to resume completed model files. A smaller forward batch can be used for memory limits. Use a fresh results parent to start a different experiment.
+
+1. **Development.** Under `$DYN_ROOT/fidelity_panel/development/` the runner copies the verified ResNet-18 scores and predictions and the two pilot HF prediction files. Only 28 further development passes are needed with a complete pilot. All 30 partners use the same 10,000 images. The two-partner pilot choices are discarded.
+2. **Freeze.** The runner writes `choices.json` before forwarding any test images. Each of five lineages receives weight 1/5, divided equally among its models. At each budget, it selects a shared CSF, partner-specific CSFs, LF-only baselines and the spending rules. Ties use the frozen score order and lower spend. Checkpoint and case checks protect resume. A changed freeze or different development files stop evaluation.
+3. **Test.** All 31 models run on the complementary 40,000 images. ResNet-18 also runs on the A16 training reference again because the pilot saved per-case scores without fitted reference banks. The same 23 CSFs are evaluated in float64. The test split gets its own LF ordering with uniform boundary ties. For ceilings the chosen lower rates transfer as percentages. Full capacity is recomputed for the test sample size. The paid LF and incremental HF costs use forward proxies with zero gate overhead.
+4. **Report.** The job prints `[panel] complete` after evaluating frozen policies and computing 2,000 paired bootstrap draws within class. The primary estimate is the lineage-weighted test accuracy gain in percentage points at 20% HF use (8,000 calls). Test-label rankings and hindsight gains are descriptive.
+
+For separate allocations, replace `--stage all` with `--stage development` and then `--stage test`. The latter requires the existing freeze. The default run performs both in order.
+
+**Inspect and archive**
+
+```bash
+cat "$DYN_ROOT/fidelity_panel/summary.md"
+tar -czf dyn_fidelity_panel_results.tgz -C "$DYN_ROOT" fidelity_panel
+```
+
+- `panel.pdf` and `panel.png` show the selected score per partner, held-out gains over the common score and the pooled curve. `primary.json` holds the estimate and interval. Review any full-validation top-1 flags in `accuracy_check.csv` (over 0.3 pp from published accuracy).
+- `primary_scores.csv` contains all 690 partner and score cells at 20%. `matched_pairs.csv` reports signed margins, paired intervals and the contribution of cases on which gates and HF correctness differ for ResNet-50 vs ViT-B/32 and DenseNet-161 vs ResNet-101.
+- Each split contains 31 NPZs, a manifest, `rate_exact.csv` and `rate_ceiling.csv` (6,900 rows each), `compute_exact.csv` and `compute_ceiling.csv` (4,140 each), `policies.csv`, `pooled.csv` and `scores.csv`. Accuracy columns are fractions. Columns ending in `_pp` are percentage points.
+
+Rebuild the analysis on CPU from the complete archive, keeping the original freeze. The following assumes the archive was extracted under `runs/`.
+
+```bash
+python -m dynamics.fidelity_panel --stage replay --out-root runs
+```
+
 ### Amendment A17: the frozen ImageNet-1k rule on timm models (1,000 classes, no training)
 
 The plan is `../documentation/imagenet1k_second_library_amendment_2026-11-26.md`. The choices are frozen in `dynamics/frozen/stage_j_rules.json` (a fit on the 100 models of amendment A16). The models are the timm weights of `dynamics/frozen/a17_models.json`. Nothing is trained and nothing is fitted for the outcome.

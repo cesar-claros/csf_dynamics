@@ -1,4 +1,4 @@
-"""Replay LF confidence gates for the two-partner A16 development pilot.
+"""Replay LF confidence gates for the A16 development pilot and full panel.
 
 All costs are torchvision forward proxies. A gate always pays for LF and replaces
 its prediction with HF on the selected cases. Labels enter only after ordering.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import json
+from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
 
@@ -26,14 +27,17 @@ COST = {m["id"]: m["torchvision_ops"] for m in [PLAN["lf"], *PLAN["hf"]]}
 TOL = 1e-12
 
 
-def capacity(n: int, partner: str, multiple: float) -> int:
+def capacity(
+    n: int, partner: str, multiple: float, *, costs: dict[str, float] | None = None
+) -> int:
     """Return the largest feasible HF count for a budget in units of LF cost.
 
     Use exact decimal ratios before flooring. LF runs even at full escalation.
     """
     if n < 0 or multiple < 1:
         raise ValueError("the budget must cover LF on all cases")
-    ratio = Fraction(str(COST[LF])) / Fraction(str(COST[partner]))
+    costs = COST if costs is None else costs
+    ratio = Fraction(str(costs[LF])) / Fraction(str(costs[partner]))
     return min(n, int(n * (Fraction(str(multiple)) - 1) * ratio))
 
 
@@ -78,7 +82,7 @@ def prefix_counts(
     return result
 
 
-def _best(values: np.ndarray) -> int:
+def best_index(values: np.ndarray) -> int:
     """First maximum in the frozen score order or increasing order of spend."""
     return int(np.flatnonzero(values >= values.max() - TOL)[0])
 
@@ -93,6 +97,8 @@ def _rows(
     auc: np.ndarray,
     cap: int,
     ceiling: bool,
+    costs: dict[str, float],
+    frozen: list[int | str] | None,
 ) -> list[dict]:
     # counts includes both partners' compute capacities. Only this partner's
     # capacity and the prespecified rate grid are eligible for early stopping.
@@ -102,8 +108,21 @@ def _rows(
             n * q // 100 for q in PLAN["rate_percent"] if n * q // 100 <= cap
         )
     idx = np.flatnonzero(np.isin(counts, list(allowed)))
-    gains = (totals[idx, :, 1] - totals[idx, :, 2]) / n
-    chosen = idx[[_best(g) for g in gains.T]]
+    if frozen is None:
+        gains = (totals[idx, :, 1] - totals[idx, :, 2]) / n
+        chosen = idx[[best_index(g) for g in gains.T]]
+    else:
+        # "capacity" must be recomputed at the new split size. Every smaller
+        # development choice is a percentage of the new split, never a count.
+        if len(frozen) != len(CSFS) or any(
+            r != "capacity" and (not ceiling or r not in PLAN["rate_percent"])
+            for r in frozen
+        ):
+            raise ValueError("invalid frozen operating points")
+        calls = [cap if r == "capacity" else n * int(r) // 100 for r in frozen]
+        if not set(calls) <= allowed:
+            raise ValueError("frozen calls exceed budget")
+        chosen = np.searchsorted(counts, calls)
     k = counts[chosen]
     missed, fixed, harmed = totals[chosen, np.arange(len(CSFS))].T
     lf, hf = lf_count / n, hf_count / n
@@ -127,7 +146,7 @@ def _rows(
             "capacity": cap,
             "calls": int(k[s]),
             "hf_rate": k[s] / n,
-            "cost_lf_units": 1 + k[s] / n * COST[partner] / COST[LF],
+            "cost_lf_units": 1 + k[s] / n * costs[partner] / costs[LF],
             "lf_accuracy": lf,
             "hf_accuracy": hf,
             "accuracy": accuracy[s],
@@ -152,12 +171,12 @@ def _choices(
 ) -> list[dict]:
     """Select a common gate and two partner-specific gates on development data."""
     acc = np.array([[r["accuracy"] for r in group] for group in groups])
-    shared = _best(acc.mean(axis=0))
-    winners = [_best(a) for a in acc]
+    shared = best_index(acc.mean(axis=0))
+    winners = [best_index(a) for a in acc]
     choices = []
     for j, group in enumerate(groups):
         own, common = group[winners[j]], group[shared]
-        baseline = group[_best(auc)]
+        baseline = group[best_index(auc)]
         choice = {
             "table": name,
             "budget": budget,
@@ -174,7 +193,9 @@ def _choices(
             "lf_auroc_accuracy": baseline["accuracy"],
         }
         if name.endswith("_exact"):
-            capture = group[_best(np.array([r["lf_errors_routed"] for r in group]))]
+            capture = group[
+                best_index(np.array([r["lf_errors_routed"] for r in group]))
+            ]
             choice["lf_error_capture_csf"] = capture["csf"]
             choice["lf_error_capture_accuracy"] = capture["accuracy"]
             other = winners[1 - j]
@@ -201,22 +222,45 @@ def development_tables(
     Raises:
         ValueError: For invalid scores or correctness arrays.
     """
+    tables: dict[str, list[dict]] = {"choices": []}
+    for name, budget, groups, auc in budget_groups(
+        scores, lf_correct, hf_correct, HF, COST
+    ):
+        tables.setdefault(name, []).extend(row for g in groups for row in g)
+        tables["choices"].extend(_choices(name, budget, groups, auc))
+    return tables
+
+
+def budget_groups(
+    scores: np.ndarray,
+    lf_correct: np.ndarray,
+    hf_correct: np.ndarray,
+    partners: tuple[str, ...],
+    costs: dict[str, float],
+    frozen: dict[tuple[str, float, str], list[int | str]] | None = None,
+) -> Iterator[tuple[str, float, list[list[dict]], np.ndarray]]:
+    """Yield one budget at a time, ordered by HF and then CSF.
+
+    With frozen operating points, test outcomes enter the reported metrics
+    only. Without them the stopping policy is optimized on development cases.
+    """
     n = len(lf_correct)
     if (
         scores.shape != (n, len(CSFS))
         or lf_correct.shape != (n,)
-        or hf_correct.shape != (n, len(HF))
+        or hf_correct.shape != (n, len(partners))
         or lf_correct.dtype != bool
         or hf_correct.dtype != bool
         or not lf_correct.any()
         or lf_correct.all()
     ):
         raise ValueError(
-            "need aligned LF scores, LF successes and errors, and both HFs"
+            "need aligned LF scores, LF successes and errors, and all partners"
         )
-    rates = {q: [n * q // 100] * len(HF) for q in PLAN["rate_percent"]}
+    rates = {q: [n * q // 100] * len(partners) for q in PLAN["rate_percent"]}
     compute = {
-        m: [capacity(n, h, m) for h in HF] for m in PLAN["compute_multiples_of_lf"]
+        m: [capacity(n, h, m, costs=costs) for h in partners]
+        for m in PLAN["compute_multiples_of_lf"]
     }
     counts = np.unique([*rates.values(), *compute.values()])
     events = np.column_stack(
@@ -228,15 +272,13 @@ def development_tables(
     )
     selected = prefix_counts(scores, events, counts)
     auc = np.array([auroc(c[lf_correct], c[~lf_correct]) for c in scores.T])
-    tables: dict[str, list[dict]] = {"choices": []}
     for kind, budgets in [("rate", rates), ("compute", compute)]:
         for stopping in (False, True):
             name = kind + ("_ceiling" if stopping else "_exact")
-            tables[name] = []
             for budget, caps in budgets.items():
                 groups = []
-                for j, (partner, cap) in enumerate(zip(HF, caps)):
-                    totals = selected[:, :, [0, 1 + j, 1 + len(HF) + j]]
+                for j, (partner, cap) in enumerate(zip(partners, caps)):
+                    totals = selected[:, :, [0, 1 + j, 1 + len(partners) + j]]
                     group = _rows(
                         partner,
                         counts,
@@ -247,17 +289,17 @@ def development_tables(
                         auc,
                         cap,
                         stopping,
+                        costs,
+                        None if frozen is None else frozen[name, budget, partner],
                     )
                     for row in group:
                         row["budget"] = budget
                         if kind == "compute":
                             row["hf_alone_feasible"] = (
-                                COST[partner] <= budget * COST[LF]
+                                costs[partner] <= budget * costs[LF]
                             )
-                    tables[name].extend(group)
                     groups.append(group)
-                tables["choices"].extend(_choices(name, budget, groups, auc))
-    return tables
+                yield name, budget, groups, auc
 
 
 def write_report(out: Path, tables: dict[str, list[dict]]) -> None:

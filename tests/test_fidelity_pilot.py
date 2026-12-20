@@ -202,7 +202,7 @@ def test_export_and_replay_on_images(tiny_data, tmp_path: Path, monkeypatch) -> 
         )
 
     monkeypatch.setattr(zoo, "load_model", fake)
-    monkeypatch.setattr(pilot, "_weight_hash", lambda entry: "offline")
+    monkeypatch.setattr(pilot, "weight_hash", lambda entry: "offline")
     monkeypatch.setattr(pilot, "roster", lambda: entries)
     monkeypatch.setattr(sys, "argv", ["pilot", "--check", "--imagenet-dir", str(root)])
     pilot.main()
