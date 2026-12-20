@@ -1,0 +1,109 @@
+{
+  "design": "fixed_lf_a16_design_2026-12-20.json",
+  "source_sha256": "13872261c60b0b6641fa389b981c52f6bd4d72083a2e6a81e2e6d9961b98ea07",
+  "torchvision": "0.21.0",
+  "transform": {
+    "transform": "ImageClassification",
+    "resize": [
+      256
+    ],
+    "crop": [
+      224
+    ],
+    "interpolation": "BILINEAR",
+    "antialias": true,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "images": {
+    "label_count": 1000,
+    "a16_sorted_path_sha256": {
+      "training": "9f86de7322d72a1ea045bf24fd50cf0e29d0f75946d9a93cb2f6d549d1ba9568",
+      "validation": "de97ae1389b8d5c94141a90cd8d97662cd1f2284ad478d51df51257282713bee"
+    },
+    "training_reference": 100000,
+    "validation": 50000,
+    "development": {
+      "method": "dynamics.zoo.standin_indices",
+      "per_class": 10,
+      "seed": 16,
+      "n": 10000
+    },
+    "test": {
+      "method": "remaining validation positions",
+      "per_class": 40,
+      "n": 40000
+    },
+    "position_format": "SHA-256 of sorted zero-based decimal row numbers joined by LF newline, no trailing newline, assuming 50 images per class",
+    "development_positions_sha256": "de203252b1517b3db374196060501e067d137844c1107aadc41c9a76173f112d",
+    "test_positions_sha256": "7cce3dea0626aa33ccc780c1f5e0b297988b68489f6c6ab069a0ed51b7ef8330"
+  },
+  "lf": {
+    "id": "resnet18-v1",
+    "torchvision_ops": 1.814
+  },
+  "hf": [
+    {
+      "id": "resnet50-v1",
+      "torchvision_ops": 4.089
+    },
+    {
+      "id": "vit_b_32-v1",
+      "torchvision_ops": 4.409
+    }
+  ],
+  "scores_in_tie_order": [
+    "MSR",
+    "MLS",
+    "Energy",
+    "GEN",
+    "REN",
+    "PCE",
+    "GE",
+    "PE",
+    "GradNorm",
+    "pNML",
+    "CTM",
+    "fDBD",
+    "NNGuide",
+    "NeCo",
+    "Maha",
+    "MahaPP",
+    "NCI",
+    "ViM",
+    "Residual",
+    "PCA_RecError",
+    "KPCA_RecError",
+    "kNN",
+    "FeatureNorm"
+  ],
+  "primary_rate_percent": 20,
+  "rate_percent": [
+    0,
+    1,
+    2,
+    5,
+    10,
+    20,
+    30,
+    50,
+    75,
+    100
+  ],
+  "compute_multiples_of_lf": [
+    1,
+    1.25,
+    1.5,
+    2,
+    3,
+    4
+  ]
+}

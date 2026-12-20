@@ -666,6 +666,47 @@ uv run python -m dynamics.analyze_i --results-root dyn_results
 
 The analysis stops if a model of the list has no result file. If the evaluation of a model failed, add `--allow-missing`: the model is then reported and left out.
 
+### Fixed-LF fidelity pilot on A16 development images
+
+This pilot uses `resnet18-v1` as LF with `resnet50-v1` and `vit_b_32-v1` as the two HF partners. It tests the value of evaluating a second model on the **same image**. The three models use identical preprocessing. No training or OOD data are needed.
+
+Use a single CUDA allocation and the same x9 or `csf_dynamics_env.sif` environment as A16. Run from the code checkout with the paper submodule initialized. Keep `IMAGENET1K_DIR` set to the existing A16 image tree and `DYN_ROOT` to the results parent. If the cache was moved, set `TORCH_HOME` to its A16 location. This command checks the roster, CSFs, image lists, split hashes and cached weight files without downloading weights or forwarding images.
+
+```bash
+python -m dynamics.fidelity_pilot --check --imagenet-dir "${IMAGENET1K_DIR:?Set the A16 image root}"
+```
+
+Check for `CUDA available=True` on the compute node. Torchvision downloads uncached checkpoints during the run, so an offline node needs the three files already cached. For an older x9 image see [HPC runs](#hpc-runs) for the package overlay.
+
+```bash
+: "${DYN_ROOT:?Set the results root}" "${IMAGENET1K_DIR:?Set the A16 image root}"
+nohup python -u -m dynamics.fidelity_pilot \
+  --imagenet-dir "$IMAGENET1K_DIR" --out-root "$DYN_ROOT" \
+  --batch-size 128 --workers 8 > dyn_fidelity_pilot.log 2>&1 &
+tail -f dyn_fidelity_pilot.log
+```
+
+Run the Python command in the foreground inside a batch job. The default batch size is 128 and the default worker count is 8. The pilot writes only under `$DYN_ROOT/fidelity_pilot/`. Rerun the command after an interruption to reuse completed model exports. Use a fresh output root for a new extraction.
+
+LF fits the 23 CSFs with the 100,000 A16 training references. All three models predict on the same 10,000 validation images from `zoo.standin_indices`. Only their positions and class counts are used to check the 40,000 remaining validation cases. Forward passes use float32 with AMP and TF32 off. CSFs use A16 float64 settings. The runner checks reconstructed top-1 against native predictions and matches ordered image IDs and labels across exports.
+
+**Reading the results**
+
+- `summary.md` reports the primary 20% rate and the development choices across budgets. `choices.csv` gives partner-specific and shared CSFs at each budget. The shared choice weights the two partners equally. All these values are exploratory since the same cases select and evaluate the scores.
+- `rate_exact.csv` has 460 rows for 2 partners, 23 CSFs and 10 rates. The `budget` column gives HF use in percent, from 0 through 1, 2, 5, 10, 20, 30, 50, 75 and 100. Each score orders cases by increasing LF confidence. Both partners share that order. The reported metrics average over uniform tie breaking at the boundary.
+- `compute_exact.csv` has 276 rows. Its `budget` gives total forward compute in multiples of LF cost (1, 1.25, 1.5, 2, 3, 4). LF runs on every case and each HF call adds a full forward pass. Torchvision `_ops` supplies the proxy. It excludes gate cost and does not measure latency. `hf_alone_feasible` allows a direct HF-only comparison that bypasses LF.
+- `rate_ceiling.csv` and `compute_ceiling.csv` let each gate stop early. Candidates include the available capacity and all smaller counts from the rate grid, including zero. Ties go to lower spend. `calls` records actual usage, `capacity` the maximum allowed.
+- Accuracies, `hf_rate`, `fixed`, `harmed` and `lf_errors_routed` are fractions of **all** development cases. Columns ending in `_pp` are percentage points. Random uses the realized number of calls. The hindsight oracle knows which cases each model gets right and respects the exact count or the ceiling.
+- The three NPZs retain relative image IDs, labels, top-1 predictions and extraction metadata. Only LF stores the score matrix. `manifest.json` records the design, hashes, precision checks and row counts. A completed run prints `[pilot] complete`.
+
+Inspect and archive a completed run, or regenerate the tables from the three NPZs on CPU.
+
+```bash
+head -n 32 "$DYN_ROOT/fidelity_pilot/summary.md"
+tar -czf dyn_fidelity_pilot_results.tgz -C "$DYN_ROOT" fidelity_pilot
+python -m dynamics.fidelity_pilot --replay --out-root "$DYN_ROOT"
+```
+
 ### Amendment A17: the frozen ImageNet-1k rule on timm models (1,000 classes, no training)
 
 The plan is `../documentation/imagenet1k_second_library_amendment_2026-11-26.md`. The choices are frozen in `dynamics/frozen/stage_j_rules.json` (a fit on the 100 models of amendment A16). The models are the timm weights of `dynamics/frozen/a17_models.json`. Nothing is trained and nothing is fitted for the outcome.

@@ -1,0 +1,412 @@
+"""Run the fixed ResNet-18 development pilot in the A16 environment.
+
+    python -m dynamics.fidelity_pilot --imagenet-dir "$IMAGENET1K_DIR" --out-root "$DYN_ROOT"
+    python -m dynamics.fidelity_pilot --replay --out-root "$DYN_ROOT"
+
+Each model file is written atomically and can be reused on restart. The test
+split is checked by position only. Its images never enter a DataLoader.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import torch
+import torchvision
+
+from dynamics import heads, paper_api, zoo, zoo_list
+from dynamics.build_class_sets import list_hash
+from dynamics.fidelity import CSFS, HF, LF, PLAN, development_tables, write_report
+from dynamics.scores import ALL_CSFS
+
+FOLDER = "fidelity_pilot"
+MODELS = (LF, *HF)
+IMAGES = PLAN["images"]
+CLASSES = IMAGES["label_count"]
+PLAN_HASH = hashlib.sha256(json.dumps(PLAN, sort_keys=True).encode()).hexdigest()
+
+
+@dataclass
+class Cases:
+    """An ordered set of images. Paths are relative to the split in saved files."""
+
+    root: Path
+    ids: list[str]
+    labels: list[int]
+
+    def dataset(self, transform: object) -> zoo.ImageFiles:
+        return zoo.ImageFiles([self.root / p for p in self.ids], self.labels, transform)
+
+
+def development_indices(labels: np.ndarray) -> np.ndarray:
+    """Return development positions, rejecting any change to the A16 split."""
+    dev = zoo.standin_indices(labels)
+    test = np.setdiff1d(np.arange(len(labels)), dev)
+    for name, positions in (("development", dev), ("test", test)):
+        if (
+            len(positions) != IMAGES[name]["n"]
+            or list_hash(list(map(str, positions)))
+            != IMAGES[f"{name}_positions_sha256"]
+            or not np.array_equal(
+                labels[positions],
+                np.repeat(np.arange(CLASSES), IMAGES[name]["per_class"]),
+            )
+        ):
+            raise ValueError(f"unexpected {name} split or class order")
+    return dev
+
+
+def image_sets(root: Path) -> tuple[Cases, Cases]:
+    """Check the actual A16 files against both hashes and return reference and dev.
+
+    Raises:
+        ValueError: If paths, counts, class order or positions differ from A16.
+    """
+
+    def checked(split: str, key: str, n: int) -> Cases:
+        paths, labels = zoo.id_files(root, split)
+        ids = [p.relative_to(root / split).as_posix() for p in paths]
+        if (
+            len(ids) != n
+            or len(set(ids)) != n
+            or ids != sorted(ids)
+            or list_hash(ids) != IMAGES["a16_sorted_path_sha256"][key]
+            or not np.array_equal(labels, np.repeat(np.arange(CLASSES), n // CLASSES))
+        ):
+            raise ValueError(f"expected A16 {split} with {n} images at {root}")
+        return Cases(root / split, ids, labels)
+
+    train = checked("train", "training", IMAGES["training_reference"])
+    val = checked("val", "validation", IMAGES["validation"])
+    dev = development_indices(np.asarray(val.labels))
+    return train, Cases(
+        val.root, [val.ids[i] for i in dev], [val.labels[i] for i in dev]
+    )
+
+
+def roster() -> list[dict]:
+    """Check local A16 metadata, without downloading or constructing models.
+
+    Raises:
+        ValueError: If the model list, CSFs, transforms, costs or labels changed.
+    """
+    if (
+        zoo_list.file_hash(zoo_list.PATH) != PLAN["source_sha256"]
+        or torchvision.__version__.split("+")[0] != PLAN["torchvision"]
+        or tuple(ALL_CSFS) != CSFS
+    ):
+        raise ValueError("need the original A16 list, torchvision 0.21.0 and 23 CSFs")
+    entries = {e["id"]: e for e in zoo_list.load()}
+    result = []
+    categories = None
+    for spec in [PLAN["lf"], *PLAN["hf"]]:
+        e = entries[spec["id"]]
+        weight = torchvision.models.get_model_weights(e["model"])[e["weights"]]
+        t = weight.transforms()
+        transform = {
+            "transform": type(t).__name__,
+            "resize": t.resize_size,
+            "crop": t.crop_size,
+            "interpolation": t.interpolation.name,
+            "antialias": t.antialias,
+            "mean": t.mean,
+            "std": t.std,
+        }
+        if categories is None:
+            categories = weight.meta["categories"]
+        if (
+            transform != PLAN["transform"]
+            or len(categories) != CLASSES
+            or weight.meta["categories"] != categories
+            or weight.meta["_ops"] != spec["torchvision_ops"]
+        ):
+            raise ValueError(f"{e['id']} differs from the fixed pilot")
+        result.append({**e, "url": weight.url})
+    return result
+
+
+def _weight_hash(entry: dict) -> str | None:
+    path = Path(torch.hub.get_dir()) / "checkpoints" / Path(entry["url"]).name
+    if not path.exists():
+        return None
+    with path.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    if not digest.startswith(path.stem.rsplit("-", 1)[-1]):
+        raise ValueError(f"weight hash mismatch at {path}")
+    return digest
+
+
+def _features(
+    model: torch.nn.Module,
+    head: torch.nn.Module,
+    transform: object,
+    cases: Cases,
+    device: torch.device,
+    batch: int,
+    workers: int,
+    w: torch.Tensor,
+    b: torch.Tensor,
+    *,
+    reference: bool,
+) -> tuple[dict, dict]:
+    x = zoo.extract(
+        model, head, cases.dataset(transform), device, batch, workers, amp=False
+    )
+    if not np.array_equal(x["labels"].numpy(), cases.labels):
+        raise ValueError("extracted labels differ from image order")
+    native = x.pop("output")
+    logits = x["feature"] @ w.T + b
+    if (
+        native.shape != (len(cases.ids), CLASSES)
+        or logits.shape != native.shape
+        or not torch.isfinite(native).all()
+        or not torch.isfinite(logits).all()
+    ):
+        raise ValueError("missing or nonfinite classifier outputs")
+    gap = (logits - native).abs().max() / native.abs().max().clamp_min(1e-12)
+    mismatches = (logits.argmax(1) != native.argmax(1)).nonzero().flatten()
+    if gap > heads.HEAD_LIMIT or (not reference and len(mismatches)):
+        examples = [cases.ids[i] for i in mismatches[:5].tolist()]
+        raise ValueError(
+            f"head discrepancy (relative {gap:.3g}, "
+            f"{len(mismatches)} top-1 mismatches, examples {examples})"
+        )
+    x["logits"] = logits
+    return x, {"relative_head_gap": float(gap), "top1_mismatches": len(mismatches)}
+
+
+def export_model(
+    entry: dict,
+    train: Cases,
+    dev: Cases,
+    output: Path,
+    device: torch.device,
+    batch: int,
+    workers: int,
+) -> None:
+    """Export one aligned prediction vector and, only for LF, all 23 scores.
+
+    The caller supplies the same ordered development cases for all weights.
+    Failed fits, classifier discrepancies and nonfinite scores stop the run.
+    """
+    began = time.monotonic()
+    name = entry["id"]
+    print(f"[pilot] {name} loading", flush=True)
+    model, transform = zoo.load_model(entry)
+    digest = _weight_hash(entry)
+    if digest is None:
+        raise FileNotFoundError(f"missing torchvision checkpoint for {name}")
+    model.to(device).eval()
+    head = zoo.head_of(model, entry)
+    if head.out_features != CLASSES:
+        raise ValueError(f"wrong head width for {name}")
+    w, b = zoo.head_parameters(head)
+    meta = {
+        "model": name,
+        "weights": entry["weights"],
+        "weights_sha256": digest,
+        "plan_sha256": PLAN_HASH,
+        "split": "development",
+        "amp": False,
+        "forward": "float32",
+        "torch": torch.__version__,
+        "torchvision": torchvision.__version__,
+        "batch_size": batch,
+        "workers": workers,
+        "numpy": np.__version__,
+    }
+    with heads.exact():
+        meta.update(heads.arithmetic(device))
+        if name == LF:
+            print(f"[pilot] {name} reference ({len(train.ids)} images)", flush=True)
+            fit, meta["reference_checks"] = _features(
+                model,
+                head,
+                transform,
+                train,
+                device,
+                batch,
+                workers,
+                w,
+                b,
+                reference=True,
+            )
+        print(f"[pilot] {name} development ({len(dev.ids)} images)", flush=True)
+        data, meta["development_checks"] = _features(
+            model, head, transform, dev, device, batch, workers, w, b, reference=False
+        )
+    model.cpu()
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    arrays = {
+        "ids": np.asarray(dev.ids),
+        "labels": np.asarray(dev.labels, dtype=np.int16),
+        "prediction": data["logits"].argmax(1).numpy().astype(np.int16),
+    }
+    if name == LF:
+        values, errors, seconds = zoo.timed_scores(
+            fit, w, b, data["feature"], data["logits"], CLASSES, device, "float64", name
+        )
+        if errors or set(values) != set(CSFS):
+            raise RuntimeError(f"failed or missing CSFs {errors}, got {list(values)}")
+        matrix = np.column_stack([values[s] for s in CSFS])
+        if matrix.shape != (len(dev.ids), len(CSFS)) or not np.isfinite(matrix).all():
+            raise ValueError("invalid LF score matrix")
+        arrays.update(scores=matrix, csfs=np.asarray(CSFS))
+        meta.update(score_precision="float64", seconds_by_score=seconds)
+    meta["seconds"] = round(time.monotonic() - began, 2)
+    meta["development_accuracy"] = float(
+        np.mean(arrays["prediction"] == arrays["labels"])
+    )
+    partial = output.with_suffix(".partial.npz")
+    np.savez_compressed(partial, metadata=json.dumps(meta, allow_nan=False), **arrays)
+    partial.replace(output)
+    print(f"[pilot] {name} saved in {meta['seconds']}s", flush=True)
+
+
+def replay(out: Path, dev: Cases | None = None) -> None:
+    """Validate all exports in a pilot directory and write the development tables.
+
+    Args:
+        out: Directory containing the three model NPZ files.
+        dev: Optional source case list for an additional path and label check.
+
+    Raises:
+        ValueError: For stale, misaligned, incomplete or invalid inputs.
+    """
+    n = IMAGES["development"]["n"]
+    expected = np.repeat(np.arange(CLASSES), IMAGES["development"]["per_class"])
+    ids = None if dev is None else np.asarray(dev.ids)
+    metadata = {}
+    correct = []
+    for name in MODELS:
+        path = out / f"{name}.npz"
+        with np.load(path, allow_pickle=False) as data:
+            meta = json.loads(data["metadata"].item())
+            if (
+                meta["plan_sha256"] != PLAN_HASH
+                or meta["model"] != name
+                or meta["split"] != "development"
+                or meta["amp"]
+                or meta["forward"] != "float32"
+                or meta["tf32_matmul"]
+                or meta["tf32_convolution"]
+                or meta["development_checks"]["top1_mismatches"]
+            ):
+                raise ValueError(f"unexpected model or extraction settings in {path}")
+            if ids is None:
+                ids = data["ids"]
+            pred = data["prediction"]
+            if (
+                ids.shape != (n,)
+                or not np.array_equal(np.unique(ids), ids)
+                or not np.array_equal(data["ids"], ids)
+                or not np.array_equal(data["labels"], expected)
+                or pred.shape != (n,)
+                or pred.dtype.kind not in "iu"
+                or np.any((pred < 0) | (pred >= CLASSES))
+            ):
+                raise ValueError(
+                    f"invalid or misaligned image IDs, labels or predictions in {path}"
+                )
+            correct.append(pred == expected)
+            if name == LF:
+                scores = data["scores"]
+                if (
+                    not np.array_equal(data["csfs"], CSFS)
+                    or scores.dtype != np.float64
+                    or meta["score_precision"] != "float64"
+                ):
+                    raise ValueError("unexpected LF scores or precision")
+            metadata[name] = {**meta, "file_sha256": zoo_list.file_hash(path)}
+    tables = development_tables(scores, correct[0], np.column_stack(correct[1:]))
+    write_report(out, tables)
+    manifest = {
+        "plan": PLAN,
+        "plan_sha256": PLAN_HASH,
+        "models": metadata,
+        "rows": {name: len(rows) for name, rows in tables.items()},
+    }
+    (out / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, allow_nan=False) + "\n"
+    )
+    print(
+        f"[pilot] complete {manifest['rows']}\n[pilot] {out / 'summary.md'}", flush=True
+    )
+
+
+def main() -> None:
+    """Check the A16 inputs, run on one GPU, or replay existing exports on CPU."""
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--check",
+        action="store_true",
+        help="verify inputs without inference or downloads",
+    )
+    mode.add_argument(
+        "--replay", action="store_true", help="use saved development NPZs only"
+    )
+    parser.add_argument("--imagenet-dir", type=Path, help="A16 root with train and val")
+    parser.add_argument("--out-root", type=Path, help=f"parent of {FOLDER}/")
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--workers", type=int, default=8)
+    args = parser.parse_args()
+    if not args.check and args.out_root is None:
+        parser.error("--out-root is required for extraction or replay")
+    if args.replay:
+        replay(args.out_root / FOLDER)
+        return
+    if args.imagenet_dir is None or args.workers < 0 or args.batch_size < 1:
+        parser.error(
+            "supply --imagenet-dir, nonnegative workers and a positive batch size"
+        )
+    entries = roster()
+    paper_api.install()
+    import src.csfs  # noqa: F401
+
+    train, dev = image_sets(args.imagenet_dir)
+    print(
+        f"[pilot] verified {len(train.ids)} reference and {len(dev.ids)} development "
+        f"images, {len(CSFS)} CSFs, CUDA available={torch.cuda.is_available()}",
+        flush=True,
+    )
+    for entry in entries:
+        cached = _weight_hash(entry)
+        print(
+            f"[pilot] {entry['id']} {cached or 'not cached, run needs download'}",
+            flush=True,
+        )
+    if args.check:
+        return
+    if not torch.cuda.is_available():
+        parser.error("launch extraction on a CUDA node")
+    out = args.out_root / FOLDER
+    out.mkdir(parents=True, exist_ok=True)
+    for entry in entries:
+        output = out / f"{entry['id']}.npz"
+        if output.exists():
+            print(f"[pilot] reusing {output}", flush=True)
+        else:
+            export_model(
+                entry,
+                train,
+                dev,
+                output,
+                torch.device("cuda"),
+                args.batch_size,
+                args.workers,
+            )
+    replay(out, dev)
+
+
+if __name__ == "__main__":
+    main()
