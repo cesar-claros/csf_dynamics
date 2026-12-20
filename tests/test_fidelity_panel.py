@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import torch
 import torchvision
 
 from dynamics import analyze_fidelity_panel as analysis
@@ -133,6 +134,89 @@ def test_panel_matches_pilot_metrics() -> None:
             assert all(found[k] == v for k, v in row.items())
 
 
+def test_hf_test_head_disagreement(tmp_path: Path, monkeypatch) -> None:
+    """A single near tie survives replay, with the original float32 prediction."""
+    entries = pilot.roster(st.PANEL["hf"])
+    hf = next(e for e in entries if e["id"] == "wide_resnet101_2-v1")
+    cases = pilot.Cases(tmp_path, ["close", "clear"], [1, 0])
+    path = tmp_path / "hf.npz"
+    head = torch.nn.Linear(2, 3, bias=False)
+    with torch.no_grad():
+        head.weight.copy_(torch.tensor([[1.0, 50.0], [1.0 - 2e-6, 0.0], [0.0, 0.0]]))
+    native = head(torch.eye(2)).detach()
+    native[0, 1] = 1.0 + 2e-6
+
+    def digest(entry: dict) -> str:
+        return Path(entry["url"]).stem.rsplit("-", 1)[-1].ljust(64, "0")
+
+    monkeypatch.setattr(pilot, "CLASSES", 3)
+    monkeypatch.setattr(pilot, "weight_hash", digest)
+    monkeypatch.setattr(pilot.zoo, "load_model", lambda entry: (head, None))
+    monkeypatch.setattr(
+        pilot.zoo,
+        "extract",
+        lambda *args, **kwargs: {
+            "feature": torch.eye(2),
+            "output": native,
+            "labels": torch.tensor(cases.labels),
+        },
+    )
+
+    def export(entry: dict, split: str) -> None:
+        pilot.export_model(
+            entry,
+            cases,
+            cases,
+            path,
+            torch.device("cpu"),
+            2,
+            0,
+            split=split,
+            plan_hash=st.PANEL_HASH,
+            freeze_hash="locked" if split == "test" else None,
+        )
+
+    def read() -> runner.Export:
+        return runner._read(path, hf, cases, "test", "locked", digest(hf))
+
+    for entry, split in [(hf, "development"), (entries[0], "test")]:
+        with pytest.raises(ValueError, match="head discrepancy"):
+            export(entry, split)
+        assert not path.exists()
+
+    export(hf, "test")
+    result = read()
+    assert result.correct.tolist() == [False, True]
+    checks = result.record["test_checks"]
+    assert checks["top1_mismatches"] == 1
+    (tie,) = checks["near_ties"]
+    assert tie["id"] == "close"
+    assert (tie["native_top1"], tie["head_top1"], tie["fp64_top1"]) == (1, 0, 0)
+    assert 0 < tie["max_abs_gap"] < tie["tolerance"]
+    with np.load(path, allow_pickle=False) as saved:
+        arrays = dict(saved)
+    assert arrays["tie_rows"].tolist() == [0]
+    assert arrays["tie_logits"].shape == (1, 3, 3)
+    checks["top1_mismatches"] = 2
+    np.savez(path, **{**arrays, "metadata": json.dumps(result.record)})
+    with pytest.raises(ValueError, match="inconsistent HF near-tie audit"):
+        read()
+    np.savez(path, **{k: v for k, v in arrays.items() if k != "tie_logits"})
+    with pytest.raises(ValueError, match="undocumented"):
+        read()
+    arrays["tie_logits"][0, 2, 0] += 1.0
+    np.savez(path, **arrays)
+    with pytest.raises(ValueError, match="unresolved"):
+        read()
+    # The other row has a large logit, so a global check alone misses this.
+    native[0, 1] = 1.0 + 1e-4
+    with pytest.raises(ValueError, match="unresolved head discrepancy for close"):
+        export(hf, "test")
+    native[0, 1] = 2.0
+    with pytest.raises(ValueError, match="head discrepancy \\(relative"):
+        export(hf, "test")
+
+
 def test_resume_reuse_freeze_and_replay(tmp_path: Path, monkeypatch) -> None:
     """Mock only the image forward passes and storage roots for a two-stage run."""
     entries = pilot.roster(st.PANEL["hf"])
@@ -171,6 +255,7 @@ def test_resume_reuse_freeze_and_replay(tmp_path: Path, monkeypatch) -> None:
     root = tmp_path / st.FOLDER
     source.mkdir()
     calls = []
+    interrupt = True
 
     def export(
         e, train, cases, path, device, batch, workers, *, split, plan_hash, freeze_hash
@@ -178,6 +263,8 @@ def test_resume_reuse_freeze_and_replay(tmp_path: Path, monkeypatch) -> None:
         h = e["id"]
         if split == "test":
             assert freeze_hash == pilot.zoo_list.file_hash(root / "choices.json")
+            if interrupt and h == "wide_resnet101_2-v1":
+                raise ValueError("head discrepancy")
         calls.append((split, h))
         rng = np.random.default_rng(st.MODELS.index(h))
         labs = np.array(cases.labels)
@@ -199,6 +286,20 @@ def test_resume_reuse_freeze_and_replay(tmp_path: Path, monkeypatch) -> None:
         if freeze_hash:
             info["freeze_sha256"] = freeze_hash
         arrays = {"ids": np.array(cases.ids), "labels": labs, "prediction": pred}
+        if split == "test" and h == "wide_resnet101_2-v1":
+            head = np.zeros(10)
+            head[pred[0]] = 1.0
+            head[(pred[0] + 1) % 10] = 1.0 - 1e-6
+            native = head.copy()
+            native[(pred[0] + 1) % 10] = 1.0 + 1e-6
+            rows = np.array([0])
+            logits = np.array([[native, head, head]])
+            arrays.update(tie_rows=rows, tie_logits=logits)
+            info["test_checks"].update(
+                relative_head_gap=2e-6,
+                top1_mismatches=1,
+                near_ties=pilot.check_near_ties(cases.ids, pred, rows, logits),
+            )
         if h == f.LF:
             arrays.update(
                 scores=rng.normal(size=(len(labs), 23)), csfs=np.array(f.CSFS)
@@ -261,10 +362,18 @@ def test_resume_reuse_freeze_and_replay(tmp_path: Path, monkeypatch) -> None:
         run("test")
     assert not calls
     choices.write_bytes(lock)
+    with pytest.raises(ValueError, match="head discrepancy"):
+        run("test")
+    assert calls == [("test", h) for h in st.MODELS[:29]]
+    assert lock == choices.read_bytes()
+    interrupt = False
+    calls.clear()
     run("test")
-    assert calls == [("test", h) for h in st.MODELS]
+    assert calls == [("test", h) for h in st.MODELS[29:]]
     assert (root / "primary.json").is_file() and (root / "panel.pdf").is_file()
     prior = (root / "primary.json").read_bytes()
+    assert json.loads(prior)["test_head_near_ties"] == {"wide_resnet101_2-v1": 1}
+    assert "wide_resnet101_2-v1 (1)" in (root / "summary.md").read_text()
     calls.clear()
     run("replay")
     assert not calls and prior == (root / "primary.json").read_bytes()

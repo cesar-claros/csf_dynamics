@@ -45,6 +45,7 @@ def _read(
     name = entry["id"]
     with np.load(path, allow_pickle=False) as data:
         meta = json.loads(data["metadata"].item())
+        checks = meta[f"{split}_checks"]
         reused = meta["plan_sha256"] == pilot.PLAN_HASH
         prefix = Path(entry["url"]).stem.rsplit("-", 1)[-1]
         if (
@@ -64,8 +65,7 @@ def _read(
             or meta["forward"] != "float32"
             or meta["tf32_matmul"]
             or meta["tf32_convolution"]
-            or meta[f"{split}_checks"]["top1_mismatches"]
-            or not 0 <= meta[f"{split}_checks"]["relative_head_gap"] <= heads.HEAD_LIMIT
+            or not 0 <= checks["relative_head_gap"] <= heads.HEAD_LIMIT
         ):
             raise ValueError(
                 f"incompatible model, split, freeze or arithmetic in {path}"
@@ -80,6 +80,23 @@ def _read(
             or np.any((pred < 0) | (pred >= pilot.CLASSES))
         ):
             raise ValueError(f"misaligned IDs, labels or predictions in {path}")
+        evidence = {"tie_rows", "tie_logits"}
+        if (
+            checks["top1_mismatches"]
+            or "near_ties" in checks
+            or evidence.intersection(data.files)
+        ):
+            if split != "test" or name == f.LF or not evidence.issubset(data.files):
+                raise ValueError(
+                    f"unexpected or undocumented head discrepancy in {path}"
+                )
+            audit = pilot.check_near_ties(
+                cases.ids, pred, data["tie_rows"], data["tie_logits"]
+            )
+            if len(audit) != checks["top1_mismatches"] or audit != checks.get(
+                "near_ties"
+            ):
+                raise ValueError(f"inconsistent HF near-tie audit in {path}")
         correct = pred == np.asarray(cases.labels)
         if not np.isclose(
             meta[f"{split}_accuracy"], correct.mean(), atol=1e-12, rtol=0
@@ -213,6 +230,12 @@ def _collect(
                 freeze_hash=freeze_hash,
             )
         export = _read(path, entry, cases, split, freeze_hash, weights[name])
+        for tie in export.record[f"{split}_checks"].get("near_ties", []):
+            print(
+                f"[panel] {name} verified HF near tie, kept float32 head prediction "
+                f"{tie}",
+                flush=True,
+            )
         records[name] = export.record
         correct.append(export.correct)
         if name == f.LF:
@@ -252,7 +275,7 @@ def _check_partition(dev: pilot.Cases, test: pilot.Cases) -> None:
 
 
 def _accuracy_check(
-    entries: list[dict], dev: study.Sample, test: study.Sample
+    entries: list[dict], dev: study.Sample, test: study.Sample, test_files: dict
 ) -> list[dict]:
     counts = dev.correct.sum(axis=0) + test.correct.sum(axis=0)
     audit = []
@@ -267,6 +290,9 @@ def _accuracy_check(
                 "published_pct": entry["acc1"],
                 "difference_pp": gap,
                 "flag": flag,
+                "test_head_near_ties": test_files[entry["id"]]["test_checks"][
+                    "top1_mismatches"
+                ],
             }
         )
         if flag:
@@ -401,7 +427,7 @@ def run(
     if zoo_list.file_hash(root / "choices.json") != digest:
         raise ValueError("choices changed during extraction")
     _save_json(manifest, record)
-    audit = _accuracy_check(entries, development, heldout)
+    audit = _accuracy_check(entries, development, heldout, test_files)
     study.write_csv(root / "accuracy_check.csv", audit)
     results = study.evaluate(heldout, policies)
     study.write_tables(root / "test", results)

@@ -756,6 +756,22 @@ In a scheduled batch job run the Python command in the foreground. Use one write
 
 For separate allocations, replace `--stage all` with `--stage development` and then `--stage test`. The latter requires the existing freeze. The default run performs both in order.
 
+**Resume after a test head discrepancy**
+
+Keep the original `DYN_ROOT`, `choices.json` and both split directories. With the updated checkout, resume on one CUDA node. This verifies the frozen choices and every existing export before running the missing models.
+
+```bash
+nohup python -u -m dynamics.fidelity_panel --stage test \
+    --imagenet-dir "${IMAGENET1K_DIR:?Set the original A16 image root}" \
+    --out-root "${DYN_ROOT:?Set the original results parent}" \
+    --batch-size 128 --workers 8 > dyn_fidelity_panel_resume.log 2>&1 &
+tail -f dyn_fidelity_panel_resume.log
+```
+
+The first run stopped at `wide_resnet101_2-v1` after a single top-1 disagreement. A post-hoc check now examines HF test disagreements using the captured feature and the same classifier in float64. The original global limit stays at `1e-5`. On each disputed image, apply that limit relative to the largest absolute native logit on that image (floor `1e-12`). Every logit must agree within tolerance across all three computations. Both float32 margins between the two predictions and both classes' distances from the float64 maximum must also fit that tolerance. A failure stops the export. Development and LF test predictions still require exact top-1 agreement.
+
+The saved prediction always comes from the float32 head on the captured feature. The log prints `verified HF near tie` for accepted cases. Their counts appear in `accuracy_check.csv`, `primary.json` and the summary. The test manifest records the IDs, predicted classes and margins under `test_checks.near_ties`. Only disputed rows add `tie_rows` and `tie_logits` to the model NPZ. Resume and replay repeat the checks using these saved logits.
+
 **Inspect and archive**
 
 ```bash

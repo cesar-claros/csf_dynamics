@@ -206,6 +206,12 @@ def report(
     )
     flagged = [r["model"] for r in audit if r["flag"]]
     primary["accuracy_flags"] = flagged
+    near_ties = {
+        r["model"]: r["test_head_near_ties"]
+        for r in audit
+        if r.get("test_head_near_ties")
+    }
+    primary["test_head_near_ties"] = near_ties
     (root / "primary.json").write_text(
         json.dumps(primary, indent=2, allow_nan=False) + "\n"
     )
@@ -276,6 +282,19 @@ def report(
         "Hindsight uses test-label maxima and is descriptive. Compute tables use forward proxies and omit gate overhead.",
         "The two pilot partners contributed to development. All models use the same image view.",
     ]
+    if near_ties:
+        lines += [
+            "",
+            "## HF test predictions with a numerical near tie",
+            "",
+            (
+                "A post-hoc float64 check verified the following disagreements. "
+                "The study kept the original float32 head-on-feature predictions. "
+                "See `test/manifest.json` for the image IDs, classes and margins."
+            ),
+            "",
+            *(f"- {model} ({count})" for model, count in near_ties.items()),
+        ]
     (root / "summary.md").write_text("\n".join(lines) + "\n")
 
 

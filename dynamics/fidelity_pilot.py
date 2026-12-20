@@ -153,6 +153,66 @@ def weight_hash(entry: dict) -> str | None:
     return digest
 
 
+def check_near_ties(
+    ids: list[str], prediction: np.ndarray, rows: np.ndarray, logits: np.ndarray
+) -> list[dict]:
+    """Verify HF test disagreements on export and replay, without using labels.
+
+    Args:
+        ids: Ordered image IDs.
+        prediction: Saved float32 head-on-feature decisions.
+        rows: Distinct increasing positions of disagreements.
+        logits: Native, reconstructed and float64 head outputs for each position.
+
+    Returns:
+        Per-image margins between the two competing classes and numerical checks.
+
+    Raises:
+        ValueError: For invalid evidence or a discrepancy outside the row tolerance.
+    """
+    if (
+        rows.ndim != 1
+        or rows.dtype.kind not in "iu"
+        or not len(rows)
+        or rows[0] < 0
+        or rows[-1] >= len(ids)
+        or np.any(rows[1:] <= rows[:-1])
+        or logits.shape != (len(rows), 3, CLASSES)
+        or logits.dtype != np.float64
+        or not np.isfinite(logits).all()
+    ):
+        raise ValueError("invalid HF near-tie evidence")
+    audit = []
+    for i, values in zip(rows, logits, strict=True):
+        native, head, reference = values
+        a, b, c = values.argmax(axis=1).tolist()
+        tolerance = heads.HEAD_LIMIT * max(float(np.abs(native).max()), 1e-12)
+        # Every logit must agree across all three computations. Both proposed
+        # winners must also be within tolerance of the float64 maximum.
+        gaps = {
+            "max_abs_gap": float(np.ptp(values, axis=0).max()),
+            "native_margin": float(native[a] - native[b]),
+            "head_margin": float(head[b] - head[a]),
+            "fp64_deficit": float(reference[c] - min(reference[a], reference[b])),
+        }
+        if a == b or b != prediction[i] or max(gaps.values()) > tolerance:
+            raise ValueError(
+                f"unresolved head discrepancy for {ids[i]} "
+                f"(native {a}, head {b}, fp64 {c}, {gaps}, tolerance {tolerance:.3g})"
+            )
+        audit.append(
+            {
+                "id": ids[i],
+                "native_top1": a,
+                "head_top1": b,
+                "fp64_top1": c,
+                "tolerance": tolerance,
+                **gaps,
+            }
+        )
+    return audit
+
+
 def _features(
     model: torch.nn.Module,
     head: torch.nn.Module,
@@ -165,6 +225,7 @@ def _features(
     b: torch.Tensor,
     *,
     reference: bool,
+    test_hf: bool = False,
 ) -> tuple[dict, dict]:
     x = zoo.extract(
         model, head, cases.dataset(transform), device, batch, workers, amp=False
@@ -182,11 +243,17 @@ def _features(
         raise ValueError("missing or nonfinite classifier outputs")
     gap = (logits - native).abs().max() / native.abs().max().clamp_min(1e-12)
     mismatches = (logits.argmax(1) != native.argmax(1)).nonzero().flatten()
-    if gap > heads.HEAD_LIMIT or (not reference and len(mismatches)):
+    if gap > heads.HEAD_LIMIT or (len(mismatches) and not (reference or test_hf)):
         examples = [cases.ids[i] for i in mismatches[:5].tolist()]
         raise ValueError(
             f"head discrepancy (relative {gap:.3g}, "
             f"{len(mismatches)} top-1 mismatches, examples {examples})"
+        )
+    if test_hf and len(mismatches):
+        fp64 = x["feature"][mismatches].double() @ w.double().T + b.double()
+        x["tie_rows"] = mismatches
+        x["tie_logits"] = torch.stack(
+            (native[mismatches].double(), logits[mismatches].double(), fp64), dim=1
         )
     x["logits"] = logits
     return x, {"relative_head_gap": float(gap), "top1_mismatches": len(mismatches)}
@@ -208,7 +275,8 @@ def export_model(
     """Export one aligned prediction vector and, only for LF, all 23 scores.
 
     The caller supplies the same ordered evaluation cases for all weights.
-    Failed fits, classifier discrepancies and nonfinite scores stop the run.
+    HF test disagreements require a per-image float64 check before saving.
+    Failed fits, unresolved discrepancies and nonfinite scores stop the run.
     """
     if split not in ("development", "test") or (split == "test") != (
         freeze_hash is not None
@@ -260,7 +328,17 @@ def export_model(
             )
         print(f"[fidelity] {name} {split} ({len(cases.ids)} images)", flush=True)
         data, meta[f"{split}_checks"] = _features(
-            model, head, transform, cases, device, batch, workers, w, b, reference=False
+            model,
+            head,
+            transform,
+            cases,
+            device,
+            batch,
+            workers,
+            w,
+            b,
+            reference=False,
+            test_hf=split == "test" and name != LF,
         )
     model.cpu()
     if device.type == "cuda":
@@ -270,6 +348,12 @@ def export_model(
         "labels": np.asarray(cases.labels, dtype=np.int16),
         "prediction": data["logits"].argmax(1).numpy().astype(np.int16),
     }
+    if "tie_rows" in data:
+        arrays["tie_rows"] = data["tie_rows"].numpy()
+        arrays["tie_logits"] = data["tie_logits"].numpy()
+        meta["test_checks"]["near_ties"] = check_near_ties(
+            cases.ids, arrays["prediction"], arrays["tie_rows"], arrays["tie_logits"]
+        )
     if name == LF:
         values, errors, seconds = zoo.timed_scores(
             fit, w, b, data["feature"], data["logits"], CLASSES, device, "float64", name
