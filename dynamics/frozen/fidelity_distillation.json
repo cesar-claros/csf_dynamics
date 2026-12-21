@@ -1,0 +1,22 @@
+{
+  "study": "Distill the FE-23 signed switching benefit for the A16 ResNet-18 panel",
+  "status": "Exploratory follow-up after inspecting the original FE and timing results. Specify the student before its first evaluation.",
+  "inherits": "fidelity_timing.json for the three controls, FE penalties, timing protocol, latency grid, quota rule, audit, batch assignment and paired intervals",
+  "student": "FE-Lite",
+  "target": "Continuous out-of-fold FE-23 predictions of HF correctness minus LF correctness for each of 30 partners. No hard labels or clipping in the student loss.",
+  "inputs": "ResNet-18 pooled features and 13 summaries from the same LF pass. Max softmax, top eight logits, first minus second and third logit, pooled feature norm and mean.",
+  "features": 512,
+  "knots": [0.01, 0.025, 0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95, 0.975, 0.99],
+  "fit": "Standardize linear terms and positive hinges on summary quantiles using fitting rows only. Minimize partner-wise mean squared imitation error plus block ridge on standardized coefficients. Unpenalized intercept. Fold normalization into a single FP32 head.",
+  "summary_penalty": 0.001,
+  "feature_penalty": 1.0,
+  "validation": "Use original 5 folds and fixed FE-23 penalty pair. For each outer split, recompute teacher targets by cross-fitting within the remaining 4 folds. Final student uses all 10000 rows and original five-fold FE-23 predictions.",
+  "parity": "Check LF IDs and labels, archived MSR and native predictions. Check the single FP32 student head against the batched implementation using the inherited top-20 threshold.",
+  "max_msr_error": 0.0005,
+  "max_priority_atol": 0.0001,
+  "max_priority_rtol": 0.00001,
+  "max_lf_disagreement": 0.001,
+  "timing": "Measure all four gates in randomized order in each round with a common fresh LF p90. Time one deployed student head from live LF outputs. Lock all fit, timing and choice digests before extracting test priorities.",
+  "primary": "Lineage-weighted FE-Lite minus MSR accuracy at 2x LF p90, development-optimal feasible k. Report both audit pass counts and paired intervals.",
+  "secondary": "FE-Lite versus FE-8 and FE-23, all budgets, full-capacity policies, common audit subsets, matched MSR decomposition and fixed 20 percent routing diagnostics. No selection from test results."
+}
