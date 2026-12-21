@@ -1,0 +1,28 @@
+{
+  "study": "A16 ResNet-18 routing at equal measured batch latency",
+  "status": "Specified after the original 40k FE analysis and before GPU timings",
+  "gates": ["MSR", "FE-8", "FE-23"],
+  "penalties": {
+    "FE-8": {"shared": 0.001, "residual": 0.1},
+    "FE-23": {"shared": 0.01, "residual": 1.0}
+  },
+  "batch": 100,
+  "seed": 20261220,
+  "budget_lf": [1, 1.25, 1.5, 2, 3, 4],
+  "primary_lf": 2,
+  "calibration_rounds": 25,
+  "audit_rounds": 25,
+  "warmups": 3,
+  "anchor_rounds": 100,
+  "bootstrap_draws": 2000,
+  "min_score_spearman": 0.995,
+  "min_top20_overlap": 0.95,
+  "smoke": {"hf": ["resnet50-v1", "vit_b_32-v1"], "k": [1, 20, 50, 100], "rounds": 3, "warmups": 1},
+  "timing": "Synchronized wall ms per resident batch on one CUDA device. FP32 networks, no AMP or TF32. FP64 scores and FE. Randomize configurations within rounds. Reuse the same development batch within each round.",
+  "budget": "Common cap is a multiple of the initial LF-only p90. Feasible k is zero (plain LF at the reference price) or any integer 1..100 with measured complete cascade p90 at or below cap. No interpolation or monotonicity assumption. Direct HF is a separate reference.",
+  "choice": "For each partner, gate and cap maximize the total signed gain on shuffled batches of out-of-fold development priorities among feasible k. Prefer smaller k on ties. Stable descending sort with ties resolved in shuffled order.",
+  "secondary": "Also audit and replay the largest feasible k for every cell. For each rule decompose the FE minus MSR difference into ranking at FE's quota and the change in MSR accuracy from its own quota to that quota. Matched MSR is a diagnostic and may exceed the cap.",
+  "audit": "Measure selected configurations on the next disjoint development batches. Report median and p90 overruns without changing choices. Report paired contrasts also on common p90-compliant partners.",
+  "accuracy": "After locking choices, replay archived LF scores and paired LF/HF decisions on 400 shuffled batches of 100, fixed quotas per batch. Pool with equal lineage weights. Primary descriptive comparison FE-23 vs MSR at 2x, plus FE-8 and pairwise differences.",
+  "uncertainty": "Pointwise paired 95 percent percentile intervals over complete test batches, using the same resamples across all models, gates and budgets. Conditional on fits, hardware, measured choices and batch composition."
+}

@@ -1,0 +1,23 @@
+{
+  "study": "Fixed ResNet-18, FE against MSR on the original A16 panel",
+  "status": "Frozen after the development pilot and original CSF panel, before the first FE test comparison",
+  "date_local": "2026-12-20",
+  "pilot_design_sha256": "02800f640ccbaca5a0885538569fb31f79ba326a18e4564d3f452c1f7ad3dd6e",
+  "pilot_analysis_sha256": "d61a558f72a41f1eeb54baa01e50cbb041648a1d568277a18b42d9a05202af61",
+  "archive": {
+    "development/manifest.json": "9aeb0df51df4bed66bf253e56004c649336bae3afc4e41a4689e45861f568b7a",
+    "choices.json": "83d17242778380968113c772315887ec08dd4b20a99b6fda6b8364cb289c130b",
+    "test/manifest.json": "45c52931b3ed2d248d4a5469aebdbef2a4a74bca3c8657c34796246fdcdf8577"
+  },
+  "inherits": "fidelity_estimation.json for all gates, inputs, signed target, folds, basis, loss, penalties, tie rules, rates, compute grid, bootstrap seed, draws and percentiles",
+  "primary": "100 times lineage-weighted mean FE-23 minus raw MSR accuracy at exactly 20 percent HF use, 8000 calls per HF",
+  "tuning": "One penalty pair per variant from the five concatenated out-of-fold development predictions. Train all coefficients and transforms on all 10000 after tuning. Test is one batch of 40000. Use the archived float32 head decisions.",
+  "budgets": "Use exact rates and ceilings and both full-capacity and ceiling compute. For each ceiling, maximize development out-of-fold accuracy among full capacity and smaller allowed grid percentages including zero. Prefer fewer calls within 1e-12. Transfer full capacity by recomputing it on test. Floor after multiplying by batch size.",
+  "cost": "Use the frozen torchvision forward estimates. Pay for LF on every image plus HF on routed cases. Base comparisons ignore gate cost. Direct HF is a separate reference if affordable.",
+  "extra_fe23_cost_lf_units": [0.01, 0.05, 0.10],
+  "sensitivity": "At each compute budget charge additional FE-23 overhead per image relative to raw MSR. Recalibrate ceilings on development at the adjusted capacity. Infeasible if budget cannot pay LF plus the extra cost.",
+  "intervals": "Use paired test-image bootstrap percentile intervals, stratifying by class, recomputing cutoffs with fractional ties and holding gates and choices fixed. Pool over lineages within each draw. Only the primary contrast is decisive. All other intervals are descriptive and pointwise.",
+  "decision": "Positive lower endpoint favors FE-23. Negative upper endpoint favors MSR. Otherwise unresolved for this panel.",
+  "diagnostics": "Report fixes, harms, uniform routing, label oracle, policy swaps, matched-count MSR, gain calibration by predicted decile, strict positive-gain stopping and contrasts to the controls. No choice depends on test labels.",
+  "limitations": "This is an exploratory follow-up using one input view, known partners, one LF and previously inspected CSF test summaries. Intervals condition on the fitted gates and partner panel."
+}
