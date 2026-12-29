@@ -1,0 +1,21 @@
+{
+  "study": "Direct conditional switching for ResNet-18 and 30 fixed ImageNet-1k HF partners",
+  "status": "Exploratory after the original test panel and FE-Rescue analysis. Fix before fitting. Test labels never select a fit, quota, price or partner.",
+  "gate": "FE-Conditional",
+  "primary": "Lineage-weighted FE-Conditional minus FE-Rescue accuracy at 2x archived LF p90, each at its largest affordable quota. Also compare FE-Lite, FE-Direct and the capped oracle at all six original caps.",
+  "inputs": "From the same LF pass use the 512 pooled features, 1000 raw classifier logits, and the FE-Lite summaries and quantile hinges. Reconstruct development logits with the verified LF classifier on archived development features. Validate against stored summaries. Retain test logits and features from one new LF pass.",
+  "classes": 1000,
+  "feature_penalty": 1.0,
+  "logit_penalty": 2.0,
+  "summary_penalty": 0.001,
+  "fit": "Independent binary logits. LF error e uses all rows, correctability q_j uses LF errors with HF success positive, harm r_j uses LF successes with HF failure positive. Use mean BCE per task plus half the block-weighted squared norm of training-fold standardized slopes. Intercepts free. No teacher scores or student priorities in training.",
+  "policy": "One deployed partner per run, no bank. Use e*q_j-(1-e)*r_j. Five original development folds for out-of-fold (OOF) gain and a full 10000-case refit. No hyperparameter selection. Freeze fits and all choices before opening test predictions or outcomes.",
+  "controls": "Use original Lite and Direct fits and OOF, reconstruct the predeclared FE-Rescue student on development. Evaluate all four deployed heads directly on the same LF test batches. Verify against archived Lite and Direct priorities and affine Rescue replay. Reuse HF outcomes.",
+  "timing": "Inherit fidelity_timing.json. Use original LF anchor, batches of 100, synchronized FP32 on the same GPU type. Interleave two full price curves at k=1..100 for the conditional gate and the common single-head architecture represented by FE-Lite. Zero is LF alone. Audit all four real gates at selected counts on disjoint batches. Report all pairs and the jointly passing subset. Never change choices from the audit.",
+  "rules": "Capacity maximizes feasible count per architecture, matched takes the largest count in the intersection of feasible sets, optimized maximizes each gate's OOF gain over its own feasible counts with smaller counts on ties. Stable ranking. No interpolation or monotonicity assumption.",
+  "development": "Before live measurements, compare out-of-fold scores at the original FE-Lite maximum affordable counts. This common-quota development diagnostic makes no latency claim for FE-Conditional. Report correction AUROC on held-out LF errors. No changes to regularization or choices based on this diagnostic.",
+  "oracle": "For each fixed partner and batch, take the largest affordable count no greater than the number of fixes. The common reference allows either measured price curve at each count. Also give both separate strict references, the common slot bound and the unlimited fixed-pair ceiling.",
+  "diagnostics": "Correctability probability and score AUROC and average precision among LF errors. Brier for probability heads. Per-gate calls, fixes, harms, shared errors, both-correct calls, oracle gaps and comparisons by partner and lineage-weighted mean.",
+  "uncertainty": "Pointwise paired percentile intervals from 2000 joint draws of 400 test batches. Equal mass per lineage and then within lineage. Conditional on fits, timings and policies. No model selection on the test results.",
+  "smoke": "Development only. The two pilot partners and four pilot counts with three rounds each for calibration and audit. Use all development targets for end-to-end fit checks. Never use smoke timings for the full study."
+}
