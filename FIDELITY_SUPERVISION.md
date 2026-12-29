@@ -51,6 +51,14 @@ To regenerate the reports on CPU, place `fidelity_supervision`, `fidelity_distil
 python -m dynamics.fidelity_supervision --replay --out-root runs
 ~~~
 
+## Compare with the oracle
+
+Once the full supervision run finishes, the [CPU oracle analysis](FIDELITY_ORACLE.md) compares both students with the best switches available for each LF/HF pair. It writes separate results under `$DYN_ROOT/fidelity_oracle/`.
+
+~~~bash
+python -u -m dynamics.fidelity_oracle --out-root "$DYN_ROOT" --require-direct
+~~~
+
 ## What changes
 
 - **FE-Lite** uses its original frozen coefficients, out-of-fold development scores and saved test priorities. This student learned the continuous cross-fitted predictions of FE-23.

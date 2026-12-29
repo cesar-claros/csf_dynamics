@@ -1,0 +1,11 @@
+{
+  "study": "Post-hoc oracle diagnostics for fixed ResNet-18 and each of the 30 paired HF models",
+  "status": "Descriptive follow-up after inspecting FE-Lite test results. No changes to gates, priorities, prices, policies or audits.",
+  "reference": "At 2x the archived LF p90, use the locked capacity rule shared by FE-Lite and FE-Direct. Also evaluate all six caps and all original stopping rules.",
+  "pair": "Call HF if and only if LF is wrong and this particular HF is correct. When both are wrong keep LF. No selecting the best of 30 partners per image.",
+  "perfect": "A hypothetical infallible replacement corrects every LF error. Its minimum unconstrained HF use equals the LF error rate.",
+  "slots": "Within each shuffled batch of 100, correct at most the smaller of the number of fixable errors and the available slots. Report both each policy's chosen k and the maximum affordable count. No borrowing calls between batches.",
+  "measured": "For the strict useful-only reference choose the largest quota with measured full-cascade p90 under the cap and no more calls than fixable errors. Include zero-cost-increment LF bypass. FE-Direct shares FE-Lite's prices. This handles nonmonotone timings. The oracle itself is not timed.",
+  "accounting": "Split calls into fixes, harms, both correct and both wrong. Gate errors equal both wrong plus all missed fixes plus harms. Compare to optimal ranking with the same slots, and to the unlimited pair oracle.",
+  "uncertainty": "Use original lineup, lineage weights and 2000 paired resamples of 400 complete test batches. Pointwise 95 percent percentile intervals conditional on saved decisions and timings."
+}
