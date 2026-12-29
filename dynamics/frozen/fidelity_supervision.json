@@ -1,0 +1,18 @@
+{
+  "study": "FE-Lite distillation versus direct supervision on 30 A16 partners",
+  "status": "Exploratory follow-up specified after FE-Lite results and before fitting FE-Direct.",
+  "source": "fidelity_distillation",
+  "run_sha256": "ad599303f269da74a830d081fd99277adbb619c39b802b1a9c15b6a3673ab721",
+  "policy_sha256": "a70162f2a8599d50a853593fc4870154b792a5c88011b32917d489b4b4d9116d",
+  "test_manifest_sha256": "8be3d72a9e0b3d1cfa5b8c4e8ae29c9b42ac506f885fa19377f855d0cd0a2c12",
+  "inherits": "Use fidelity_distillation.json and fidelity_timing.json for the LF input and head, ridge penalties, batch order, budgets, development stopping rule, audit rounds and paired inference.",
+  "direct": "FE-Direct",
+  "target": "HF top-1 correctness minus LF top-1 correctness, retaining both zero cases. Use the same 5 development folds and fixed student fit, without any teacher targets in the direct loss. Refit on all 10000 development rows.",
+  "primary": "FE-Lite minus FE-Direct accuracy at 2x the archived LF p90, using the identical largest affordable quota per partner (capacity). A positive difference favors distillation.",
+  "price": "Both heads execute the same operations. Share the original FE-Lite full-cascade calibration p90 curve for all 100 quotas. Bypass at zero, no interpolation. Absolute caps remain fixed.",
+  "secondary": "At each cap also compare at FE-Lite's original development-selected quota (matched_lite) and with independent OOF stopping on the shared feasible set (optimized). At k=20 report matched use without imposing a latency constraint.",
+  "audit": "Use the same GPU model. Interleave both live gates at the union of selected quotas on 25 original audit batches, independent of calibration. Record fresh LF, HF, isolated and prefix times. Never reselect using audit results. Report the all-partner panel and jointly passing pairs.",
+  "evaluation": "Lock the fit, choices and timing files before opening the test scores or outcomes. Reuse archived FE-Lite priorities. Run the direct head on the same shuffled LF batches. Reuse all paired panel outcomes.",
+  "intervals": "2000 paired resamples of full test batches with equal weights per represented lineage and equal weights within lineage. Pointwise 95 percent intervals conditional on the trained gates and timing curves.",
+  "smoke": "Use the two original smoke partners and three audit rounds with the full-run price curves. Development only."
+}
