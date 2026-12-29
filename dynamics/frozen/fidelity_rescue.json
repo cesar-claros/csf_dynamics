@@ -1,0 +1,20 @@
+{
+  "study": "FE-Rescue for ResNet-18 and each fixed A16 HF partner",
+  "status": "Exploratory follow-up after examining the baseline test panel. Fixed before fitting FE-Rescue. No test selection.",
+  "primary": "At twice the original LF p90, compare FE-Rescue minus FE-Lite using each partner's largest affordable integer quota. Also compare FE-Direct and report the gap to the exact affordable fixes-only oracle.",
+  "teacher": "Fold-local standardized 23-CSF mid-ECDF hinges from fidelity_estimation.json. Independent binary logistic regressions with unpenalized intercept and loss averaged over the relevant subset. Predict LF error e on all rows, HF correctness q on LF errors only and HF error r on LF successes only. Conditional gain e*q - (1-e)*r. Shared-error probability e*(1-q).",
+  "logistic_penalty": 0.01,
+  "projection_penalty": 0.01,
+  "student": "Ridge projection with an intercept on the 60 standardized LF-only out-of-fold Lite and Direct scores in partner order. Project cross-fitted signed utility, then absorb the affine map into one FP32 student head per partner. No HF outcome, teacher, bank or other head at inference. A second standalone head approximates the logit of q on LF errors for diagnostics only.",
+  "ablation": "Replace q by each fold's training prevalence among LF errors, keep e and r unchanged and repeat the same projection. Compare at matched full capacity. Also report the uncompressed teacher's quota-matched accuracy as an unpriced diagnostic.",
+  "validation": "Use all 10000 development images and the original 5 folds. For independent stopping, train the projection in each outer split on inner OOF targets and Lite and Direct predictions regenerated without that outer fold. Generate the inner Lite teacher excluding the scored inner fold as well. Held rows use the archived outer OOF student scores. Fit the final projection on the archived 5-fold OOF scores and fresh 5-fold OOF targets. Freeze weights and quotas before loading test outcomes or test priorities.",
+  "pricing": "Same knots, 694 slopes and offset with student.Gate. Use original FE-Lite calibration p90 at each count including bypass. These are estimates for the new weights. No new live timing. Validate fusion on packed development inputs and replay projected priorities from archived FP32 test scores. No bitwise test equivalence claim.",
+  "comparisons": "Six original latency caps. Primary capacity, secondary matched_lite and optimized. Optimize each gate's fixed count per batch using OOF total signed gain over the measured feasible set, smaller count on ties. Reproduce every baseline and the strict oracle from the supervision comparison. Include also a sensitivity restricted to the pairs passing both prior audits.",
+  "diagnostics": "Within LF errors, a fix is positive and a shared error negative. Report AUROC and average precision for the conditional probabilities and all gate rankings, plus Brier for probability heads and a development-prevalence reference. For actual routing report fixes, shared errors called, harms, both correct, and HF usage per 100 inputs. Compare to the unrestricted pair oracle as well.",
+  "uncertainty": "Original 400 shuffled batches of 100, lineage weights and 2000 paired percentile resamples of complete batches. Pointwise 95% intervals conditional on fitted gates and prices. Keep all 30 partners. No claims of confirmatory inference.",
+  "supervision_run_sha256": "216af7fbe2d642e77f74b13d97f42f64309b89b8f15f87033b6febba14ba916e",
+  "direct_manifest_sha256": "c6759e311720ca850331528024e701df8390d51fa830731b1cee427ae6ed3181",
+  "supervision_policy_sha256": "177283ee05b556b54c429a017049eb6c302dd86aa4c37166e785ff4ed275c0e7",
+  "direct_test_sha256": "526797e94b8d4fddc0bf707166a7759bb6456985e5fc61a52ed52ae3c747d456",
+  "oracle_csv_sha256": "1b70e94cd22104b924d48ebf9eeeb9665f2ee48f7c251b9c478bbcf230499f2b"
+}
