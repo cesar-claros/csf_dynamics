@@ -1,0 +1,25 @@
+{
+  "study": "FE-Hybrid for ResNet-18 and each of 30 fixed ImageNet-1k partners",
+  "status": "Exploratory follow-up after examining the conditional study. Fixed before fitting this correction. No selection on test outcomes.",
+  "gate": "FE-Hybrid",
+  "source": "fidelity_conditional",
+  "primary": "Hybrid minus Lite accuracy at 2x the original LF p90, largest common affordable count on the two archived calibration curves. Ranking comparison only. Report all 30 partners and all six caps. In the separate live study use capacity at 2x, with each path priced separately.",
+  "model": "For each partner regress (HF correct minus LF correct minus Lite) on conditional gain minus Lite, q minus its training mean, and Lite times centered q. Conditional gain is e*q - (1-e)*r. Standardize residual predictors, fit an unpenalized intercept and ridge slopes by mean squared error, add the prediction to Lite. Use all images. No clipping or test tuning.",
+  "ridge": 0.1,
+  "training": "Use the verified five-fold OOF Lite, conditional gain and q for the final residual fit on 10,000 development cases. For outer OOF scoring, regenerate inner OOF base scores using the remaining four folds only, including Lite teacher cross-fitting inside the inner training set. Fit each residual on these inner predictions and apply it to the archived outer held-out predictions. Use no test images or labels to set quotas or fits.",
+  "deployment": "Share the LF basis, use one partner's Lite and three conditional linear outputs. Predict from LF alone. Verify against the archived scores on cached LF inputs before reporting. The replay ranks the archived FP32 component scores plus the fitted residual. Roundoff may change ties.",
+  "rules": "Inherit the six caps, batch assignment, stable ranking, zero-call bypass and original p90 anchor. Capacity uses each maximum feasible integer count. Matched uses the largest count feasible on all paths. Optimized maximizes total OOF signed gain among feasible counts with smaller counts on ties. Lock all choices before opening the cached test priorities and correctness.",
+  "replay": "Use Conditional timing as an explicit proxy for Hybrid for capacity and optimized. No Hybrid timing or audit inference. For capacity only also add the listed extra ms to every positive proxy price. Keep original control quotas and the capped oracle fixed in the sensitivity analysis.",
+  "extra_ms": [
+    0.1,
+    0.25,
+    0.5
+  ],
+  "live": "Optional independent A100 run. Reuse the two original calibration curves. Measure the actual Hybrid cascade over all integer counts on the original protocol and audit all five gates afresh at locked choices on disjoint development batches. Retain all partners and summarize the joint-pass subset separately. Smoke is development only.",
+  "oracle": "For each fixed partner and batch buy only fixes at the largest affordable integer no greater than the number of available fixes. Use the union of the calibrated paths as the common reference. Also report each path's strict oracle and the unconstrained fixed-pair ceiling.",
+  "reporting": "Use 400 batches of 100 test images, equal weight per lineage then per partner, and 2,000 paired bootstrap resamples of batches. Pointwise 95% intervals for Hybrid minus each learned control and oracle minus Hybrid. Report fixes, harms, both-correct and both-wrong calls, call counts and per-partner differences.",
+  "run_sha256": "fc4eaf37397051870c5a6fb64a9d714066bb8d6b2b4f88a5770df76ad0a6e034",
+  "policy_sha256": "f39220c9ca612d85f13d11132fed0029673637b1a201d9cb45bbe5f4db268c94",
+  "test_manifest_sha256": "c43a08cb94132375bcad419bf10444a46a4af8352743d8f08aa545a5f6c8ce41",
+  "partner_sha256": "4dbd2f200be3d524ce09c50338ecd6bd36de3210d5ed6bfa5ec83c289feb798e"
+}
