@@ -1,0 +1,55 @@
+{
+  "study": "Live end-to-end GPU inference. ResNet-18, ResNet-34, then one fixed HF partner among the remaining 29 ImageNet-1k panel models.",
+  "status": "Exploratory follow-up after the offline three-stage study. Retain its 2x primary contrast vs FE-Lite and highlight 3x and 4x where a third stage was previously useful.",
+  "fit": "Use the four verified archives and the original development-only three-stage fit procedure. FE-Lite to MF then predict HF correctness minus MF correctness from LF and the purchased MF class. No test outcomes affect pricing or selection.",
+  "timing": "Inherit fidelity_timing.json. One exclusive A100 80GB PCIe. FP32, TF32 off, eval, batch 100. Synchronized wall time from GPU-resident images through LF, both rankings, gathers, actual MF and HF forwards and merging class IDs. Skip every empty stage. Direct Lite and Rescue are timed separately. Loading, acquisition, preprocessing and transfer are outside the timer.",
+  "anchor": "Use one fresh initial LF p90 from 100 timed passes after 30 warmups for the six shared caps. Measure current LF again on each resume and on each partner audit. The bypass has the anchor price. Timestamp each measured block and preserve hardware identity.",
+  "search": "Measure each direct path at k=1..100, every m=1..100 with h=0, the full rectangle of 0..20 MF fixes and 1..20 HF-only fixes, a coarse grid (multiples of ten MF calls, escalating one, one quarter, half, three quarters or all, rounding down) and all development-best positive splits under any archived cost up to 4.4x in each of the five offline scenarios, including forced splits. Archived costs only shortlist pairs. Optional exhaustive mode measures all 5,150 positive ordered pairs. Infinite price for unmeasured counts. No interpolation or synthetic surcharge on live timings.",
+  "grid_revision": "Before GPU timing, an offline pipeline check showed that m<=20 missed combinations of MF and HF-only fixes. Cover 20 of each separately. This is a post-hoc design refinement on the previously examined panel.",
+  "dense_fixes": 20,
+  "shortlist_max_lf": 4.4,
+  "coarse_step": 10,
+  "block_size": 160,
+  "smoke_pairs": [
+    [
+      1,
+      0
+    ],
+    [
+      20,
+      0
+    ],
+    [
+      50,
+      0
+    ],
+    [
+      100,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      20,
+      5
+    ],
+    [
+      50,
+      20
+    ],
+    [
+      100,
+      50
+    ],
+    [
+      100,
+      100
+    ]
+  ],
+  "selection": "Randomized blocks within each partner with three warmups and 25 development batches per operation. Same batches across gates. Select exact affordable measured p90 counts for each method by total out-of-fold correct predictions. Ties by fewer total calls then fewer HF. Allow h=0. Report a required split where feasible, the MF-only choice, a development-selected two-stage alternative and its extension allowing the cascade.",
+  "audit": "25 disjoint development batches in randomized order for the selected paths of all methods, LF and HF. Audit also the old base proxy's selected cascade and direct counts. Never adjust quotas with these observations. Report all partners and the subset where all three primary gates pass a common p90 cap. Zero calls use the measured LF audit.",
+  "oracle": "The nested oracle buys only fixes with measured, affordable (m,h), paying for MF also on all HF calls. The direct fixes-only oracle uses the union of affordable Lite and Rescue counts. Neither has an executable latency. Also report relaxed slot and union bounds, and the fraction of batches where an unmeasured useful pair could improve the nested reference.",
+  "accuracy": "Lock all calibration and audit files and quotas before loading the archived 40,000 test examples. Use saved direct and first priorities and evaluate second priorities from LF tensors and purchased MF decisions. Verify the deployed kernels against reference outputs. Report per-partner and lineage-weighted paired 95 percent intervals from 2,000 shared whole-batch resamples, conditional on timing and model fits."
+}

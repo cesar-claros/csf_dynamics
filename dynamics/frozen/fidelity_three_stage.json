@@ -1,0 +1,44 @@
+{
+  "study": "Three-stage ImageNet-1k fidelity selection. ResNet-18 then ResNet-34 then one of the other 29 partners.",
+  "status": "Exploratory extension after examining earlier FE results. Specified before fitting the second-stage gate or comparing any three-stage outcomes.",
+  "lf": "resnet18-v1",
+  "middle": "resnet34-v1",
+  "primary": "At 2x archived LF p90 compare development-optimized nested accuracy minus direct development-optimized FE-Lite. Repeat against FE-Rescue. Retain all 29 partners at each of the six original caps. Equal mass per lineage, shared equally among its remaining members.",
+  "first": "Rank by the existing ResNet-18 to ResNet-34 FE-Lite. Query only its top m in each 100-image batch. Unqueried images keep LF. Every MF prediction costs one MF call. Rank these m using only LF inputs and their own MF class. Switch the top h to HF, charged in addition to MF. Retain MF for all other queried images. No HF information before the second choice.",
+  "second": "For each partner fit ridge regression to HF correctness minus ResNet-34 correctness on all training rows. Use the 694 FE-Lite basis and 11 MF class compatibility columns derived from LF logits: MF logit, probability, gap, log rank, log rank and gap times MSR, top 1/2/3/5/10 indicators. Standardize within the training split. Unpenalized intercept. Refit a matched LF-only head without the 11 features. No fitted priority is a training input.",
+  "feature_penalty": 1,
+  "summary_penalty": 0.001,
+  "middle_penalty": 0.01,
+  "validation": "Five original development folds, independent stage-two refit in every split. Use archived out-of-fold first priorities. Refit on all 10000 development examples. Lock all quotas, rules and costs before scoring the archived 40000 test cases. Stable descending rankings, preserving the inherited order on ties.",
+  "budget": "Use separate complete FE-Lite calibration p90 curves from fidelity_conditional for ResNet-34 and each HF partner. For m>0 and h>0 estimate T_M(m)+scale*(T_H(h)-LF_anchor)+extra_ms. This counts the LF pass once. For h=0 use T_M(m) without a surcharge. Direct costs use T_H alone. Zero is the LF bypass. All times are for a batch of 100. No live three-stage measurements, interpolation or monotonicity assumption. Sensitivity scenarios change only the added HF block.",
+  "scenarios": {
+    "base": [
+      1,
+      0.25
+    ],
+    "no_extra": [
+      1,
+      0
+    ],
+    "extra_1ms": [
+      1,
+      1
+    ],
+    "lower_hf": [
+      0.9,
+      0.25
+    ],
+    "higher_hf": [
+      1.1,
+      0.25
+    ]
+  },
+  "policies": "Enumerate every 0<=h<=m<=100 at each cap. Maximize total out-of-fold correct predictions, ties by fewer total calls, fewer HF calls, then fewer MF calls. Permit h=0, never label it actual use of all three stages. Report the best genuine split 0<h<m separately, falling back to MF-only if infeasible and flagging it. Evaluate the blind second gate at the nested quantities. Direct Lite and Rescue maximize out-of-fold gain with smaller counts on ties. Also report direct capacity, MF-only optimized, best development two-stage choice (Lite-HF, Rescue-HF, Lite-MF), and a flexible choice adding the nested path. Ties keep the earlier method.",
+  "oracle": "Nested fixes-only oracle uses LF mistakes solved by MF, escalating only LF and MF shared errors solved by HF. Maximize fixes per batch over exact affordable integer quotas. Break ties by fewer HF calls. Also report a relaxed nested slot ceiling allowing idle slots, the direct LF-HF fixes-only oracle, and the unconstrained three-model union. No clairvoyant choice of the HF partner.",
+  "inference": "Use paired 95% pointwise percentile intervals from the same 2000 complete-batch draws over 400 shuffled batches as fidelity_timing. Fixed partners, fitted gates and estimated prices. Report marginal fixes and harms for both stages, and comparisons against the MF-only and best two-stage alternatives and matched LF-only reranking. Count active three-stage routes and secondary summaries on partners with a genuine split.",
+  "source": "fidelity_conditional",
+  "run_sha256": "fc4eaf37397051870c5a6fb64a9d714066bb8d6b2b4f88a5770df76ad0a6e034",
+  "policy_sha256": "f39220c9ca612d85f13d11132fed0029673637b1a201d9cb45bbe5f4db268c94",
+  "test_manifest_sha256": "c43a08cb94132375bcad419bf10444a46a4af8352743d8f08aa545a5f6c8ce41",
+  "partner_sha256": "4dbd2f200be3d524ce09c50338ecd6bd36de3210d5ed6bfa5ec83c289feb798e"
+}
