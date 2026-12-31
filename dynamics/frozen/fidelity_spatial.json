@@ -1,0 +1,19 @@
+{
+  "study": "Two-stage ResNet-18 routing from spatial and intermediate evidence on ImageNet-1k",
+  "scope": "Exploratory development screen only. Original five folds of 10000 images, all 30 fixed HF partners including ResNet-34. No test outcomes, new HF inference, test fit, tuning or deployment latency measurement.",
+  "primary": "Combined minus FE-Lite at the historical 2x LF cap, full ranking in homogeneous held-out batches. Also compare to FE-Rescue, MSR and the matched pooled correction. Consider fresh timing only if Combined beats both Lite and Rescue on this point estimate. Report all variants regardless of sign.",
+  "input": "One frozen ResNet-18 V1 pass in eval FP32 with TF32 off. Check inputs against the development export, check averaged local top-five class logits against the real logits including bias. Only development validation image paths from the original panel.",
+  "spatial": "Project the final 7x7 map onto the five leading global classes. Use spatial standard deviations of the leading and second scores and their margin, minimum margin, fraction favoring the runner-up and any rival, local winner diversity, concentration and overlap of absolute evidence before bias, and concentration of absolute margin.",
+  "intermediate": "Channel means of layer2 and layer3 plus spatial RMS channel energy mean, coefficient of variation, peak share and concentration for each. No extra classifier or image pass.",
+  "fit": "Add a ridge correction to FE-Lite. Fit signed HF minus LF correctness minus inner held-out Lite with training-only standardization. Pooled uses 13 existing summaries alone for the correction. Spatial and Intermediate add their blocks separately. Combined adds both. Fit the equal-lineage mean residual and partner-specific deviations separately. Unpenalized intercept. No use of HF outputs as predictors.",
+  "summary_penalty": 0.1,
+  "channel_penalty": 1.0,
+  "deviation_multiplier": 10.0,
+  "nested": "For each outer fold use its archived Lite, Rescue and MSR for evaluation. Regenerate the training-fold Lite residuals excluding both outer and inner folds, cross-fitting FE-23 again within the three training folds. No labels from either excluded fold enter their Lite fit.",
+  "policy": "Use each partner's archived fidelity_conditional Lite capacity k at 1, 1.25, 1.5, 2, 3 and 4 times the original LF p90. Also report k=20. Use exactly k HF replacements for every method. Stable descending ranks with negative MSR. No claims of equal actual latency.",
+  "batches": "Primary: filter the original shuffled order separately within each held-out fold, then form batches of 100. Secondary: restrict the four corrections to the top min(2k,100) Lite candidates at evaluation only, still calling HF exactly k times. Also replay the historical mixed-fold batch order to reproduce the archived baselines.",
+  "report": "Average over 100 batches, equal weight per lineage then per partner. Report accuracy, fixes, harms, shared mistakes, both correct, call counts, per-fold effects and an exact-k label bound. Folds have overlapping training sets. No inferential claim from this screen.",
+  "smoke_batches": 3,
+  "fixed_calls": 20,
+  "max_projection_error": 0.0001
+}
